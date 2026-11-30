@@ -1,0 +1,605 @@
+{
+  "id": "hooks",
+  "name": "Hooks",
+  "category": "hooks",
+  "links": {
+    "docs": "/docs/hooks",
+    "github": "https://github.com/vitus-labs/ui-system/tree/main/packages/hooks",
+    "npm": "https://www.npmjs.com/package/@vitus-labs/hooks"
+  },
+  "seo": {
+    "title": "Hooks: {{hooks}} React hooks with careful edges",
+    "description": "@vitus-labs/hooks: {{hooks}} React 19 hooks for media queries, focus traps, scroll locks, storage, observers and timers. Hydration-safe where they read the browser, never stale where they take callbacks."
+  },
+  "hero": {
+    "title": "Small hooks, careful edges.",
+    "accent": "careful edges.",
+    "lede": "**{{hooks}}** hooks for the parts of a UI React leaves to you: media queries, focus traps, scroll locks, storage, observers and timers. The ones that read browser state are built on `useSyncExternalStore`, so server HTML and hydration agree. The ones that take a callback always call the latest one.",
+    "install": "npm i @vitus-labs/hooks @vitus-labs/core"
+  },
+  "stats": [
+    {
+      "value": "{{hooks}}",
+      "label": "hooks, one import"
+    },
+    {
+      "value": "21",
+      "label": "also exported on React Native"
+    },
+    {
+      "value": "1",
+      "label": "resize listener for every useBreakpoint"
+    }
+  ],
+  "why": {
+    "title": "The edge cases, already handled.",
+    "accent": "already handled.",
+    "items": [
+      {
+        "title": "Hydration-safe by construction",
+        "text": "`useMediaQuery`, `useLocalStorage`, `useBreakpoint`, `usePageVisibility` and `useOnlineStatus` are built on `useSyncExternalStore`. The server and the hydrating client render the same fallback, then React re-renders with the real value. Client-only renders get the real value on the first pass."
+      },
+      {
+        "title": "No stale closures",
+        "text": "Hooks that take a handler keep the latest one in a ref: `useDebouncedCallback`, `useThrottledCallback`, `useInterval`, `useTimeout`, `useKeyboard`, `useClickOutside`, `useEventListener`. The listener stays attached while the handler stays current."
+      },
+      {
+        "title": "Shared, not duplicated",
+        "text": "Every `useBreakpoint` shares one rAF-throttled resize listener. `useLocalStorage` keeps same-key instances in sync within the tab and across tabs. `useScrollLock` counts its locks, so stacked modals restore the original overflow only when the last one closes."
+      },
+      {
+        "title": "Accessibility, done properly",
+        "text": "`useFocusTrap` moves focus in, cycles Tab and Shift+Tab, and restores focus when it's disabled, as the WAI-ARIA dialog pattern asks. It caches the focusable elements and refreshes them only when the DOM inside changes."
+      }
+    ]
+  },
+  "difference": {
+    "title": "Same media query. No mismatch.",
+    "accent": "No mismatch.",
+    "text": "A layout that switches at 1000 px. The hand-rolled hook is the one most codebases have; it works until the page is server-rendered.",
+    "before": {
+      "label": "Hand-rolled",
+      "caption": "Reading `window` in the initializer renders `false` on the server and `true` on a wide client's first pass: a hydration mismatch.",
+      "file": "useMediaQuery.ts",
+      "code": "import { useEffect, useState } from 'react'\n\nexport function useMediaQuery(query: string) {\n  const [matches, setMatches] = useState(\n    () => typeof window !== 'undefined' && window.matchMedia(query).matches,\n  )\n\n  useEffect(() => {\n    const mql = window.matchMedia(query)\n    const onChange = () => setMatches(mql.matches)\n    mql.addEventListener('change', onChange)\n    return () => mql.removeEventListener('change', onChange)\n  }, [query])\n\n  return matches\n}\n\n// const wide = useMediaQuery('(min-width: 1000px)')"
+    },
+    "after": {
+      "label": "@vitus-labs/hooks",
+      "caption": "Server and hydration render `false`, then React re-renders with the live value. One `MediaQueryList` per query, read as a property on every snapshot.",
+      "file": "Layout.tsx",
+      "code": "import { useMediaQuery } from '@vitus-labs/hooks'\n\nexport function Layout({ nav, children }) {\n  const wide = useMediaQuery('(min-width: 1000px)')\n\n  return (\n    <div className={wide ? 'two-column' : 'stacked'}>\n      {wide && <aside>{nav}</aside>}\n      <main>{children}</main>\n    </div>\n  )\n}"
+    }
+  },
+  "demo": {
+    "title": "Ten hooks, live.",
+    "accent": "live.",
+    "text": "Every value on the right is what the hook returned on this render. Type, click, resize the box, scroll the page or switch your OS theme. The click count is in `localStorage`, so it survives a reload.",
+    "component": "hooks"
+  },
+  "features": {
+    "title": "Picked for what UIs need.",
+    "accent": "what UIs need.",
+    "items": [
+      {
+        "name": "useControllableState",
+        "text": "one API for controlled and uncontrolled components; `onChange` fires in both modes"
+      },
+      {
+        "name": "useLocalStorage",
+        "text": "JSON state synced across instances and tabs, with `remove()`; private mode and full quota fall back to memory"
+      },
+      {
+        "name": "useFocusTrap",
+        "text": "Tab cycling, focus in on enable and back on disable, `aria-disabled` filtered, contenteditable and media controls included"
+      },
+      {
+        "name": "useScrollLock",
+        "text": "reference-counted `overflow: hidden` on `body`, so concurrent locks don't clobber each other"
+      },
+      {
+        "name": "useClickOutside",
+        "text": "one `pointerdown` per tap, and `composedPath()` so shadow DOM and removed targets are handled"
+      },
+      {
+        "name": "useElementSize · useIntersection",
+        "text": "callback refs over `ResizeObserver` (border box) and `IntersectionObserver`"
+      },
+      {
+        "name": "useDebouncedCallback",
+        "text": "stable debounced function with `.cancel()` and `.flush()`; `useThrottledCallback` has `.cancel()`"
+      },
+      {
+        "name": "useInterval · useTimeout",
+        "text": "declarative timers; `null` pauses, `useTimeout` returns `reset` and `clear`"
+      },
+      {
+        "name": "useMediaQuery · useBreakpoint",
+        "text": "live query matches, and the active breakpoint name from your theme's `breakpoints`"
+      },
+      {
+        "name": "useThemeValue · useRootSize · useSpacing",
+        "text": "dot-path theme reads, px↔rem converters and a `spacing(n)` scale from the theme's `rootSize`"
+      },
+      {
+        "name": "useCopyToClipboard",
+        "text": "async Clipboard API with an `execCommand` fallback, and a `copied` flag that resets after 2 s"
+      },
+      {
+        "name": "useMergedRef",
+        "text": "merges callback and object refs into one, and honors React 19 ref cleanup functions"
+      },
+      {
+        "name": "useColorScheme · useReducedMotion",
+        "text": "OS preferences, through media queries on the web and `Appearance` / `AccessibilityInfo` on native"
+      },
+      {
+        "name": "useIsClient · useIsomorphicLayoutEffect",
+        "text": "the small SSR helpers: `false` until mounted, and a layout effect that doesn't warn on the server"
+      }
+    ]
+  },
+  "api": {
+    "title": "{{hooks}} hooks, four shelves.",
+    "accent": "four shelves.",
+    "groups": [
+      {
+        "name": "State & timing",
+        "items": [
+          {
+            "name": "useControllableState",
+            "href": "/docs/hooks/state#usecontrollablestate"
+          },
+          {
+            "name": "useToggle",
+            "href": "/docs/hooks/state#usetoggle"
+          },
+          {
+            "name": "usePrevious",
+            "href": "/docs/hooks/state#useprevious"
+          },
+          {
+            "name": "useLatest",
+            "href": "/docs/hooks/state#uselatest"
+          },
+          {
+            "name": "useLocalStorage",
+            "href": "/docs/hooks/state#uselocalstorage"
+          },
+          {
+            "name": "useDebouncedCallback",
+            "href": "/docs/hooks/timing#usedebouncedcallback"
+          },
+          {
+            "name": "useDebouncedValue",
+            "href": "/docs/hooks/timing#usedebouncedvalue"
+          },
+          {
+            "name": "useThrottledCallback",
+            "href": "/docs/hooks/timing#usethrottledcallback"
+          },
+          {
+            "name": "useInterval",
+            "href": "/docs/hooks/timing#useinterval"
+          },
+          {
+            "name": "useTimeout",
+            "href": "/docs/hooks/timing#usetimeout"
+          }
+        ]
+      },
+      {
+        "name": "DOM & events",
+        "items": [
+          {
+            "name": "useElementSize",
+            "href": "/docs/hooks/dom#useelementsize"
+          },
+          {
+            "name": "useResizeObserver",
+            "href": "/docs/hooks/dom#useresizeobserver"
+          },
+          {
+            "name": "useIntersection",
+            "href": "/docs/hooks/dom#useintersection"
+          },
+          {
+            "name": "useClickOutside",
+            "href": "/docs/hooks/dom#useclickoutside"
+          },
+          {
+            "name": "useMergedRef",
+            "href": "/docs/hooks/dom#usemergedref"
+          },
+          {
+            "name": "useScrollLock",
+            "href": "/docs/hooks/dom#usescrolllock"
+          },
+          {
+            "name": "useWindowResize",
+            "href": "/docs/hooks/dom#usewindowresize"
+          },
+          {
+            "name": "useWindowScroll",
+            "href": "/docs/hooks/dom#usewindowscroll"
+          },
+          {
+            "name": "useHover",
+            "href": "/docs/hooks/events#usehover"
+          },
+          {
+            "name": "useFocus",
+            "href": "/docs/hooks/events#usefocus"
+          },
+          {
+            "name": "useFocusTrap",
+            "href": "/docs/hooks/events#usefocustrap"
+          },
+          {
+            "name": "useKeyboard",
+            "href": "/docs/hooks/events#usekeyboard"
+          },
+          {
+            "name": "useEventListener",
+            "href": "/docs/hooks/events#useeventlistener"
+          },
+          {
+            "name": "useCopyToClipboard",
+            "href": "/docs/hooks/events#usecopytoclipboard"
+          }
+        ]
+      },
+      {
+        "name": "Theme & responsive",
+        "items": [
+          {
+            "name": "useBreakpoint",
+            "href": "/docs/hooks/theme#usebreakpoint"
+          },
+          {
+            "name": "useMediaQuery",
+            "href": "/docs/hooks/theme#usemediaquery"
+          },
+          {
+            "name": "useThemeValue",
+            "href": "/docs/hooks/theme#usethemevalue"
+          },
+          {
+            "name": "useRootSize",
+            "href": "/docs/hooks/theme#userootsize"
+          },
+          {
+            "name": "useSpacing",
+            "href": "/docs/hooks/theme#usespacing"
+          }
+        ]
+      },
+      {
+        "name": "Environment & SSR",
+        "items": [
+          {
+            "name": "useColorScheme",
+            "href": "/docs/hooks/accessibility#usecolorscheme"
+          },
+          {
+            "name": "useReducedMotion",
+            "href": "/docs/hooks/accessibility#usereducedmotion"
+          },
+          {
+            "name": "useIsClient",
+            "href": "/docs/hooks/accessibility#useisclient"
+          },
+          {
+            "name": "usePageVisibility",
+            "href": "/docs/hooks/accessibility#usepagevisibility"
+          },
+          {
+            "name": "useOnlineStatus",
+            "href": "/docs/hooks/accessibility#useonlinestatus"
+          },
+          {
+            "name": "useIsomorphicLayoutEffect",
+            "href": "/docs/hooks/accessibility#useisomorphiclayouteffect"
+          },
+          {
+            "name": "useUpdateEffect",
+            "href": "/docs/hooks/accessibility#useupdateeffect"
+          }
+        ]
+      }
+    ]
+  },
+  "limits": {
+    "title": "When to reach for something else.",
+    "accent": "something else.",
+    "items": [
+      {
+        "title": "You don't use the rest of the ui-system",
+        "text": "The package peers on `@vitus-labs/core`: the theme hooks read core's context, and the throttled ones use core's `throttle`. If you only want generic hooks in an app without the ui-system, a standalone collection such as usehooks-ts avoids that peer."
+      },
+      {
+        "title": "Layout that must be right in the first paint",
+        "text": "Hydration-safe means the server value renders first: `false`, the initial value, or the smallest breakpoint, then the real one. For layout that can't flash, use a CSS media query and keep the hook for behavior."
+      },
+      {
+        "title": "Theme hooks without a Provider",
+        "text": "`useBreakpoint`, `useThemeValue`, `useRootSize` and `useSpacing` read core's `Provider`. Without one, `useBreakpoint` returns `undefined` and `useRootSize` assumes 16. Mount the Provider, or use `useMediaQuery` with literal queries."
+      },
+      {
+        "title": "Hidden elements inside a focus trap",
+        "text": "`useFocusTrap` doesn't check visibility, because reading layout on every refresh is costly. Focusable elements inside a `display: none` subtree stay in the Tab cycle. Remove them from the DOM or mark them `disabled`."
+      },
+      {
+        "title": "DOM hooks on React Native",
+        "text": "15 hooks aren't exported on native, among them `useHover`, `useFocus`, `useFocusTrap` and the observers, and `useKeyboard` is a no-op there. Use `Pressable`'s `onHoverIn` / `onHoverOut` and `TextInput`'s focus events directly."
+      }
+    ]
+  },
+  "recipes": [
+    {
+      "title": "An accessible modal in four hooks",
+      "text": "Focus moves in and comes back, the page stops scrolling, Escape and an outside click both close it.",
+      "file": "Modal.tsx",
+      "code": "import { useRef } from 'react'\nimport {\n  useClickOutside,\n  useFocusTrap,\n  useKeyboard,\n  useScrollLock,\n} from '@vitus-labs/hooks'\n\nexport function Modal({ open, onClose, children }) {\n  const ref = useRef<HTMLDivElement>(null)\n\n  useFocusTrap(ref, open)\n  useScrollLock(open)\n  useKeyboard('Escape', () => open && onClose())\n  useClickOutside(ref, () => open && onClose())\n\n  if (!open) return null\n  return (\n    <div role=\"dialog\" aria-modal=\"true\" ref={ref}>\n      {children}\n    </div>\n  )\n}"
+    },
+    {
+      "title": "Controlled or uncontrolled, one component",
+      "text": "Pass `open` to control it, or `defaultOpen` and let it manage itself. `onOpenChange` fires either way.",
+      "file": "Disclosure.tsx",
+      "code": "import { useControllableState } from '@vitus-labs/hooks'\n\nexport function Disclosure({ open, defaultOpen = false, onOpenChange, title, children }) {\n  const [isOpen, setOpen] = useControllableState({\n    value: open,\n    defaultValue: defaultOpen,\n    onChange: onOpenChange,\n  })\n\n  return (\n    <>\n      <button aria-expanded={isOpen} onClick={() => setOpen((o) => !o)}>\n        {title}\n      </button>\n      {isOpen && children}\n    </>\n  )\n}"
+    },
+    {
+      "title": "Search that waits for a pause",
+      "text": "The input stays instant; the request only follows the debounced value. Recent queries persist across reloads and tabs.",
+      "file": "Search.tsx",
+      "code": "import { useEffect, useState } from 'react'\nimport { useDebouncedValue, useLocalStorage } from '@vitus-labs/hooks'\n\nexport function Search({ onSearch }) {\n  const [query, setQuery] = useState('')\n  const debounced = useDebouncedValue(query, 300)\n  const [recent, setRecent] = useLocalStorage<string[]>('recent-searches', [])\n\n  useEffect(() => {\n    if (!debounced) return\n    onSearch(debounced)\n    setRecent((r) => [debounced, ...r.filter((q) => q !== debounced)].slice(0, 5))\n  }, [debounced])\n\n  return <input value={query} onChange={(e) => setQuery(e.target.value)} />\n}"
+    }
+  ],
+  "faq": [
+    {
+      "q": "Do I need a CSS engine or init() to use them?",
+      "a": "No. You need `@vitus-labs/core` installed because the package imports its context and `throttle`, but no connector and no `init()`. The theme hooks only need core's `Provider` mounted."
+    },
+    {
+      "q": "Are they safe with server rendering?",
+      "a": "Yes. Browser reads happen in effects or through `useSyncExternalStore` with a server snapshot, so the server and the hydrating client render the same thing. `useWindowScroll` returns `{ x: 0, y: 0 }` until mounted; `useIsClient` is `false` until then."
+    },
+    {
+      "q": "Which hooks work on React Native?",
+      "a": "21 of them: the state, timing and theme hooks, plus native versions of `useColorScheme` (Appearance), `useReducedMotion` (AccessibilityInfo), `useWindowResize` and `useBreakpoint`. The DOM and pointer hooks are web-only."
+    },
+    {
+      "q": "Why does useMergedRef care about React 19?",
+      "a": "In React 19 a callback ref may return a cleanup function, and React then calls that instead of calling the ref with `null`. `useMergedRef` collects each ref's cleanup and runs them all on detach, so merged refs keep that behavior."
+    }
+  ],
+  "related": [
+    "kinetic",
+    "elements",
+    "unistyle"
+  ],
+  "end": {
+    "title": "Import the hook. Skip the edge cases.",
+    "accent": "Skip the edge cases.",
+    "cta": {
+      "label": "Browse all hooks",
+      "href": "/docs/hooks"
+    }
+  },
+  "sources": [
+    {
+      "claim": "Hook count {{hooks}} is facts.hooks, counted from the published type declarations",
+      "path": "site:src/lib/facts.ts",
+      "match": "const names = new Set(dts.match(/\\bdeclare const (use[A-Z]\\w*)/g))"
+    },
+    {
+      "claim": "All hooks exported from one entry point",
+      "path": "ui-system:packages/hooks/src/index.ts",
+      "match": "useWindowScroll,"
+    },
+    {
+      "claim": "useMediaQuery built on useSyncExternalStore; server/hydration render false, client-only renders get the real value first",
+      "path": "ui-system:packages/hooks/src/useMediaQuery.ts",
+      "match": "Built on `useSyncExternalStore`, so it is hydration-safe"
+    },
+    {
+      "claim": "useMediaQuery keeps one MediaQueryList per query; snapshot is a property read",
+      "path": "ui-system:packages/hooks/src/useMediaQuery.ts",
+      "match": "One MediaQueryList per query per instance"
+    },
+    {
+      "claim": "useLocalStorage built on useSyncExternalStore; server/hydration render initialValue",
+      "path": "ui-system:packages/hooks/src/useLocalStorage.ts",
+      "match": "the server and the hydrating client"
+    },
+    {
+      "claim": "useLocalStorage instances with the same key stay in sync within the tab and across tabs",
+      "path": "ui-system:packages/hooks/src/useLocalStorage.ts",
+      "match": "All instances using the same key stay in sync"
+    },
+    {
+      "claim": "useLocalStorage private mode / quota errors keep the value in memory",
+      "path": "ui-system:packages/hooks/src/useLocalStorage.ts",
+      "match": "Private mode / quota — keep the value in memory but skip persist."
+    },
+    {
+      "claim": "useLocalStorage returns [value, setValue, remove]",
+      "path": "ui-system:packages/hooks/src/useLocalStorage.ts",
+      "match": "Returns `[value, setValue, remove]`"
+    },
+    {
+      "claim": "useBreakpoint: one shared rAF-throttled resize listener for every instance; useSyncExternalStore",
+      "path": "ui-system:packages/hooks/src/useBreakpoint.ts",
+      "match": "Every hook instance shares ONE rAF-throttled `resize` listener"
+    },
+    {
+      "claim": "useBreakpoint server/hydration snapshot is the smallest breakpoint",
+      "path": "ui-system:packages/hooks/src/useBreakpoint.ts",
+      "match": "Server + hydration render use the smallest breakpoint (mobile-first)"
+    },
+    {
+      "claim": "useBreakpoint returns undefined without Provider/breakpoints",
+      "path": "ui-system:packages/hooks/src/useBreakpoint.ts",
+      "match": "Returns `undefined` when no Provider or breakpoints are available."
+    },
+    {
+      "claim": "usePageVisibility and useOnlineStatus use useSyncExternalStore",
+      "path": "ui-system:packages/hooks/src/usePageVisibility.ts",
+      "match": "useSyncExternalStore"
+    },
+    {
+      "claim": "useOnlineStatus uses useSyncExternalStore",
+      "path": "ui-system:packages/hooks/src/useOnlineStatus.ts",
+      "match": "useSyncExternalStore"
+    },
+    {
+      "claim": "useDebouncedCallback: latest callback, .cancel() and .flush()",
+      "path": "ui-system:packages/hooks/src/useDebouncedCallback.ts",
+      "match": "The returned function has `.cancel()` and `.flush()` methods."
+    },
+    {
+      "claim": "useThrottledCallback: latest callback, uses core's throttle, cancel on unmount",
+      "path": "ui-system:packages/hooks/src/useThrottledCallback.ts",
+      "match": "Uses `throttle` from `@vitus-labs/core`."
+    },
+    {
+      "claim": "useInterval: null pauses; latest callback",
+      "path": "ui-system:packages/hooks/src/useInterval.ts",
+      "match": "Pass `null` as `delay` to pause the interval."
+    },
+    {
+      "claim": "useTimeout returns reset and clear",
+      "path": "ui-system:packages/hooks/src/useTimeout.ts",
+      "match": "Pass `null` as `delay` to disable. Returns `reset` and `clear` controls."
+    },
+    {
+      "claim": "useKeyboard calls the latest handler",
+      "path": "ui-system:packages/hooks/src/useKeyboard.ts",
+      "match": "Always calls the latest handler (no stale closures)."
+    },
+    {
+      "claim": "useClickOutside keeps the latest handler; pointerdown once per tap; composedPath for removed targets / shadow DOM",
+      "path": "ui-system:packages/hooks/src/useClickOutside.ts",
+      "match": "composedPath also handles targets removed from the DOM during the"
+    },
+    {
+      "claim": "useEventListener handler captured via ref, listener stays stable",
+      "path": "ui-system:packages/hooks/src/useEventListener.ts",
+      "match": "handler is captured via a ref so the registered listener stays stable"
+    },
+    {
+      "claim": "useScrollLock reference-counts concurrent locks; overflow hidden on body",
+      "path": "ui-system:packages/hooks/src/useScrollLock.ts",
+      "match": "the original overflow is only restored when the last one unlocks."
+    },
+    {
+      "claim": "useFocusTrap: focus in on enable, restore on disable (WAI-ARIA dialog), Tab/Shift+Tab cycle",
+      "path": "ui-system:packages/hooks/src/useFocusTrap.ts",
+      "match": "matching the Dialog WAI-ARIA pattern"
+    },
+    {
+      "claim": "useFocusTrap caches focusables, refreshes on DOM mutations",
+      "path": "ui-system:packages/hooks/src/useFocusTrap.ts",
+      "match": "Focusable elements are cached and only re-queried when DOM mutations"
+    },
+    {
+      "claim": "useFocusTrap filters aria-disabled, includes contenteditable and media controls",
+      "path": "ui-system:packages/hooks/src/useFocusTrap.ts",
+      "match": "'[contenteditable]:not([contenteditable=\"false\"])',"
+    },
+    {
+      "claim": "useFocusTrap leaves visibility (display:none) to the consumer",
+      "path": "ui-system:packages/hooks/src/useFocusTrap.ts",
+      "match": "Visibility (display:none / hidden parents)"
+    },
+    {
+      "claim": "useControllableState: onChange fires in both modes",
+      "path": "ui-system:packages/hooks/src/useControllableState.ts",
+      "match": "The `onChange` callback fires in both modes."
+    },
+    {
+      "claim": "useElementSize measures the border box with ResizeObserver",
+      "path": "ui-system:packages/hooks/src/useElementSize.ts",
+      "match": "Border box, to match getBoundingClientRect used for the initial read."
+    },
+    {
+      "claim": "useIntersection returns [ref, entry] over IntersectionObserver",
+      "path": "ui-system:packages/hooks/src/useIntersection.ts",
+      "match": "Returns `[ref, entry]` — pass `ref` as a callback ref."
+    },
+    {
+      "claim": "useThemeValue deep-reads a dot path from the theme",
+      "path": "ui-system:packages/hooks/src/useThemeValue.ts",
+      "match": "Deep-reads a value from the current theme by dot-separated path."
+    },
+    {
+      "claim": "useRootSize defaults to 16 without a Provider",
+      "path": "ui-system:packages/hooks/src/useRootSize.ts",
+      "match": "Defaults to `16` when no Provider is mounted."
+    },
+    {
+      "claim": "useSpacing: spacing(n) from rootSize / 2",
+      "path": "ui-system:packages/hooks/src/useSpacing.ts",
+      "match": "Base spacing unit in px (defaults to `rootSize / 2`, i.e. 8px)"
+    },
+    {
+      "claim": "Theme hooks read @vitus-labs/core's context",
+      "path": "ui-system:packages/hooks/src/useThemeValue.ts",
+      "match": "import { context, get } from '@vitus-labs/core'"
+    },
+    {
+      "claim": "useCopyToClipboard: Clipboard API, execCommand fallback, copied resets after 2000 ms",
+      "path": "ui-system:packages/hooks/src/useCopyToClipboard.ts",
+      "match": "after `resetMs`, default 2000). Falls back to the legacy"
+    },
+    {
+      "claim": "useMergedRef supports React 19 ref cleanups",
+      "path": "ui-system:packages/hooks/src/useMergedRef.ts",
+      "match": "Supports React 19 ref cleanups"
+    },
+    {
+      "claim": "useColorScheme on native uses Appearance",
+      "path": "ui-system:packages/hooks/src/useColorScheme.native.ts",
+      "match": "Uses React Native's `Appearance` API and subscribes to changes."
+    },
+    {
+      "claim": "useReducedMotion on native uses AccessibilityInfo",
+      "path": "ui-system:packages/hooks/src/useReducedMotion.native.ts",
+      "match": "Uses React Native's `AccessibilityInfo.isReduceMotionEnabled()`."
+    },
+    {
+      "claim": "Native index exports 21 hooks; useHover/useFocus intentionally not exported",
+      "path": "ui-system:packages/hooks/src/index.native.ts",
+      "match": "useFocus + useHover are intentionally NOT re-exported on native"
+    },
+    {
+      "claim": "useKeyboard is a no-op on React Native",
+      "path": "ui-system:packages/hooks/src/useKeyboard.native.ts",
+      "match": "No-op on React Native."
+    },
+    {
+      "claim": "useWindowScroll returns {0,0} on the server and until mount",
+      "path": "ui-system:packages/hooks/src/useWindowScroll.ts",
+      "match": "Returns `{0, 0}` on"
+    },
+    {
+      "claim": "useIsomorphicLayoutEffect: useLayoutEffect on the client, useEffect on the server; avoids the SSR warning",
+      "path": "ui-system:packages/hooks/src/useIsomorphicLayoutEffect.ts",
+      "match": "Avoids the React SSR warning about useLayoutEffect."
+    },
+    {
+      "claim": "useIsClient false on server and first client render",
+      "path": "ui-system:packages/hooks/src/useIsClient.ts",
+      "match": "Returns `false` on the server and during the first client render"
+    },
+    {
+      "claim": "Peer dependencies: @vitus-labs/core and react >= 19 (react-native optional)",
+      "path": "npm:@vitus-labs/hooks/package.json",
+      "match": "\"@vitus-labs/core\": \"^"
+    },
+    {
+      "claim": "Published bundle imports @vitus-labs/core",
+      "path": "npm:@vitus-labs/hooks/lib/index.js",
+      "match": "from \"@vitus-labs/core\""
+    }
+  ]
+}

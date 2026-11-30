@@ -126,6 +126,19 @@ type RocketStyleInterpolationProps<CSS> = {
 } & Record<string, any>      // All other component props
 ```
 
+### Style precedence
+
+Rocketstyle's styled wrapper is created with `boost: true`, which doubles its class selector (`.vl-abc.vl-abc`, specificity 0,2,0). This is intentional: the theme must win over the single-class styles of the component it wraps (for example an `Element`'s own layout CSS), regardless of stylesheet order.
+
+The consequence: a single-class style on the same element, such as the `css` prop of a wrapped `@vitus-labs/elements` component, cannot override a value the rocketstyle theme sets. To override:
+
+- **Preferred:** go through the chain. Derive a component with `.theme({ ... })`, a dimension value, or `.styles()`.
+- **One-off:** raise the specificity inside the `css` prop with native nesting, or use `!important`:
+
+```tsx
+<Button css={css`&&& { color: red; }`} /> // (0,3,0) beats the theme's (0,2,0)
+```
+
 ## $rocketstyle Prop
 
 The computed theme object, merged from base theme + active dimension themes:

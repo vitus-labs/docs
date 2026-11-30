@@ -1,0 +1,356 @@
+{
+  "id": "tools-vitest",
+  "name": "Tools · Vitest",
+  "category": "tooling",
+  "links": {
+    "docs": "/docs/tools-vitest",
+    "github": "https://github.com/vitus-labs/tools/tree/main/packages/vitest",
+    "npm": "https://www.npmjs.com/package/@vitus-labs/tools-vitest"
+  },
+  "seo": {
+    "title": "Tools · Vitest: one shared Vitest config for every package",
+    "description": "@vitus-labs/tools-vitest: createVitestConfig() returns a full Vitest config with globals, mock reset, src/ test discovery and V8 coverage at 90%. Override only what differs."
+  },
+  "hero": {
+    "title": "One test config for every package.",
+    "accent": "for every package.",
+    "lede": "`createVitestConfig()` returns a complete Vitest config: globals on, mocks reset between tests, tests found in `src/`, V8 coverage held to 90%. Pass the few options that differ, like a DOM environment, aliases or setup files, and every package tests the same way.",
+    "install": "npm i -D @vitus-labs/tools-vitest vitest vite"
+  },
+  "stats": [
+    {
+      "value": "1",
+      "label": "function call per package"
+    },
+    {
+      "value": "90%",
+      "label": "default coverage thresholds"
+    },
+    {
+      "value": "13",
+      "label": "options, all optional"
+    },
+    {
+      "value": "vitest ≥ 4",
+      "label": "peer range"
+    }
+  ],
+  "why": {
+    "title": "Stop copying vitest.config.ts around.",
+    "accent": "copying vitest.config.ts around.",
+    "items": [
+      {
+        "title": "Same defaults everywhere",
+        "text": "Globals, `mockReset`, the `node` environment, `src/**/*.test.ts(x)` discovery and a `lib/**` exclude are set once. A package states only how it differs."
+      },
+      {
+        "title": "Coverage with a floor",
+        "text": "The `v8` provider over `src/**/*.ts(x)`, minus tests, every `index.ts` (not only barrels) and `src/bin/**`, with 90% thresholds for statements, branches, functions and lines. Lower any one of them per package."
+      },
+      {
+        "title": "Aliases that survive the monorepo root",
+        "text": "Aliases are resolved by a small plugin once the project root is known, so `~/` still points at the right `src/` when Vitest runs every package from the root via `test.projects`."
+      },
+      {
+        "title": "Extend, never fork",
+        "text": "The result is a regular `defineConfig` object, and the default coverage globs are exported. Spread it, `mergeConfig` it, or override a field; the UI system's shared config does exactly that."
+      }
+    ]
+  },
+  "difference": {
+    "title": "Same setup, seven lines.",
+    "accent": "seven lines.",
+    "text": "A React package tested in jsdom with jest-dom matchers, a `~/` alias and coverage gates. By hand, every package carries its own copy of the whole block.",
+    "before": {
+      "label": "Hand-rolled Vitest config",
+      "caption": "Copied into each package. Every copy drifts on its own: a threshold here, an exclude there.",
+      "file": "vitest.config.ts",
+      "lang": "ts",
+      "code": "import { resolve } from 'node:path'\nimport { configDefaults, defineConfig } from 'vitest/config'\n\nexport default defineConfig({\n  resolve: {\n    alias: { '~': resolve(import.meta.dirname, 'src') },\n  },\n  test: {\n    globals: true,\n    environment: 'jsdom',\n    mockReset: true,\n    setupFiles: ['@testing-library/jest-dom/vitest'],\n    include: ['src/**/*.test.ts', 'src/**/*.test.tsx'],\n    exclude: [...configDefaults.exclude, 'lib/**'],\n    css: { modules: { classNameStrategy: 'non-scoped' } },\n    coverage: {\n      provider: 'v8',\n      include: ['src/**/*.ts', 'src/**/*.tsx'],\n      exclude: ['src/**/*.test.ts', 'src/**/*.test.tsx', 'src/**/index.ts', 'src/bin/**'],\n      thresholds: { statements: 90, branches: 90, functions: 90, lines: 90 },\n    },\n  },\n})"
+    },
+    "after": {
+      "label": "@vitus-labs/tools-vitest",
+      "caption": "Everything else is the shared default. Change it in one place and every package follows.",
+      "file": "vitest.config.ts",
+      "lang": "ts",
+      "code": "import { createVitestConfig } from '@vitus-labs/tools-vitest'\n\nexport default createVitestConfig({\n  environment: 'jsdom',\n  setupFiles: ['@testing-library/jest-dom/vitest'],\n  aliases: { '~/': 'src/' },\n})"
+    }
+  },
+  "demo": null,
+  "features": {
+    "title": "Thirteen knobs, sane defaults.",
+    "accent": "sane defaults.",
+    "items": [
+      {
+        "name": "environment",
+        "text": "`node` by default; `jsdom`, `happy-dom` or any Vitest environment"
+      },
+      {
+        "name": "aliases · root",
+        "text": "relative targets resolve against the project root, or a `root` you pass"
+      },
+      {
+        "name": "setupFiles",
+        "text": "matchers and globals loaded before each test file"
+      },
+      {
+        "name": "plugins",
+        "text": "Vite plugins appended after the alias plugin"
+      },
+      {
+        "name": "css",
+        "text": "off by default: CSS imports are empty and CSS module class names unscoped"
+      },
+      {
+        "name": "include · exclude",
+        "text": "extra test globs, appended to the `src/` defaults"
+      },
+      {
+        "name": "coverageInclude · coverageExclude",
+        "text": "extra coverage globs on top of the defaults"
+      },
+      {
+        "name": "coverageThresholds",
+        "text": "override one metric and keep the others at 90"
+      },
+      {
+        "name": "testTimeout · pool",
+        "text": "passed straight through; Vitest defaults when omitted"
+      },
+      {
+        "name": "string[] shorthand",
+        "text": "`createVitestConfig([...])` is the same as `coverageExclude`"
+      },
+      {
+        "name": "DEFAULT_COVERAGE_*",
+        "text": "the default include and exclude globs, exported for `mergeConfig` setups"
+      }
+    ]
+  },
+  "api": {
+    "title": "One function. Four exports beside it.",
+    "accent": "Four exports beside it.",
+    "groups": [
+      {
+        "name": "Config",
+        "items": [
+          {
+            "name": "createVitestConfig",
+            "href": "/docs/tools-vitest#configuration-options"
+          }
+        ]
+      },
+      {
+        "name": "Defaults",
+        "items": [
+          {
+            "name": "DEFAULT_COVERAGE_INCLUDE",
+            "href": "/docs/tools-vitest#exported-defaults"
+          },
+          {
+            "name": "DEFAULT_COVERAGE_EXCLUDE",
+            "href": "/docs/tools-vitest#exported-defaults"
+          }
+        ]
+      },
+      {
+        "name": "Types",
+        "items": [
+          {
+            "name": "VitestConfigOptions",
+            "href": "/docs/tools-vitest#vitestconfigoptions",
+            "type": true
+          },
+          {
+            "name": "CoverageThresholds",
+            "href": "/docs/tools-vitest#coveragethresholds",
+            "type": true
+          }
+        ]
+      }
+    ]
+  },
+  "limits": {
+    "title": "When the defaults get in the way.",
+    "accent": "get in the way.",
+    "items": [
+      {
+        "title": "Tests that live outside src/",
+        "text": "Discovery always includes `src/**/*.test.ts(x)`; `include` adds globs but cannot remove those. For a `tests/` folder, add it via `include`. To replace discovery entirely, override `test.include` on the returned config."
+      },
+      {
+        "title": "A new package below 90%",
+        "text": "Thresholds default to 90% on all four metrics, so a young package fails `--coverage` until it gets there. Set `coverageThresholds` to where it is today and raise it over time."
+      },
+      {
+        "title": "Coverage settings in a monorepo",
+        "text": "When Vitest runs from the monorepo root, coverage options are only read from the root config, not from each package. Put shared coverage settings in the root `vitest.config.ts`."
+      },
+      {
+        "title": "You are not on Vitest",
+        "text": "It is a Vitest config factory with `vitest >= 4` and Vite 6 to 8 as peers. A Jest setup gains nothing from it; keep your Jest config or migrate first."
+      }
+    ]
+  },
+  "recipes": [
+    {
+      "title": "React components in jsdom",
+      "text": "jest-dom matchers, a `~/` alias and real CSS processing for a package whose tests assert on computed styles.",
+      "file": "vitest.config.ts",
+      "lang": "ts",
+      "code": "import { createVitestConfig } from '@vitus-labs/tools-vitest'\n\nexport default createVitestConfig({\n  environment: 'jsdom',\n  setupFiles: ['@testing-library/jest-dom/vitest'],\n  aliases: { '~/': 'src/' },\n  css: true,\n})"
+    },
+    {
+      "title": "Run every package from the root",
+      "text": "The root lists packages as projects (`vitest.workspace.ts` is gone since Vitest 4); each package keeps its one-line config.",
+      "file": "vitest.config.ts (root)",
+      "lang": "ts",
+      "code": "import { defineConfig } from 'vitest/config'\n\nexport default defineConfig({\n  test: {\n    projects: ['packages/*'],\n  },\n})\n\n// packages/*/vitest.config.ts\n// export default createVitestConfig({ aliases: { '~/': 'src/' } })"
+    },
+    {
+      "title": "Wrap it in a team preset",
+      "text": "The pattern the UI system uses: call the factory once in a shared file, then add what Vitest's own config needs, here `resolve.conditions` and a project name.",
+      "file": "vitest.shared.ts",
+      "lang": "ts",
+      "code": "import { createVitestConfig } from '@vitus-labs/tools-vitest'\n\nexport default ({ name }: { name: string }) => {\n  const config = createVitestConfig({\n    environment: 'jsdom',\n    setupFiles: ['../../vitest.setup.ts'],\n  })\n\n  return {\n    ...config,\n    resolve: { ...config.resolve, conditions: ['source'] },\n    test: { ...config.test, name },\n  }\n}"
+    }
+  ],
+  "faq": [
+    {
+      "q": "Does it work with Vitest 5?",
+      "a": "Yes. The peer range is `vitest >= 4`, and the tools repo itself tests on Vitest 5."
+    },
+    {
+      "q": "Why are my CSS module class names unscoped?",
+      "a": "With `css` off (the default), CSS files load as empty strings and CSS modules use non-scoped class names, so tests can assert on stable names. Pass `css: true` to process CSS for real."
+    },
+    {
+      "q": "Do I need @vitest/coverage-v8?",
+      "a": "Only to run with `--coverage`. It is an optional peer; the preset always configures the `v8` provider."
+    },
+    {
+      "q": "Who uses it?",
+      "a": "The Vitus Labs UI system's shared test config is built on `createVitestConfig`, across every package."
+    }
+  ],
+  "related": [
+    "tools-rolldown",
+    "tools-storybook",
+    "tools-mcp"
+  ],
+  "end": {
+    "title": "Write the test config once.",
+    "accent": "once.",
+    "cta": {
+      "label": "Read the tools-vitest guide",
+      "href": "/docs/tools-vitest"
+    }
+  },
+  "sources": [
+    {
+      "claim": "createVitestConfig sets globals, mockReset, node environment by default",
+      "path": "tools:packages/vitest/src/index.ts",
+      "match": "environment: opts.environment ?? 'node',"
+    },
+    {
+      "claim": "Mock reset enabled",
+      "path": "tools:packages/vitest/src/index.ts",
+      "match": "mockReset: true,"
+    },
+    {
+      "claim": "Tests discovered in src/**/*.test.ts(x); include appends",
+      "path": "tools:packages/vitest/src/index.ts",
+      "match": "...(opts.include ?? []),"
+    },
+    {
+      "claim": "lib/** excluded from discovery",
+      "path": "tools:packages/vitest/src/index.ts",
+      "match": "exclude: [...configDefaults.exclude, 'lib/**', ...(opts.exclude ?? [])],"
+    },
+    {
+      "claim": "Coverage via v8 provider",
+      "path": "tools:packages/vitest/src/index.ts",
+      "match": "provider: 'v8',"
+    },
+    {
+      "claim": "90% thresholds for statements, branches, functions, lines; per-metric override",
+      "path": "tools:packages/vitest/src/index.ts",
+      "match": "...DEFAULT_THRESHOLDS,"
+    },
+    {
+      "claim": "Default coverage include src/**/*.ts(x)",
+      "path": "tools:packages/vitest/src/index.ts",
+      "match": "export const DEFAULT_COVERAGE_INCLUDE = ['src/**/*.ts', 'src/**/*.tsx']"
+    },
+    {
+      "claim": "Default coverage exclude: tests, index.ts, src/bin/**",
+      "path": "tools:packages/vitest/src/index.ts",
+      "match": "'src/**/index.ts',"
+    },
+    {
+      "claim": "Aliases resolved lazily once the project root is known (works from monorepo root)",
+      "path": "tools:packages/vitest/src/index.ts",
+      "match": "they work when Vitest runs from a monorepo root"
+    },
+    {
+      "claim": "13 options in VitestConfigOptions, all optional",
+      "path": "tools:packages/vitest/src/index.ts",
+      "match": "export interface VitestConfigOptions {"
+    },
+    {
+      "claim": "css off: CSS files empty strings, CSS modules non-scoped",
+      "path": "tools:packages/vitest/src/index.ts",
+      "match": "css: opts.css ? true : { modules: { classNameStrategy: 'non-scoped' } },"
+    },
+    {
+      "claim": "String array shorthand = coverageExclude",
+      "path": "tools:packages/vitest/src/index.ts",
+      "match": "const opts = Array.isArray(options) ? { coverageExclude: options } : options"
+    },
+    {
+      "claim": "Plugins appended after the alias plugin",
+      "path": "tools:packages/vitest/src/index.ts",
+      "match": "...(opts.plugins ?? []),"
+    },
+    {
+      "claim": "Returns a regular defineConfig result; defaults exported for mergeConfig",
+      "path": "tools:packages/vitest/src/index.ts",
+      "match": "exported for consumers using mergeConfig"
+    },
+    {
+      "claim": "Peers: vitest >= 4, vite ^6 || ^7 || ^8, optional @vitest/coverage-v8",
+      "path": "tools:packages/vitest/package.json",
+      "match": "\"vite\": \"^6.0.0 || ^7.0.0 || ^8.0.0\","
+    },
+    {
+      "claim": "Coverage peer is optional",
+      "path": "tools:packages/vitest/package.json",
+      "match": "\"peerDependenciesMeta\": {"
+    },
+    {
+      "claim": "The tools repo tests on Vitest 5",
+      "path": "tools:packages/vitest/package.json",
+      "match": "\"vitest\": \"^5.1.2\""
+    },
+    {
+      "claim": "Coverage options only read from the root config in a monorepo",
+      "path": "tools:packages/vitest/README.md",
+      "match": "Note that coverage options are only read from the root config when running"
+    },
+    {
+      "claim": "vitest.workspace.ts / defineWorkspace removed in Vitest 4; use test.projects",
+      "path": "tools:packages/vitest/README.md",
+      "match": "and `defineWorkspace` were removed in Vitest 4"
+    },
+    {
+      "claim": "UI system's shared test config is built on createVitestConfig",
+      "path": "ui-system:vitest.shared.ts",
+      "match": "import { createVitestConfig } from '@vitus-labs/tools-vitest'"
+    },
+    {
+      "claim": "UI system wrapper adds resolve.conditions and a project name",
+      "path": "ui-system:vitest.shared.ts",
+      "match": "conditions: ['source'],"
+    }
+  ]
+}

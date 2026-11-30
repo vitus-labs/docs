@@ -51,10 +51,11 @@ Import this file once at the top of your entry point (`main.tsx`, `layout.tsx`, 
 
 ### 4. Provide the theme through a Vitus Provider
 
-The Vitus `Provider` (from `@vitus-labs/core`, `@vitus-labs/unistyle` or `@vitus-labs/rocketstyle`) fills the internal Vitus context **and** renders the engine's `ThemeProvider` with the same theme. Swap your styled-components `ThemeProvider` for it and pass one theme with both your keys and the Vitus keys:
+The Vitus `Provider` (from `@vitus-labs/core`, `@vitus-labs/unistyle` or `@vitus-labs/rocketstyle`) fills the internal Vitus context **and** renders the engine's `ThemeProvider` with the same theme. Swap your styled-components `ThemeProvider` for it and pass one theme with both your keys and the Vitus keys. Responsive prop values (`{ xs: 12, md: 6 }`, arrays) also need unistyle's `Provider` in the chain (core's `Provider` passes `breakpoints` through but builds no media queries), so pass it as rocketstyle's `provider`:
 
 ```tsx title="src/App.tsx"
 import { Provider } from '@vitus-labs/rocketstyle'
+import { Provider as UnistyleProvider } from '@vitus-labs/unistyle'
 
 const theme = {
   rootSize: 16,
@@ -64,7 +65,8 @@ const theme = {
 }
 
 export const App = () => (
-  <Provider theme={theme} mode="light">
+  // unistyle's Provider adds the media queries responsive values need
+  <Provider theme={theme} mode="light" provider={UnistyleProvider}>
     {/* existing styled-components see props.theme / useTheme() as before */}
     <Routes />
   </Provider>
@@ -146,10 +148,10 @@ The default import becomes a named import. A find-and-replace on `from 'styled-c
 Styled components render a `<style href precedence="medium">` next to their output on the server, and React 19 hoists, dedupes and orders those tags (global styles use `precedence="low"`). Delete:
 
 - the Next.js App Router registry (`ServerStyleSheet` + `StyleSheetManager` + `useServerInsertedHTML`) and its wrapper in `layout.tsx`
-- `ServerStyleSheet` collection in a Pages Router `_document` (`getInitialProps`, `sheet.collectStyles`, `sheet.getStyleElement()`). Check that the server HTML contains the `<style data-precedence>` tags. If your renderer doesn't emit them, use manual mode (below)
+- `ServerStyleSheet` collection in a Pages Router `_document` (`getInitialProps`, `sheet.collectStyles`, `sheet.getStyleElement()`). Check that the server HTML contains the `<style data-precedence>` tags. Styler has no separate collection step to wire into `_document`: those tags are the only way component CSS reaches the server HTML
 - `compiler: { styledComponents: true }` in `next.config` or `babel-plugin-styled-components` (unless you still have other styled-components code)
 
-You do **not** need a per-request `createSheet()` on the default path. `createSheet()` is for the [manual SSR mode](/docs/styler/api), meant for runtimes that don't process `<style precedence>`. On hydration styler reads the SSR tags, so rules aren't injected twice.
+You do **not** need a per-request `createSheet()`. Styled components never write to a sheet it creates; it's only for rules you insert by hand ([manual mode](/docs/styler/api#manual-mode)). On hydration styler reads the SSR tags, so rules aren't injected twice.
 
 #### 4. Fix theme usage
 
@@ -250,6 +252,6 @@ Also search for the `css=` prop if you used the Babel plugin.
 
 - [Styler](/docs/styler): engine reference and 2.9 notes
 - [Styler › Theming](/docs/styler/theming): `ThemeProvider`, function themes, `useTheme`
-- [Styler › API](/docs/styler/api): `createSheet`, SSR and manual mode
+- [Styler › API](/docs/styler/api): SSR, `createSheet` and manual mode
 - [Connectors](/docs/connectors): the engine interface and `init()`
 - [From Emotion](/docs/migrate/from-emotion)

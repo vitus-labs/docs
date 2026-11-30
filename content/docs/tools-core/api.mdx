@@ -137,11 +137,11 @@ getConfig('favicon').config
 swapGlobals(globals: Record<string, string>): Record<string, string>
 ```
 
-Inverts keys and values in a mapping. Used to convert `{ packageName: globalVar }` to `{ globalVar: packageName }` for UMD bundle externals.
+Inverts keys and values in a mapping. The build tools use it to turn the config's `{ GlobalName: 'module-id' }` into the bundler's `output.globals` shape, `{ 'module-id': GlobalName }`, for UMD/IIFE bundles.
 
 ```tsx
-swapGlobals({ react: 'React' })
-// { React: 'react' }
+swapGlobals({ React: 'react' })
+// { react: 'React' }
 ```
 
 ## expandExternal()

@@ -36,3 +36,6 @@ coverage/
 .cache/
 .fumadocs-typescript-cache/
 *.tsbuildinfo
+
+# CI source checkouts for product-page source verification
+.vl/

@@ -1,0 +1,604 @@
+{
+  "id": "kinetic",
+  "name": "Kinetic",
+  "category": "motion",
+  "links": {
+    "docs": "/docs/kinetic",
+    "github": "https://github.com/vitus-labs/ui-system/tree/main/packages/kinetic",
+    "npm": "https://www.npmjs.com/package/@vitus-labs/kinetic"
+  },
+  "seo": {
+    "title": "Kinetic: enter and leave animation on CSS transitions",
+    "description": "@vitus-labs/kinetic animates mount and unmount with CSS transitions: one kinetic() factory for transition, collapse, stagger and keyed groups, plus {{presets}} presets."
+  },
+  "hero": {
+    "title": "Enter and leave, on CSS transitions.",
+    "accent": "on CSS transitions.",
+    "lede": "`kinetic(tag)` returns a component that animates in and out. The browser's transition engine does the interpolation; kinetic only times the mount, the unmount and the style changes. One chain picks the mode: `.collapse()` for height, `.stagger()` for lists, `.group()` for keyed children. **{{presets}}** more presets live in `@vitus-labs/kinetic-presets`.",
+    "install": "npm i @vitus-labs/kinetic @vitus-labs/hooks @vitus-labs/core"
+  },
+  "stats": [
+    {
+      "value": "4",
+      "label": "modes from one factory"
+    },
+    {
+      "value": "{{presets}}",
+      "label": "presets in kinetic-presets"
+    },
+    {
+      "value": "0",
+      "label": "values interpolated in JS"
+    }
+  ],
+  "why": {
+    "title": "Let the browser run the frames.",
+    "accent": "run the frames.",
+    "items": [
+      {
+        "title": "CSS does the motion",
+        "text": "Kinetic applies the start styles, waits two animation frames so they paint, then applies the end styles. Everything between is a plain CSS transition, so `transform` and `opacity` can run on the compositor while your JavaScript is busy."
+      },
+      {
+        "title": "Unmounts when it's really done",
+        "text": "Completion comes from `transitionend`, `transitioncancel` and `animationend` on the element itself. Bubbled events from children are ignored, and with several transitioning properties it waits for the longest. A timeout (5 s by default) is the safety net."
+      },
+      {
+        "title": "Reverses without a flash",
+        "text": "Toggle mid-animation and the new phase starts from where the element is, instead of snapping to its start state. `.collapse()` reverses from the height it has reached."
+      },
+      {
+        "title": "Reduced motion by default",
+        "text": "When the user asks for reduced motion, each phase completes at once. Lifecycle callbacks still fire, so focus handling and analytics behave the same. No configuration."
+      }
+    ]
+  },
+  "difference": {
+    "title": "Same fade. Half the wiring.",
+    "accent": "Half the wiring.",
+    "text": "A panel that fades in when it opens and unmounts after fading out.",
+    "before": {
+      "label": "react-transition-group",
+      "caption": "The durations live twice, in the stylesheet and in `timeout`, the four class names live in a separate file, and the ref is yours to wire.",
+      "file": "Panel.tsx · fade.css",
+      "code": "import { useRef } from 'react'\nimport { CSSTransition } from 'react-transition-group'\nimport './fade.css' // .fade-enter, .fade-enter-active, .fade-exit, .fade-exit-active\n\nexport function Panel({ open, children }) {\n  const nodeRef = useRef(null)\n  return (\n    <CSSTransition\n      in={open}\n      nodeRef={nodeRef}\n      timeout={{ enter: 300, exit: 200 }}\n      classNames=\"fade\"\n      unmountOnExit\n    >\n      <div ref={nodeRef}>{children}</div>\n    </CSSTransition>\n  )\n}"
+    },
+    "after": {
+      "label": "@vitus-labs/kinetic",
+      "caption": "The preset holds the start state, the end state and the transition. The end is read from the DOM, the ref is attached for you, and the panel unmounts once it has faded out.",
+      "file": "Panel.tsx",
+      "code": "import { kinetic, fade } from '@vitus-labs/kinetic'\n\nconst FadePanel = kinetic('div').preset(fade)\n\nexport function Panel({ open, children }) {\n  return <FadePanel show={open}>{children}</FadePanel>\n}"
+    }
+  },
+  "demo": {
+    "title": "Toggle it, read the lifecycle.",
+    "accent": "read the lifecycle.",
+    "text": "Real kinetic components with kinetic's built-in presets. The log is written by kinetic's own `onEnter` / `onAfterEnter` / `onLeave` / `onAfterLeave` callbacks, timed from your click. With reduced motion on, the after-callbacks arrive at once.",
+    "component": "kinetic"
+  },
+  "features": {
+    "title": "Four modes, one chain.",
+    "accent": "one chain.",
+    "items": [
+      {
+        "name": "kinetic(tag)",
+        "text": "any HTML tag or component, including styled and rocketstyle ones; the result renders and chains"
+      },
+      {
+        "name": ".preset()",
+        "text": "style-object presets: `enterStyle`, `enterToStyle`, `enterTransition` and their leave twins, applied inline"
+      },
+      {
+        "name": ".enterClass() · .leaveClass()",
+        "text": "class-based transitions with `active`, `from` and `to`, the shape Tailwind utilities fit"
+      },
+      {
+        "name": ".collapse()",
+        "text": "height from 0 to the measured content height, then `auto`; `height 300ms ease` unless you pass a transition"
+      },
+      {
+        "name": ".stagger()",
+        "text": "children enter one after another, 50 ms apart by default; `reverseLeave` flips the order on the way out"
+      },
+      {
+        "name": "--stagger-index",
+        "text": "each staggered child gets `--stagger-index` and `--stagger-interval` CSS variables for your own effects"
+      },
+      {
+        "name": ".group()",
+        "text": "keyed children animate in when added and out when removed; a leaving node keeps its place until it's gone"
+      },
+      {
+        "name": "appear",
+        "text": "animates on mount; the first render (and the server HTML) carries the start state, so hydration matches"
+      },
+      {
+        "name": "unmount: false",
+        "text": "keeps a hidden element mounted with `display: none` instead of removing it"
+      },
+      {
+        "name": ".on() · callbacks",
+        "text": "`onEnter`, `onAfterEnter`, `onLeave`, `onAfterLeave` on the chain or as props; props win"
+      },
+      {
+        "name": "Typed per mode",
+        "text": "`.group()` drops the `show` prop, `.stagger()` requires element children, HTML props follow the tag"
+      },
+      {
+        "name": "useTransitionState",
+        "text": "the `hidden → entering → entered → leaving` state machine, exported for custom renderers"
+      },
+      {
+        "name": "useAnimationEnd",
+        "text": "end detection with the bubbling, multi-property and timeout handling built in"
+      },
+      {
+        "name": "React Native",
+        "text": "native builds of the renderers drive `Animated` from the same style presets"
+      }
+    ]
+  },
+  "api": {
+    "title": "One factory, five helpers.",
+    "accent": "five helpers.",
+    "groups": [
+      {
+        "name": "Factory & chain",
+        "items": [
+          {
+            "name": "kinetic",
+            "href": "/docs/kinetic/api#kinetictag"
+          },
+          {
+            "name": ".preset()",
+            "href": "/docs/kinetic/api#presetpreset"
+          },
+          {
+            "name": ".enter() · .leave() …",
+            "href": "/docs/kinetic/api#enterstyles--entertostyles--entertransitionvalue"
+          },
+          {
+            "name": ".enterClass() · .leaveClass()",
+            "href": "/docs/kinetic/api#enterclassopts--leaveclassopts"
+          },
+          {
+            "name": ".config()",
+            "href": "/docs/kinetic/api#configopts"
+          },
+          {
+            "name": ".on()",
+            "href": "/docs/kinetic/api#oncallbacks"
+          },
+          {
+            "name": ".collapse() · .stagger() · .group()",
+            "href": "/docs/kinetic/api#collapseopts--staggeropts--group"
+          }
+        ]
+      },
+      {
+        "name": "Hooks & built-in presets",
+        "items": [
+          {
+            "name": "useTransitionState",
+            "href": "/docs/kinetic/api#usetransitionstate"
+          },
+          {
+            "name": "useAnimationEnd",
+            "href": "/docs/kinetic/api#useanimationend"
+          },
+          {
+            "name": "presets",
+            "href": "/docs/kinetic/api#built-in-presets"
+          },
+          {
+            "name": "fade",
+            "href": "/docs/kinetic/api#built-in-presets"
+          },
+          {
+            "name": "slideUp",
+            "href": "/docs/kinetic/api#built-in-presets"
+          }
+        ]
+      },
+      {
+        "name": "kinetic-presets",
+        "from": "@vitus-labs/kinetic-presets",
+        "items": [
+          {
+            "name": "presets",
+            "href": "/docs/kinetic-presets/presets"
+          },
+          {
+            "name": "createFade",
+            "href": "/docs/kinetic-presets/factories#createfade"
+          },
+          {
+            "name": "createSlide",
+            "href": "/docs/kinetic-presets/factories#createslide"
+          },
+          {
+            "name": "createScale",
+            "href": "/docs/kinetic-presets/factories#createscale"
+          },
+          {
+            "name": "createRotate",
+            "href": "/docs/kinetic-presets/factories#createrotate"
+          },
+          {
+            "name": "createBlur",
+            "href": "/docs/kinetic-presets/factories#createblur"
+          },
+          {
+            "name": "compose",
+            "href": "/docs/kinetic-presets/factories#compose"
+          },
+          {
+            "name": "withDuration",
+            "href": "/docs/kinetic-presets/factories#withduration"
+          },
+          {
+            "name": "withEasing",
+            "href": "/docs/kinetic-presets/factories#witheasing"
+          },
+          {
+            "name": "withDelay",
+            "href": "/docs/kinetic-presets/factories#withdelay"
+          },
+          {
+            "name": "reverse",
+            "href": "/docs/kinetic-presets/factories#reverse"
+          }
+        ]
+      },
+      {
+        "name": "Types",
+        "items": [
+          {
+            "name": "KineticComponent",
+            "href": "/docs/kinetic/api#exports",
+            "type": true
+          },
+          {
+            "name": "Preset",
+            "href": "/docs/kinetic/api#built-in-presets",
+            "type": true
+          },
+          {
+            "name": "StyleTransitionProps",
+            "href": "/docs/kinetic/api#styletransitionprops",
+            "type": true
+          },
+          {
+            "name": "ClassTransitionProps",
+            "href": "/docs/kinetic/api#classtransitionprops",
+            "type": true
+          },
+          {
+            "name": "TransitionStage",
+            "href": "/docs/kinetic/api#transitionstage",
+            "type": true
+          }
+        ]
+      }
+    ]
+  },
+  "limits": {
+    "title": "When CSS transitions aren't enough.",
+    "accent": "aren't enough.",
+    "items": [
+      {
+        "title": "Springs, gestures, drag",
+        "text": "A CSS transition goes from A to B along an easing curve. There is no spring physics and no value tied to a pointer. For those, use Motion or react-spring."
+      },
+      {
+        "title": "Animating siblings into place",
+        "text": "`.group()` animates items entering and leaving, not the reflow of the items around them. For layout (FLIP) animation, use AutoAnimate or Motion's layout animations."
+      },
+      {
+        "title": "Children that drop the ref",
+        "text": "Stagger and group clone each child with a `ref`, then set classes and inline styles on the DOM node it points to. A component that doesn't forward that ref can't be animated: kinetic waits for the timeout and warns in development. Forward it, or wrap the child in a `div`."
+      },
+      {
+        "title": "Importing many presets in one bundle",
+        "text": "`kinetic-presets` ships as a single module. Bundlers that tree-shake named exports keep only what you import, but this site's Turbopack build couldn't, so it uses kinetic's six built-in presets. Import presets by name, not the `presets` object, and check your bundle."
+      },
+      {
+        "title": "You're on React 18",
+        "text": "The peer range is `react >= 19` (refs arrive as a regular prop), and kinetic also peers on `@vitus-labs/hooks`. On React 18, stay with your current animation library."
+      }
+    ]
+  },
+  "recipes": [
+    {
+      "title": "An accordion that measures itself",
+      "text": "No fixed heights: `.collapse()` measures the content each time it opens, and settles on `height: auto` so the panel can grow afterwards.",
+      "file": "Accordion.tsx",
+      "code": "import { useState } from 'react'\nimport { kinetic } from '@vitus-labs/kinetic'\n\nconst Collapse = kinetic('section').collapse({\n  transition: 'height 250ms ease-out',\n})\n\nexport function Faq({ q, children }) {\n  const [open, setOpen] = useState(false)\n  return (\n    <div>\n      <button aria-expanded={open} onClick={() => setOpen((o) => !o)}>\n        {q}\n      </button>\n      <Collapse show={open}>{children}</Collapse>\n    </div>\n  )\n}"
+    },
+    {
+      "title": "A staggered list from the preset library",
+      "text": "Presets are plain objects, so the helpers in `kinetic-presets` adjust them before they reach the chain.",
+      "file": "Results.tsx",
+      "code": "import { kinetic } from '@vitus-labs/kinetic'\nimport { fadeUp, withDuration } from '@vitus-labs/kinetic-presets'\n\nconst List = kinetic('ul')\n  .preset(withDuration(fadeUp, 400, 200))\n  .stagger({ interval: 40, reverseLeave: true })\n\nexport const Results = ({ items, visible }) => (\n  <List show={visible}>\n    {items.map((item) => (\n      <li key={item.id}>{item.title}</li>\n    ))}\n  </List>\n)"
+    },
+    {
+      "title": "Toasts that leave in place",
+      "text": "`.group()` needs no `show` prop: render the toasts you have, keyed. A removed key animates out at its old position before it unmounts.",
+      "file": "Toasts.tsx",
+      "code": "import { kinetic, slideLeft } from '@vitus-labs/kinetic'\n\nconst Stack = kinetic('ol').preset(slideLeft).group()\n\nexport const Toasts = ({ toasts, dismiss }) => (\n  <Stack aria-live=\"polite\">\n    {toasts.map((t) => (\n      <li key={t.id} onClick={() => dismiss(t.id)}>\n        {t.message}\n      </li>\n    ))}\n  </Stack>\n)"
+    },
+    {
+      "title": "Tailwind classes instead of styles",
+      "text": "`from` is applied for the first frame, `to` from the second, and `active` for the whole phase.",
+      "file": "Dialog.tsx",
+      "code": "import { kinetic } from '@vitus-labs/kinetic'\n\nexport const DialogPanel = kinetic('div')\n  .enterClass({\n    active: 'transition duration-300 ease-out',\n    from: 'opacity-0 scale-95',\n    to: 'opacity-100 scale-100',\n  })\n  .leaveClass({\n    active: 'transition duration-200 ease-in',\n    from: 'opacity-100 scale-100',\n    to: 'opacity-0 scale-95',\n  })\n\n// <DialogPanel show={open}>…</DialogPanel>"
+    }
+  ],
+  "faq": [
+    {
+      "q": "Where are Transition, Stagger, Collapse and TransitionGroup?",
+      "a": "They are internal renderers. The package exports the `kinetic()` factory, two hooks and six presets; you reach each renderer through the chain: `kinetic(tag)` for a transition, then `.collapse()`, `.stagger()` or `.group()`."
+    },
+    {
+      "q": "Does it work with server rendering?",
+      "a": "Yes. Without `appear`, the server renders the element as it is. With `appear`, the first render, server included, carries the enter start state, so the markup exists and hydration matches before the animation starts on the client."
+    },
+    {
+      "q": "Can I animate my own components?",
+      "a": "Pass them as the tag: `kinetic(Button).preset(fade)`. The component receives `ref`, `className` and `style` and has to put them on its DOM element. Styled and rocketstyle components already do; this site animates a styled grid this way."
+    },
+    {
+      "q": "What happens with reduced motion?",
+      "a": "Kinetic reads `prefers-reduced-motion` through `useReducedMotion` from `@vitus-labs/hooks`. When it's on, each phase completes immediately and the after-callbacks still fire. If the preference turns on mid-animation, the running phase completes right away. A `.stagger()` list still fires its `onAfterLeave` once, after the last child has left."
+    },
+    {
+      "q": "Does it run on React Native?",
+      "a": "Yes. The package ships native renderers that drive `Animated` from the same style presets and transition strings. Class-based transitions are web-only, since React Native has no CSS classes."
+    }
+  ],
+  "related": [
+    "hooks",
+    "rocketstyle",
+    "elements"
+  ],
+  "end": {
+    "title": "Mount it. Kinetic times the rest.",
+    "accent": "Kinetic times the rest.",
+    "cta": {
+      "label": "Read the kinetic guide",
+      "href": "/docs/kinetic"
+    }
+  },
+  "sources": [
+    {
+      "claim": "kinetic(tag) creates the component; transition is the default mode",
+      "path": "ui-system:packages/kinetic/src/kinetic.ts",
+      "match": "createKineticComponent<Tag, 'transition'>({ tag, mode: 'transition' })"
+    },
+    {
+      "claim": "Four modes: transition, collapse, stagger, group",
+      "path": "ui-system:packages/kinetic/src/kinetic/types.ts",
+      "match": "export type KineticMode = 'transition' | 'collapse' | 'stagger' | 'group'"
+    },
+    {
+      "claim": "Package exports only kinetic(), useTransitionState, useAnimationEnd and six presets (renderers are internal)",
+      "path": "ui-system:packages/kinetic/src/index.ts",
+      "match": "export { default as kinetic } from './kinetic'"
+    },
+    {
+      "claim": "Six built-in presets: fade, scaleIn, slideUp, slideDown, slideLeft, slideRight",
+      "path": "ui-system:packages/kinetic/src/presets.ts",
+      "match": "export const presets = {"
+    },
+    {
+      "claim": "kinetic-presets count ({{presets}}) is facts.presets = keys of kinetic-presets' presets object",
+      "path": "site:src/lib/facts.ts",
+      "match": "presets: Object.keys(kineticPresets.presets).length"
+    },
+    {
+      "claim": "Start state applied, then the 'to' state two frames later (double rAF) so the CSS transition triggers",
+      "path": "ui-system:packages/kinetic/src/utils.ts",
+      "match": "Runs `callback` after two animation frames (double-rAF)"
+    },
+    {
+      "claim": "Interpolation is the browser's CSS transition engine; kinetic only orchestrates (compositor for transform/opacity)",
+      "path": "npm:@vitus-labs/kinetic/README.md",
+      "match": "it delegates all interpolation to the browser's CSS transition engine"
+    },
+    {
+      "claim": "Completion listens to transitionend, transitioncancel, animationend",
+      "path": "ui-system:packages/kinetic/src/useAnimationEnd.ts",
+      "match": "const EVENTS = ['transitionend', 'transitioncancel', 'animationend']"
+    },
+    {
+      "claim": "Bubbled events from children ignored",
+      "path": "ui-system:packages/kinetic/src/useAnimationEnd.ts",
+      "match": "// Ignore bubbled events from children"
+    },
+    {
+      "claim": "With several transitioning properties, waits for the longest",
+      "path": "ui-system:packages/kinetic/src/useAnimationEnd.ts",
+      "match": "Several properties transition: wait until the longest one is done."
+    },
+    {
+      "claim": "Safety timeout defaults to 5000 ms",
+      "path": "ui-system:packages/kinetic/src/useAnimationEnd.ts",
+      "match": "const DEFAULT_TIMEOUT = 5000"
+    },
+    {
+      "claim": "Reversing an in-flight phase skips the start state (no flash)",
+      "path": "ui-system:packages/kinetic/src/utils.ts",
+      "match": "skipped when reversing"
+    },
+    {
+      "claim": "Collapse reversal starts from the current rendered height",
+      "path": "ui-system:packages/kinetic/src/utils.ts",
+      "match": "A reversal (in-flight `prev` stage) starts"
+    },
+    {
+      "claim": "Reduced motion: phase completes at once, callbacks still fire, also when it flips on mid-phase",
+      "path": "ui-system:packages/kinetic/src/utils.ts",
+      "match": "motion a phase completes at once"
+    },
+    {
+      "claim": "Under reduced motion, stagger's onAfterLeave waits until every child has left",
+      "path": "ui-system:packages/kinetic/src/utils.ts",
+      "match": "the set would empty after the FIRST child: there the check is held"
+    },
+    {
+      "claim": "Renderers read useReducedMotion from @vitus-labs/hooks",
+      "path": "ui-system:packages/kinetic/src/kinetic/TransitionRenderer.tsx",
+      "match": "const reducedMotion = useReducedMotion()"
+    },
+    {
+      "claim": "useReducedMotion is the prefers-reduced-motion media query",
+      "path": "ui-system:packages/hooks/src/useReducedMotion.ts",
+      "match": "useMediaQuery('(prefers-reduced-motion: reduce)')"
+    },
+    {
+      "claim": "Preset shape: enterStyle/enterToStyle/enterTransition + leave counterparts; classes enter/enterFrom/enterTo",
+      "path": "ui-system:packages/kinetic/src/types.ts",
+      "match": "export type StyleTransitionProps = {"
+    },
+    {
+      "claim": ".enterClass/.leaveClass take { active, from, to }",
+      "path": "ui-system:packages/kinetic/src/kinetic/createKineticComponent.tsx",
+      "match": "enterClass: ({ active, from, to }: ClassConfig) =>"
+    },
+    {
+      "claim": "from applied first frame, to from second frame, active for the whole phase",
+      "path": "ui-system:packages/kinetic/src/types.ts",
+      "match": "Classes applied on second frame of enter, kept until complete"
+    },
+    {
+      "claim": "Collapse: height from 0 to scrollHeight, default 'height 300ms ease', auto when entered",
+      "path": "ui-system:packages/kinetic/src/kinetic/CollapseRenderer.tsx",
+      "match": "transition ?? config.transition ?? 'height 300ms ease'"
+    },
+    {
+      "claim": "Collapse sets height auto after entering",
+      "path": "ui-system:packages/kinetic/src/kinetic/CollapseRenderer.tsx",
+      "match": "wrapper.style.height = 'auto'"
+    },
+    {
+      "claim": "Collapse measures content scrollHeight",
+      "path": "ui-system:packages/kinetic/src/utils.ts",
+      "match": "const full = `${c.scrollHeight}px`"
+    },
+    {
+      "claim": "Stagger interval default 50 ms; reverseLeave default false",
+      "path": "ui-system:packages/kinetic/src/kinetic/StaggerRenderer.tsx",
+      "match": "const effectiveInterval = interval ?? config.interval ?? 50"
+    },
+    {
+      "claim": "Staggered children get --stagger-index and --stagger-interval",
+      "path": "ui-system:packages/kinetic/src/kinetic/StaggerRenderer.tsx",
+      "match": "'--stagger-index': staggerIndex,"
+    },
+    {
+      "claim": "Group: new keys animate in, removed keys stay in DOM during leave, then unmount; no show prop",
+      "path": "ui-system:packages/kinetic/src/kinetic/GroupRenderer.tsx",
+      "match": "Renders children with key-based enter/exit animation (no `show` prop)."
+    },
+    {
+      "claim": "Leaving group entries kept at their previous position",
+      "path": "ui-system:packages/kinetic/src/utils.ts",
+      "match": "Inserts leaving entries at their previous position"
+    },
+    {
+      "claim": "appear: first render (incl. SSR) renders the enter start state so hydration matches",
+      "path": "ui-system:packages/kinetic/src/types.ts",
+      "match": "First render of `show && appear` (incl. SSR): render the enter start"
+    },
+    {
+      "claim": "unmount defaults to true; false keeps the element with display:none",
+      "path": "ui-system:packages/kinetic/src/types.ts",
+      "match": "If true (default), unmounts when hidden. If false, keeps with display:none."
+    },
+    {
+      "claim": "Callback props override chain callbacks",
+      "path": "ui-system:packages/kinetic/src/kinetic/createKineticComponent.tsx",
+      "match": "onEnter: onEnter ?? config.onEnter,"
+    },
+    {
+      "claim": "Prop types narrow per mode: group drops show, stagger requires element children",
+      "path": "ui-system:packages/kinetic/src/kinetic/types.ts",
+      "match": "export type KineticGroupProps<Tag extends ElementType> = BaseHTMLProps<Tag> & {"
+    },
+    {
+      "claim": "useTransitionState: hidden/entering/entered/leaving state machine",
+      "path": "ui-system:packages/kinetic/src/types.ts",
+      "match": "export type TransitionStage = 'hidden' | 'entering' | 'entered' | 'leaving'"
+    },
+    {
+      "claim": "React Native renderers drive Animated from style presets",
+      "path": "ui-system:packages/kinetic/src/kinetic/TransitionRenderer.native.tsx",
+      "match": "import { Animated } from 'react-native'"
+    },
+    {
+      "claim": "Native animation built from from/to styles and the transition string's duration/easing",
+      "path": "ui-system:packages/kinetic/src/nativeAnimations.ts",
+      "match": "Extracts the primary duration/easing from a transition string"
+    },
+    {
+      "claim": "Package exposes a react-native entry",
+      "path": "npm:@vitus-labs/kinetic/package.json",
+      "match": "\"react-native\": \"./lib/vitus-labs-kinetic.native.js\""
+    },
+    {
+      "claim": "Ref comes in as a regular prop (React 19) and is merged onto the element",
+      "path": "ui-system:packages/kinetic/src/kinetic/createKineticComponent.tsx",
+      "match": "const Component = ({ ref, ...props }: Record<string, any>) => {"
+    },
+    {
+      "claim": "Stagger/group children are cloned with a ref; classes and inline styles are set on the DOM node",
+      "path": "ui-system:packages/kinetic/src/Transition.tsx",
+      "match": "return cloneElement(children, { ref: mergedRef })"
+    },
+    {
+      "claim": "A child that doesn't attach the ref completes via timeout only; dev warning",
+      "path": "ui-system:packages/kinetic/src/useAnimationEnd.ts",
+      "match": "The child did not attach `ref`; completing via timeout only."
+    },
+    {
+      "claim": "No spring physics, no gesture-driven values; use Motion or react-spring",
+      "path": "npm:@vitus-labs/kinetic/README.md",
+      "match": "No spring physics and no gesture-driven values"
+    },
+    {
+      "claim": "kinetic-presets is a single module; this site's Turbopack build couldn't tree-shake it, so the site uses kinetic's built-in slideUp",
+      "path": "site:src/ui/Stagger.tsx",
+      "match": "Turbopack can't tree-shake a single-file package"
+    },
+    {
+      "claim": "This site animates a styled grid with kinetic(GridBox).preset(slideUp).stagger()",
+      "path": "site:src/ui/Stagger.tsx",
+      "match": "kinetic(GridBox).preset(slideUp).stagger({ interval: 60 })"
+    },
+    {
+      "claim": "Peer dependencies react >= 19 and @vitus-labs/hooks",
+      "path": "npm:@vitus-labs/kinetic/package.json",
+      "match": "\"@vitus-labs/hooks\": \"^"
+    },
+    {
+      "claim": "@vitus-labs/hooks peers on @vitus-labs/core (hence the install line)",
+      "path": "npm:@vitus-labs/hooks/package.json",
+      "match": "\"@vitus-labs/core\": \"^"
+    },
+    {
+      "claim": "kinetic-presets: factories createFade/Slide/Scale/Rotate/Blur and utilities compose/withDuration/withEasing/withDelay/reverse",
+      "path": "ui-system:packages/kinetic-presets/src/index.ts",
+      "match": "withDuration,"
+    },
+    {
+      "claim": "withDuration(preset, enterMs, leaveMs?)",
+      "path": "ui-system:packages/kinetic-presets/src/utils.ts",
+      "match": "withDuration(fade, 500, 200)"
+    },
+    {
+      "claim": "fadeUp exists in kinetic-presets",
+      "path": "npm:@vitus-labs/kinetic-presets/lib/index.d.ts",
+      "match": "fadeUp"
+    }
+  ]
+}

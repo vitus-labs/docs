@@ -141,14 +141,15 @@ Merges multiple refs (callback or object refs) into a single stable callback ref
 
 ```tsx
 import { useMergedRef } from '@vitus-labs/hooks'
-import { forwardRef, useRef } from 'react'
+import { type ComponentProps, useRef } from 'react'
 
-const Input = forwardRef((props, forwardedRef) => {
+// React 19: `ref` is a regular prop — no forwardRef needed
+const Input = ({ ref, ...props }: ComponentProps<'input'>) => {
   const localRef = useRef<HTMLInputElement>(null)
-  const mergedRef = useMergedRef(forwardedRef, localRef)
+  const mergedRef = useMergedRef(ref, localRef)
 
   return <input ref={mergedRef} {...props} />
-})
+}
 ```
 
 ### Parameters

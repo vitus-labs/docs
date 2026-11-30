@@ -59,10 +59,11 @@ Import this file once at the top of your entry point.
 
 ### 4. Provide the theme through a Vitus Provider
 
-The Vitus `Provider` (from `@vitus-labs/core`, `@vitus-labs/unistyle` or `@vitus-labs/rocketstyle`) fills the internal Vitus context **and** renders Emotion's `ThemeProvider` with the same theme. Swap your Emotion `ThemeProvider` for it and pass one theme with both sets of keys:
+The Vitus `Provider` (from `@vitus-labs/core`, `@vitus-labs/unistyle` or `@vitus-labs/rocketstyle`) fills the internal Vitus context **and** renders Emotion's `ThemeProvider` with the same theme. Swap your Emotion `ThemeProvider` for it and pass one theme with both sets of keys. Responsive prop values (`{ xs: 12, md: 6 }`, arrays) also need unistyle's `Provider` in the chain (core's `Provider` passes `breakpoints` through but builds no media queries), so pass it as rocketstyle's `provider`:
 
 ```tsx title="src/App.tsx"
 import { Provider } from '@vitus-labs/rocketstyle'
+import { Provider as UnistyleProvider } from '@vitus-labs/unistyle'
 
 const theme = {
   rootSize: 16,
@@ -72,7 +73,8 @@ const theme = {
 }
 
 export const App = () => (
-  <Provider theme={theme} mode="light">
+  // unistyle's Provider adds the media queries responsive values need
+  <Provider theme={theme} mode="light" provider={UnistyleProvider}>
     {/* existing Emotion components see the theme as before */}
     <Routes />
   </Provider>
@@ -210,7 +212,7 @@ Rules are inserted when the first instance mounts and removed when the last one 
 
 On the server, styled components render a `<style href precedence="medium">` next to their output (global styles use `"low"`). React 19 hoists, dedupes and orders those tags. Delete `CacheProvider` / `createCache`, `@emotion/server` calls, and any Next.js App Router registry built on `useServerInsertedHTML`. Referenced `@keyframes` are shipped inside the same `<style precedence>` tag, so animations work in SSR HTML. On hydration styler reads those tags, so rules aren't injected twice.
 
-You do **not** need a per-request `createSheet()` on this default path. `createSheet()` is for the [manual SSR mode](/docs/styler/api), meant for runtimes that don't process `<style precedence>`.
+You do **not** need a per-request `createSheet()`. Styled components never write to a sheet it creates; it's only for rules you insert by hand ([manual mode](/docs/styler/api#manual-mode)).
 
 #### 7. Fix theme usage
 
@@ -252,6 +254,6 @@ grep -rnE "@emotion/|css=\{|jsxImportSource|styled\.[a-z]+\(|styled\([A-Za-z]+\)
 
 - [Styler](/docs/styler): engine reference and 2.9 notes
 - [Styler › Theming](/docs/styler/theming): `ThemeProvider`, function themes, `useTheme`
-- [Styler › API](/docs/styler/api): `createSheet`, SSR and manual mode
+- [Styler › API](/docs/styler/api): SSR, `createSheet` and manual mode
 - [Connectors](/docs/connectors): the engine interface and `init()`
 - [From styled-components](/docs/migrate/from-styled-components)

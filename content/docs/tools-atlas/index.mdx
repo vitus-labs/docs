@@ -113,8 +113,8 @@ export default {
 | **Cycles** | Circular dependencies, found by DFS with white/gray/black coloring. Each cycle is normalized (rotated to start at its alphabetically smallest package) and deduplicated |
 | **Impact** | For every package, the sorted list of packages that depend on it directly or transitively (reverse BFS) |
 | **Depth** | Longest dependency chain per package, the maximum depth, and the critical path. Cycle edges are ignored so the graph is acyclic |
-| **Bundle size** | Bytes on disk of each package's `lib/` directory (own size) and own + all reachable workspace deps (transitive size). Symlinks are not followed |
-| **Version drift** | External dependencies (not workspace packages) declared with more than one version range across packages, over all three dependency fields |
+| **Bundle size** | Bytes on disk of the shipped JavaScript in each package's `lib/` (own size) and own + all reachable workspace deps (transitive size). Only `.js` / `.mjs` / `.cjs` files count — sourcemaps, `.d.ts` and build reports don't — and paths excluded by `!`-negated `package.json` `files` entries are skipped. Symlinks are not followed |
+| **Version drift** | External dependencies (not workspace packages) declared with more than one spec across packages, compared like for like: installed specs (`dependencies` + `devDependencies`) with each other, and `peerDependencies` ranges only with other peer ranges (reported as `name (peer)`). A package's own dev pin vs its own peer range is never drift |
 | **Health score** | 0–100 score per package with a list of contributing factors (see below) |
 | **Change frequency** | Commits touching each package in the last 90 days, plus last-changed date, from a single `git log`. **Hotspots** are packages with ≥ 3 dependents and ≥ 10 commits |
 
@@ -168,7 +168,7 @@ Report files are written next to the HTML output, replacing `.html` with `-repor
 ## Change Frequency Hotspots
 ```
 
-Suggestions are included for cycles ("extract shared types/interfaces into a separate package"), deep chains (depth > 3), and version drift ("align all packages to the same version"). The JSON report holds the same data — see [`AtlasReport` JSON](/docs/tools-atlas/api#report-json).
+Suggestions are included for cycles ("extract shared types/interfaces into a separate package"), deep chains (depth > 3), and version drift ("align all packages to the same version", or "align the peer range … across packages" for peer drift). The JSON report holds the same data — see [`AtlasReport` JSON](/docs/tools-atlas/api#report-json).
 
 ## Programmatic Usage
 

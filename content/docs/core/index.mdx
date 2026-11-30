@@ -200,6 +200,10 @@ import { Provider } from '@vitus-labs/core'
 </Provider>
 ```
 
+<Callout title="Responsive values need unistyle's Provider">
+Core's `Provider` only passes `breakpoints` through. Responsive prop values (`{ xs: 12, md: 6 }`, arrays) in elements, coolgrid and rocketstyle need the pre-computed media queries that `Provider` from `@vitus-labs/unistyle` (also re-exported by `@vitus-labs/coolgrid`) adds. Use that one at your app root; it renders core's `Provider` underneath.
+</Callout>
+
 ### Props
 
 | Prop | Type | Description |

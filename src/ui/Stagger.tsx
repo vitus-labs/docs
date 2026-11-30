@@ -14,14 +14,39 @@ import {
 } from 'react'
 import { t } from './tokens'
 
-type Layout = 'features' | 'packages'
+/** features: 3-col hairline grid · packages: 4-col cards · tiles: 4-col hairline grid · cards: 3-col cards · pairs: 2-col cards */
+type Layout = 'features' | 'packages' | 'tiles' | 'cards' | 'pairs'
 
 // Engine-agnostic styled (core's lazy delegate → styler).
 const GridBox = config.styled('div')`
   display: grid;
   & > [data-stagger-item] { display: flex; flex-direction: column; min-width: 0; }
   ${({ $layout }: { $layout: Layout }) =>
-    $layout === 'features'
+    $layout === 'tiles'
+      ? `
+    grid-template-columns: 1fr;
+    gap: 1px;
+    background: ${t.border};
+    border: 1px solid ${t.border};
+    border-radius: ${t.rXl};
+    overflow: hidden;
+    @media (min-width: 560px) { grid-template-columns: repeat(2, 1fr); }
+    @media (min-width: 1100px) { grid-template-columns: repeat(4, 1fr); }
+  `
+      : $layout === 'pairs'
+        ? `
+    grid-template-columns: 1fr;
+    gap: 12px;
+    @media (min-width: 560px) { grid-template-columns: repeat(2, 1fr); }
+  `
+      : $layout === 'cards'
+        ? `
+    grid-template-columns: 1fr;
+    gap: 12px;
+    @media (min-width: 560px) { grid-template-columns: repeat(2, 1fr); }
+    @media (min-width: 1100px) { grid-template-columns: repeat(3, 1fr); }
+  `
+        : $layout === 'features'
       ? `
     grid-template-columns: 1fr;
     gap: 1px;

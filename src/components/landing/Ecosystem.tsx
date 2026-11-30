@@ -1,5 +1,6 @@
 import { facts, UI_PACKAGES } from '@/lib/facts'
-import { CardLink, Heading, Lead, Mono, Section, Stagger } from '@/ui'
+import { getProducts, productHref } from '@/lib/products'
+import { ButtonLink, CardLink, Heading, Lead, Mono, Section, Stagger } from '@/ui'
 import { SectionHead } from './SectionHead'
 
 type Pkg = (typeof UI_PACKAGES)[number]
@@ -83,6 +84,10 @@ const META: Record<Pkg, { title: string; desc: string; href: string }> = {
 }
 
 export function Ecosystem() {
+  // A package with a product page links there; the rest link to their docs.
+  const productOf = new Map(
+    getProducts().flatMap((p) => p.package.map((pkg) => [pkg, productHref(p.id)] as const)),
+  )
   return (
     <Section id="ecosystem">
       <SectionHead
@@ -100,7 +105,7 @@ export function Ecosystem() {
         {UI_PACKAGES.map((name) => {
           const m = META[name]
           return (
-            <CardLink key={name} href={m.href}>
+            <CardLink key={name} href={productOf.get(`@vitus-labs/${name}`) ?? m.href}>
               <Mono state="accent">@vitus-labs/{name}</Mono>
               <Heading tag="h3" size="item">
                 {m.title}
@@ -110,6 +115,11 @@ export function Ecosystem() {
           )
         })}
       </Stagger>
+      <div className="vl-hero-ctas" style={{ marginTop: 32 }}>
+        <ButtonLink href="/products">
+          Browse products <span aria-hidden>→</span>
+        </ButtonLink>
+      </div>
     </Section>
   )
 }

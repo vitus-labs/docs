@@ -339,6 +339,8 @@ const theme = {
 | `provider` | `ComponentType` | Core Provider | Custom provider component |
 | `children` | `ReactNode` | — | Child components |
 
+Pass `provider={UnistyleProvider}` (from `@vitus-labs/unistyle`) when components use responsive values. The default core `Provider` passes `breakpoints` through but doesn't build the media queries they need.
+
 ### How Provider Works Internally
 
 The Provider:

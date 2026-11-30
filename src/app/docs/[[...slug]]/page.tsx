@@ -1,17 +1,9 @@
 import { source } from '@/lib/source'
-import {
-  DocsPage,
-  DocsBody,
-  DocsTitle,
-  DocsDescription,
-  EditOnGitHub,
-  MarkdownCopyButton,
-  PageLastUpdate,
-  ViewOptionsPopover,
-} from 'fumadocs-ui/layouts/docs/page'
+import { DocsPage, DocsBody } from 'fumadocs-ui/layouts/docs/page'
 import { githubSourceUrl, markdownUrl } from '@/lib/llm'
 import { notFound } from 'next/navigation'
 import { getMDXComponents } from 'mdx-components'
+import { DocsHomeHeader, DocsPageFooter, DocsPageHeader } from '@/components/docs/PageChrome'
 import type { Metadata } from 'next'
 
 const mdxComponents = getMDXComponents()
@@ -26,23 +18,35 @@ export default async function Page(props: {
 
   const MDX = page.data.body
   const githubUrl = githubSourceUrl(page)
-  const mdUrl = markdownUrl(page)
+  const isHome = page.slugs.length === 0
+  const Header = isHome ? DocsHomeHeader : DocsPageHeader
 
   return (
-    <DocsPage toc={page.data.toc} full={page.data.full}>
-      <DocsTitle>{page.data.title}</DocsTitle>
-      <DocsDescription className="mb-2">{page.data.description}</DocsDescription>
-      <div className="mb-6 flex flex-row items-center gap-2 border-b border-fd-border pb-6">
-        <MarkdownCopyButton markdownUrl={mdUrl} />
-        <ViewOptionsPopover markdownUrl={mdUrl} githubUrl={githubUrl} />
-      </div>
-      <DocsBody>
+    <DocsPage
+      toc={page.data.toc}
+      full={page.data.full}
+      // The eyebrow in DocsPageHeader replaces the breadcrumb, and
+      // DocsPageFooter renders server-side prev/next cards.
+      breadcrumb={{ enabled: false }}
+      footer={{ enabled: false }}
+      className="vl-docs-page"
+    >
+      <Header
+        url={page.url}
+        title={page.data.title}
+        description={page.data.description}
+        markdownUrl={markdownUrl(page)}
+        githubUrl={githubUrl}
+      />
+      <DocsBody className="vl-docs-body">
         <MDX components={mdxComponents} />
       </DocsBody>
-      <div className="mt-8 flex flex-row flex-wrap items-center justify-between gap-4">
-        <EditOnGitHub href={githubUrl} />
-        {page.data.lastModified && <PageLastUpdate date={page.data.lastModified} />}
-      </div>
+      <DocsPageFooter
+        url={page.url}
+        title={page.data.title}
+        githubUrl={githubUrl}
+        lastModified={page.data.lastModified}
+      />
     </DocsPage>
   )
 }

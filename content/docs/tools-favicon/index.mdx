@@ -139,7 +139,7 @@ Each key in `platforms` can be `true` (generate), `false` (skip), an options obj
 | `yandex` | `true` | `yandex-browser-50x50.png` + `yandex-browser-manifest.json` |
 
 <Callout type="info">
-The default config also sets `coast: true` and `firefox: true`, but favicons v7 no longer supports these platforms — they produce no output.
+favicons v7 dropped the Opera Coast and Firefox OS platforms, so `coast` / `firefox` are not in the defaults (since 2.9.1 — before, the defaults enabled both and favicons failed with `Unsupported platform`). A config that still enables either has it dropped with a warning instead of failing the run.
 </Callout>
 
 ### Platform Options

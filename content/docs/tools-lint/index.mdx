@@ -14,7 +14,7 @@ description: Shared Biome configuration for consistent formatting and linting ac
 ## Requirements
 
 - Node.js `>= 22`
-- Biome `>= 2.5` — this package depends on `@biomejs/biome` `^2.5.15`. The shared config uses 2.5 schema syntax (`linter.rules.preset`, `suspicious.noShadow`), which Biome 2.4 and older reject.
+- Biome `>= 2.6` — this package depends on `@biomejs/biome` `^2.6.9` (since 2.9.0) and the shared config's `$schema` targets 2.6.9. It uses 2.5+ schema syntax (`linter.rules.preset`, `suspicious.noShadow`), which Biome 2.4 and older reject. Biome 2.6 adds new recommended rules (e.g. `correctness/noComponentHookFactories`), so upgrading to 2.9.0 can surface new diagnostics.
 
 ## Usage
 
@@ -22,7 +22,7 @@ Extend the shared config in your project's `biome.json`:
 
 ```json
 {
-  "$schema": "https://biomejs.dev/schemas/2.5.15/schema.json",
+  "$schema": "https://biomejs.dev/schemas/2.6.9/schema.json",
   "extends": ["@vitus-labs/tools-lint/biome"]
 }
 ```

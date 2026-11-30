@@ -55,7 +55,7 @@ export default async function ReleasesPage() {
 
       <ol className="relative border-l border-fd-border">
         {releases?.map((release) => (
-          <li key={release.version} id={`v${release.version}`} className="mb-14 ml-6 scroll-mt-24">
+          <li key={release.version} id={`v${release.version}`} className="mb-14 ml-6 min-w-0 scroll-mt-24">
             <span className="absolute -left-[5px] mt-2 size-[9px] rounded-full border border-fd-border bg-fd-background" />
             <header className="mb-4 flex flex-wrap items-baseline gap-x-3 gap-y-1">
               <h2 className="text-2xl font-semibold tracking-tight">
@@ -74,7 +74,7 @@ export default async function ReleasesPage() {
             </header>
             <ul className="space-y-5">
               {release.entries.map((entry) => (
-                <li key={entry.body} className="text-sm leading-relaxed">
+                <li key={entry.body} className="min-w-0 text-sm leading-relaxed">
                   <div className="mb-1.5 flex flex-wrap items-center gap-1.5">
                     {entry.packages.length === 15 ? (
                       <span className="rounded bg-fd-secondary px-1.5 py-0.5 font-mono text-[11px]">
@@ -96,7 +96,7 @@ export default async function ReleasesPage() {
                       </a>
                     )}
                   </div>
-                  <div className="prose prose-sm max-w-none text-fd-foreground/90 [&_code]:text-[0.85em] [&_p]:my-1.5 [&_ul]:my-1.5">
+                  <div className="prose prose-sm min-w-0 max-w-none text-fd-foreground/90 [overflow-wrap:anywhere] [&_code]:text-[0.85em] [&_p]:my-1.5 [&_pre]:max-w-full [&_pre]:overflow-x-auto [&_ul]:my-1.5">
                     <Markdown>{entry.body}</Markdown>
                   </div>
                 </li>

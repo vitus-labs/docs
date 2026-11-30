@@ -90,14 +90,14 @@ interface BuildConfig {
     '*.story.*',
   ],
   globals: {
-    react: 'React',
+    React: 'react',
     ReactDOM: 'react-dom',
     styled: 'styled-components',
   },
 }
 ```
 
-`globals` is inverted before it reaches Rollup's `output.globals`, so each entry is written as `GlobalName: 'module-id'`.
+`globals` is inverted before it reaches Rollup's `output.globals`, so each entry is written as `GlobalName: 'module-id'`. The defaults therefore give `output.globals` `{ react: 'React', 'react-dom': 'ReactDOM', 'styled-components': 'styled' }` (2.9.1 fixed a backwards React entry that mapped `React` to `react`).
 
 ## Rollup Configuration
 
@@ -151,6 +151,7 @@ The package ships global type declarations for platform constants:
 ```tsx
 // global/index.d.ts
 declare global {
+  const __VERSION__: string
   const __BROWSER__: true
   const __WEB__: true
   const __NATIVE__: true
@@ -160,6 +161,7 @@ declare global {
 
 declare global {
   interface Window {
+    __VERSION__: string
     __BROWSER__: true
     __WEB__: true
     __NATIVE__: true

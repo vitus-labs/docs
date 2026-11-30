@@ -1,5 +1,6 @@
 import { facts } from '@/lib/facts'
 import { markdownUrl, SITE_URL } from '@/lib/llm'
+import { getProducts, productHref } from '@/lib/products'
 import { source } from '@/lib/source'
 
 export const dynamic = 'force-static'
@@ -30,7 +31,12 @@ export function GET() {
     sections.set(section, lines)
   }
 
-  const order = ['Start here', 'Guides', 'UI system', 'Developer tools']
+  const products = getProducts().map(
+    (p) => `- [${p.name}](${SITE_URL}${productHref(p.id)}): ${p.pitch}`,
+  )
+  if (products.length) sections.set('Products', products)
+
+  const order = ['Start here', 'Products', 'Guides', 'UI system', 'Developer tools']
   const body = order
     .filter((s) => sections.has(s))
     .map((s) => `## ${s}\n\n${sections.get(s)?.join('\n')}`)

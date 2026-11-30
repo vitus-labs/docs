@@ -236,7 +236,7 @@ Callbacks set via `.on()` are component-level defaults; per-instance props on th
 
 In stagger mode `onEnter` / `onLeave` fire per child, `onAfterEnter` once for the last child, and `onAfterLeave` once all leaving children have finished. In group mode the callbacks fire per child.
 
-In `prefers-reduced-motion: reduce` mode, the visible animation is skipped but callbacks still fire so analytics and focus-management side-effects remain consistent.
+In `prefers-reduced-motion: reduce` mode, the visible animation is skipped but callbacks still fire so analytics and focus-management side-effects remain consistent. In stagger mode `onAfterLeave` still fires once, after the last child (since 2.9.1; before, under reduced motion it fired after the first).
 
 ## Animation Prop Shapes
 

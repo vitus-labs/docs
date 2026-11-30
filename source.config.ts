@@ -7,6 +7,7 @@ import {
   createFileSystemGeneratorCache,
 } from 'fumadocs-typescript'
 import * as path from 'node:path'
+import { vitusDark, vitusLight } from './src/components/docs/shiki-themes'
 
 const generator = createGenerator({
   cache: createFileSystemGeneratorCache(
@@ -28,5 +29,10 @@ export default defineConfig({
   plugins: [lastModified()],
   mdxOptions: {
     remarkPlugins: [remarkInstall, [remarkAutoTypeTable, { generator }]],
+    // Brand syntax colors (acid / amber / cobalt) instead of GitHub's.
+    rehypeCodeOptions: {
+      themes: { light: vitusLight, dark: vitusDark },
+      defaultColor: false,
+    },
   },
 })

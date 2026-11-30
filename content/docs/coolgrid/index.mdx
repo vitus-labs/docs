@@ -46,8 +46,9 @@ function GridDemo() {
   const side = 12 - main
 
   return (
-    // gridTheme: rootSize + breakpoints + grid.columns (12) + container widths
-    <CoreProvider theme={gridTheme}>
+    // gridTheme: rootSize + breakpoints + grid.columns (12) + container widths.
+    // unistyle's Provider builds the media queries the responsive widths need.
+    <UnistyleProvider theme={gridTheme}>
       <p>
         main column: {main}/12{' '}
         <input type="range" min={1} max={11} value={main}
@@ -65,7 +66,7 @@ function GridDemo() {
           ))}
         </Row>
       </Container>
-    </CoreProvider>
+    </UnistyleProvider>
   )
 }
 
@@ -88,6 +89,8 @@ import { Provider, Container, Row, Col, theme } from '@vitus-labs/coolgrid'
   </Container>
 </Provider>
 ```
+
+Coolgrid's `Provider` is unistyle's `Provider`, re-exported. Use it (not core's `Provider`, which passes only `breakpoints` through without the media queries) so responsive sizes, gaps and container widths split per breakpoint.
 
 ## Default Theme
 
