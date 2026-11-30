@@ -1,0 +1,467 @@
+{
+  "id": "tools-atlas",
+  "name": "Tools · Atlas",
+  "category": "tooling",
+  "links": {
+    "docs": "/docs/tools-atlas",
+    "github": "https://github.com/vitus-labs/tools/tree/main/packages/atlas",
+    "npm": "https://www.npmjs.com/package/@vitus-labs/tools-atlas"
+  },
+  "seo": {
+    "title": "Tools · Atlas: a dependency graph and health report for monorepos",
+    "description": "@vitus-labs/tools-atlas maps the packages in a monorepo: cycles, impact, depth, version drift, sizes, churn and a 0-100 health score, as an interactive page and a Markdown or JSON report."
+  },
+  "hero": {
+    "title": "See your monorepo. Then fix it.",
+    "accent": "Then fix it.",
+    "lede": "`vl_atlas` scans your workspace packages, draws how they depend on each other as an interactive page, and writes a report with a suggestion next to each finding: the cycle to break, the versions to align, the busy package everything depends on. People read the page; assistants read the Markdown or JSON.",
+    "install": "npm i -D @vitus-labs/tools-atlas"
+  },
+  "stats": [
+    {
+      "value": "7",
+      "label": "analyses per run"
+    },
+    {
+      "value": "3",
+      "label": "graph views: force, tree, matrix"
+    },
+    {
+      "value": "0–100",
+      "label": "health score per package"
+    }
+  ],
+  "why": {
+    "title": "Questions you were answering with grep.",
+    "accent": "answering with grep.",
+    "items": [
+      {
+        "title": "Seven analyses, one command",
+        "text": "Cycles, transitive impact, chain depth with the critical path, bundle size, version drift, a health score and git change frequency, all computed from the same package graph."
+      },
+      {
+        "title": "A report that says what to do",
+        "text": "Each cycle and deep chain comes with a suggestion, each drift with the dependency to align, and hotspots with the reason they are risky. Markdown for people and pull requests, JSON for scripts and AI assistants."
+      },
+      {
+        "title": "A score you can read",
+        "text": "Every package starts at 100. A cycle costs 20 (40 at most), no dependents 15, depth over 3 costs 10, each drift 5 (20 at most). Dependents earn up to 20 back and recent commits 5. The reasons are listed next to the number."
+      },
+      {
+        "title": "Hotspots from git history",
+        "text": "Commits from the last 90 days are counted per package. A package with at least 3 dependents and 10 commits is flagged: it changes often and breaks a lot when it does."
+      }
+    ]
+  },
+  "difference": {
+    "title": "From shell one-liners to a report.",
+    "accent": "to a report.",
+    "text": "The usual audit is a handful of commands that each answer one question, and nothing answers cycles or transitive impact.",
+    "before": {
+      "label": "Ad-hoc auditing",
+      "caption": "Each question is its own script, and the output is raw text you still have to interpret.",
+      "file": "terminal",
+      "lang": "bash",
+      "code": "# who depends on @acme/core?\ngrep -l '\"@acme/core\"' packages/*/package.json\n\n# which react ranges are in use?\nfor f in packages/*/package.json; do\n  jq -r '.dependencies.react // .peerDependencies.react // empty' \"$f\"\ndone | sort | uniq -c\n\n# what changed most this quarter?\ngit log --since=90.days --name-only --format= -- packages \\\n  | cut -d/ -f2 | sort | uniq -c | sort -rn\n\n# cycles? transitive impact? chain depth? nobody checks."
+    },
+    "after": {
+      "label": "@vitus-labs/tools-atlas",
+      "caption": "One run writes the interactive page and the report. Below, a finding from the UI system repo.",
+      "file": "terminal · atlas-report.md",
+      "lang": "bash",
+      "code": "npx vl_atlas --no-open\n\n# writes atlas.html (force, tree and matrix views)\n# and atlas-report.md, with findings like:\n\n# ## Circular Dependencies\n# 1. @vitus-labs/elements -> @vitus-labs/rocketstyle -> @vitus-labs/elements\n#    Suggestion: Extract shared types/interfaces into a\n#    separate package to break this cycle."
+    }
+  },
+  "demo": null,
+  "features": {
+    "title": "What a run gives you.",
+    "accent": "gives you.",
+    "items": [
+      {
+        "name": "Force view",
+        "text": "a force-directed graph, nodes sized by impact, cycle members in red"
+      },
+      {
+        "name": "Tree view",
+        "text": "a layered layout by dependency depth"
+      },
+      {
+        "name": "Matrix view",
+        "text": "an N×N heatmap of who depends on whom"
+      },
+      {
+        "name": "Sidebar",
+        "text": "search, filters, a dependency-type legend and the analysis panels"
+      },
+      {
+        "name": "--report",
+        "text": "`markdown` or `json`; `report: true` in config writes both"
+      },
+      {
+        "name": "--workspaces",
+        "text": "glob patterns for package folders; `!` patterns exclude"
+      },
+      {
+        "name": "--dep-types",
+        "text": "any of `dependencies`, `peerDependencies`, `devDependencies`"
+      },
+      {
+        "name": "--include · --exclude",
+        "text": "exact package names, or `*` wildcards such as `@acme/*`"
+      },
+      {
+        "name": "Typed edges",
+        "text": "one edge per pair, with its strongest type and every type it appears under"
+      },
+      {
+        "name": "echartsCdn",
+        "text": "swap the chart script URL; the default one is pinned with an SRI hash"
+      },
+      {
+        "name": "generateAtlas()",
+        "text": "the same run from code, returning the paths it wrote"
+      }
+    ]
+  },
+  "api": {
+    "title": "One command. One function. Typed results.",
+    "accent": "Typed results.",
+    "groups": [
+      {
+        "name": "Run",
+        "items": [
+          {
+            "name": "vl_atlas",
+            "href": "/docs/tools-atlas#cli-options"
+          },
+          {
+            "name": "generateAtlas",
+            "href": "/docs/tools-atlas/api#generateatlas"
+          }
+        ]
+      },
+      {
+        "name": "Config & graph",
+        "items": [
+          {
+            "name": "AtlasConfig",
+            "href": "/docs/tools-atlas/api#atlasconfig",
+            "type": true
+          },
+          {
+            "name": "DepGraph",
+            "href": "/docs/tools-atlas/api#graph-types",
+            "type": true
+          },
+          {
+            "name": "DepNode",
+            "href": "/docs/tools-atlas/api#graph-types",
+            "type": true
+          },
+          {
+            "name": "DepEdge",
+            "href": "/docs/tools-atlas/api#graph-types",
+            "type": true
+          },
+          {
+            "name": "DepType",
+            "href": "/docs/tools-atlas/api#graph-types",
+            "type": true
+          }
+        ]
+      },
+      {
+        "name": "Analysis results",
+        "items": [
+          {
+            "name": "AnalysisData",
+            "href": "/docs/tools-atlas/api#analysis-result-types",
+            "type": true
+          },
+          {
+            "name": "CycleResult",
+            "href": "/docs/tools-atlas/api#analysis-result-types",
+            "type": true
+          },
+          {
+            "name": "ImpactResult",
+            "href": "/docs/tools-atlas/api#analysis-result-types",
+            "type": true
+          },
+          {
+            "name": "DepthResult",
+            "href": "/docs/tools-atlas/api#analysis-result-types",
+            "type": true
+          },
+          {
+            "name": "BundleSizeResult",
+            "href": "/docs/tools-atlas/api#analysis-result-types",
+            "type": true
+          },
+          {
+            "name": "VersionDriftResult",
+            "href": "/docs/tools-atlas/api#analysis-result-types",
+            "type": true
+          },
+          {
+            "name": "HealthScoreResult",
+            "href": "/docs/tools-atlas/api#analysis-result-types",
+            "type": true
+          },
+          {
+            "name": "ChangeFrequencyResult",
+            "href": "/docs/tools-atlas/api#analysis-result-types",
+            "type": true
+          }
+        ]
+      }
+    ]
+  },
+  "limits": {
+    "title": "Read the numbers with care.",
+    "accent": "with care.",
+    "items": [
+      {
+        "title": "Workspaces come from its config",
+        "text": "Packages are found with the `workspaces` globs in Atlas config (default `packages/*`), not your package manager's workspace list. Set them, or pass `-w`, when packages live in `apps/` or `libs/`."
+      },
+      {
+        "title": "Bundle size is bytes on disk",
+        "text": "It sums every file in each package's `lib/`, including source maps, declarations and build reports, uncompressed. Build first, and use a tool like size-limit for real budgets."
+      },
+      {
+        "title": "Drift compares range strings",
+        "text": "Ranges are compared as written, across all dependency fields, so a package's own dev pin (`^11.14.0`) next to its peer range (`>= 11`) is reported as drift. Treat the list as things to review, not errors."
+      },
+      {
+        "title": "Entry packages count as orphans",
+        "text": "A package nothing else in the repo depends on loses 15 points as an orphan, even when it is a public entry point by design. Compare scores within a repo; don't chase 100."
+      },
+      {
+        "title": "The page needs the network",
+        "text": "The HTML loads ECharts from jsDelivr. For offline or locked-down viewing, point `echartsCdn` at a copy you host. Outside a git repository there is no change frequency and no hotspots."
+      }
+    ]
+  },
+  "recipes": [
+    {
+      "title": "A JSON report in CI",
+      "text": "No browser, no HTML to look at: keep the JSON next to the build artifacts, for a dashboard script or an assistant to read.",
+      "file": "terminal",
+      "lang": "bash",
+      "code": "npx vl_atlas --no-open --report json -o reports/atlas.html\n# → reports/atlas.html\n# → reports/atlas-report.json"
+    },
+    {
+      "title": "A repo that isn't packages/*",
+      "text": "Several workspace roots, an excluded legacy folder, production edges only, and both report formats.",
+      "file": "vl-tools.config.mjs",
+      "lang": "ts",
+      "code": "export default {\n  atlas: {\n    workspaces: ['apps/*', 'libs/*', '!libs/legacy-*'],\n    depTypes: ['dependencies', 'peerDependencies'],\n    exclude: ['@acme/e2e-*'],\n    report: true,\n  },\n}"
+    },
+    {
+      "title": "Fail the build on a new cycle",
+      "text": "`generateAtlas()` takes the complete config (defaults are applied only by the CLI) and returns the paths it wrote.",
+      "file": "scripts/atlas-check.ts",
+      "lang": "ts",
+      "code": "import { readFileSync } from 'node:fs'\nimport { generateAtlas } from '@vitus-labs/tools-atlas'\n\nconst { reportPath } = await generateAtlas({\n  workspaces: ['packages/*'],\n  depTypes: ['dependencies', 'peerDependencies'],\n  include: [],\n  exclude: [],\n  outputPath: './atlas.html',\n  echartsCdn: 'https://cdn.jsdelivr.net/npm/echarts@5.6.1/dist/echarts.min.js',\n  open: false,\n  title: 'Dependency graph',\n  report: 'json',\n})\n\nconst report = JSON.parse(readFileSync(reportPath!, 'utf8'))\nif (report.summary.cycles > 0) process.exit(1)"
+    }
+  ],
+  "faq": [
+    {
+      "q": "Does it read external dependencies?",
+      "a": "Edges only connect packages inside the workspace. External dependencies appear in the version drift analysis, not in the graph."
+    },
+    {
+      "q": "Where do the files go?",
+      "a": "The page goes to `outputPath` (default `./atlas.html`); the report sits next to it as `atlas-report.md` or `atlas-report.json`."
+    },
+    {
+      "q": "Why does the report matter for AI assistants?",
+      "a": "It is plain Markdown or JSON with findings and suggestions already worked out, so an assistant can act on it without parsing manifests or git history itself."
+    },
+    {
+      "q": "Who uses it?",
+      "a": "The Vitus Labs UI system runs it as its `atlas` script. The cycle in the example above is a real one there: a story-only link between elements and rocketstyle."
+    }
+  ],
+  "related": [
+    "tools-mcp",
+    "tools-rolldown",
+    "tools-vitest"
+  ],
+  "end": {
+    "title": "Map it once. Then keep it healthy.",
+    "accent": "Then keep it healthy.",
+    "cta": {
+      "label": "Read the tools-atlas guide",
+      "href": "/docs/tools-atlas"
+    }
+  },
+  "sources": [
+    {
+      "claim": "CLI vl_atlas",
+      "path": "tools:packages/atlas/package.json",
+      "match": "\"vl_atlas\": \"./lib/bin/run-atlas.js\""
+    },
+    {
+      "claim": "Seven analyses: cycles, impact, depth, bundle size, version drift, health score, change frequency",
+      "path": "tools:packages/atlas/src/generateAtlas.ts",
+      "match": "const healthScore = computeHealthScores({"
+    },
+    {
+      "claim": "Analysis list and methods (DFS cycles, reverse BFS impact, critical path)",
+      "path": "tools:packages/atlas/README.md",
+      "match": "| **Impact** | Maps transitive dependents via reverse BFS |"
+    },
+    {
+      "claim": "Three views: force (sized by impact, cycle nodes red), tree, matrix; sidebar with search/filter and legend",
+      "path": "tools:packages/atlas/README.md",
+      "match": "Nodes sized by impact, cycle nodes highlighted in red."
+    },
+    {
+      "claim": "Matrix view is an NxN heatmap",
+      "path": "tools:packages/atlas/README.md",
+      "match": "**Matrix** — NxN heatmap showing dependency relationships."
+    },
+    {
+      "claim": "Health score 0-100 per package",
+      "path": "tools:packages/atlas/src/analysis/health-score.ts",
+      "match": "score: Math.max(0, Math.min(100, score)),"
+    },
+    {
+      "claim": "Cycle penalty 20 each, max 40",
+      "path": "tools:packages/atlas/src/analysis/health-score.ts",
+      "match": "const penalty = Math.min(cycleCount * 20, 40)"
+    },
+    {
+      "claim": "Orphan penalty 15",
+      "path": "tools:packages/atlas/src/analysis/health-score.ts",
+      "match": "return { penalty: 15, factor: 'no dependents (orphan)' }"
+    },
+    {
+      "claim": "Depth > 3 penalty 10",
+      "path": "tools:packages/atlas/src/analysis/health-score.ts",
+      "match": "if (nodeDepth > 3) {"
+    },
+    {
+      "claim": "Drift penalty 5 each, max 20",
+      "path": "tools:packages/atlas/src/analysis/health-score.ts",
+      "match": "const penalty = Math.min(driftCount * 5, 20)"
+    },
+    {
+      "claim": "Dependents bonus up to 20; recent commits +5",
+      "path": "tools:packages/atlas/src/analysis/health-score.ts",
+      "match": "const bonus = Math.min(dependentCount * 5, 20)"
+    },
+    {
+      "claim": "Change frequency counts commits from the last 90 days",
+      "path": "tools:packages/atlas/src/analysis/change-frequency.ts",
+      "match": "'--since=90.days',"
+    },
+    {
+      "claim": "Hotspot = at least 3 dependents and 10 commits",
+      "path": "tools:packages/atlas/src/analysis/change-frequency.ts",
+      "match": "return dependents >= 3 && commits >= 10"
+    },
+    {
+      "claim": "No git repository → no change frequency",
+      "path": "tools:packages/atlas/src/analysis/change-frequency.ts",
+      "match": "if (!isGitRepo()) return null"
+    },
+    {
+      "claim": "Report suggestions for cycles, deep chains, drift",
+      "path": "tools:packages/atlas/src/renderer/report.ts",
+      "match": "'Extract shared types/interfaces into a separate package to break this cycle.',"
+    },
+    {
+      "claim": "Drift suggestion names the dependency to align",
+      "path": "tools:packages/atlas/src/renderer/report.ts",
+      "match": "suggestion: `Align all packages to the same version of ${d.dependency}.`,"
+    },
+    {
+      "claim": "report: true writes both formats; files are <name>-report.md / .json next to the HTML",
+      "path": "tools:packages/atlas/src/renderer/renderer.ts",
+      "match": "const mdPath = htmlPath.replace(/\\.html$/, '-report.md')"
+    },
+    {
+      "claim": "Report formats markdown/json validated by the CLI; --no-open, -o",
+      "path": "tools:packages/atlas/src/bin/run-atlas.ts",
+      "match": "const REPORT_FORMATS = ['markdown', 'json']"
+    },
+    {
+      "claim": "Default outputPath ./atlas.html, workspaces packages/*, ECharts from jsDelivr",
+      "path": "tools:packages/atlas/src/config/baseConfig.ts",
+      "match": "echartsCdn: 'https://cdn.jsdelivr.net/npm/echarts@5.6.1/dist/echarts.min.js',"
+    },
+    {
+      "claim": "SRI hash only for the default ECharts URL",
+      "path": "tools:packages/atlas/src/renderer/template.ts",
+      "match": "config.echartsCdn === DEFAULT_ECHARTS_CDN"
+    },
+    {
+      "claim": "Workspace globs from Atlas config; ! patterns exclude",
+      "path": "tools:packages/atlas/src/scanner/scanner.ts",
+      "match": "`!`-prefixed patterns exclude."
+    },
+    {
+      "claim": "include/exclude: exact names or * wildcards",
+      "path": "tools:packages/atlas/README.md",
+      "match": "a pattern without `*` is an exact-name match"
+    },
+    {
+      "claim": "Dependency types: dependencies, devDependencies, peerDependencies",
+      "path": "tools:packages/atlas/src/types.ts",
+      "match": "export type DepType = 'dependencies' | 'devDependencies' | 'peerDependencies'"
+    },
+    {
+      "claim": "One edge per pair with strongest type plus all types",
+      "path": "tools:packages/atlas/src/types.ts",
+      "match": "/** Every dep type this source -> target relation appears under. */"
+    },
+    {
+      "claim": "Edges only between workspace packages",
+      "path": "tools:packages/atlas/src/scanner/scanner.ts",
+      "match": "if (nodeNames.has(target) && target !== source) {"
+    },
+    {
+      "claim": "Bundle size sums every file under lib/ (raw bytes)",
+      "path": "tools:packages/atlas/src/analysis/bundle-size.ts",
+      "match": "ownSizes.set(node.name, dirSize(join(node.path, 'lib')))"
+    },
+    {
+      "claim": "Drift compares range strings across dependencies, devDependencies and peerDependencies",
+      "path": "tools:packages/atlas/src/analysis/version-drift.ts",
+      "match": "const DEP_FIELDS = ["
+    },
+    {
+      "claim": "generateAtlas takes a complete config; defaults only applied by the CLI",
+      "path": "tools:packages/atlas/README.md",
+      "match": "`generateAtlas()` takes a complete `AtlasConfig` — every field is required."
+    },
+    {
+      "claim": "generateAtlas returns the written paths",
+      "path": "tools:packages/atlas/src/renderer/renderer.ts",
+      "match": "reportPath?: string"
+    },
+    {
+      "claim": "JSON report has summary.cycles",
+      "path": "tools:packages/atlas/src/renderer/report.ts",
+      "match": "cycles: cycles.cycles.length,"
+    },
+    {
+      "claim": "Exported types",
+      "path": "tools:packages/atlas/src/index.ts",
+      "match": "ChangeFrequencyResult,"
+    },
+    {
+      "claim": "UI system runs vl_atlas as its atlas script",
+      "path": "ui-system:package.json",
+      "match": "\"atlas\": \"vl_atlas\""
+    },
+    {
+      "claim": "elements ↔ rocketstyle cycle in the UI system is story-only",
+      "path": "ui-system:CLAUDE.md",
+      "match": "Circular dep: elements ↔ rocketstyle (story-only, not structural)"
+    }
+  ]
+}

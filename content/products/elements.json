@@ -1,0 +1,202 @@
+{
+  "id": "elements",
+  "name": "Elements",
+  "category": "layout",
+  "links": {
+    "docs": "/docs/elements",
+    "github": "https://github.com/vitus-labs/ui-system/tree/main/packages/elements",
+    "npm": "https://www.npmjs.com/package/@vitus-labs/elements"
+  },
+  "seo": {
+    "title": "Elements: layout primitives for React components",
+    "description": "@vitus-labs/elements: Element, Text, List, Overlay and Portal. A three-slot flex primitive with responsive props, data-driven lists and accessible dropdowns, tooltips and modals."
+  },
+  "hero": {
+    "title": "Five primitives. Every component.",
+    "accent": "Every component.",
+    "lede": "**{{primitives}}** building blocks for the components you actually ship: `Element` lays out an icon, a label and a trailing slot in one flex box; `Text`, `List`, `Overlay` and `Portal` cover type, data-driven lists and anything that floats. Every layout prop takes a value, an array or a breakpoint map, and the tag you pick is respected down to valid HTML nesting.",
+    "install": "npm i @vitus-labs/elements @vitus-labs/core @vitus-labs/unistyle"
+  },
+  "stats": [
+    { "value": "{{primitives}}", "label": "primitives, plus the Util helper" },
+    { "value": "3", "label": "slots in Element: before, content, after" },
+    { "value": "5", "label": "Overlay types, dropdown to modal" }
+  ],
+  "why": {
+    "title": "The layout under the look.",
+    "accent": "under the look.",
+    "items": [
+      { "title": "One box for most components", "text": "Buttons, badges, inputs with icons, list rows and card headers are the same shape: something before, the content, something after. `Element` renders that shape with direction, alignment and gap per slot, and drops the inner layer entirely when there's only content." },
+      { "title": "HTML that stays valid", "text": "Pick `tag=\"button\"` and the slots render as `span`, because a `div` can't sit inside a button. Void tags like `input` and `img` render without children. `button`, `fieldset` and `legend` get a two-layer flex fix." },
+      { "title": "Responsive without media queries", "text": "`direction={{ xs: 'rows', md: 'inline' }}`, `gap={[8, 12]}`, `block={{ xs: true, lg: false }}`. Layout props go through unistyle, so each breakpoint emits only what changed. The gap moves to the right side when direction flips." },
+      { "title": "Overlays with the ARIA wired", "text": "`Overlay` positions dropdowns, tooltips, popovers and modals against their trigger, flips at the viewport edge, and sets `aria-expanded`, `aria-haspopup`, `aria-controls` and roles. Modals trap focus and lock scroll." }
+    ]
+  },
+  "difference": {
+    "title": "Same button. No slot CSS.",
+    "accent": "No slot CSS.",
+    "text": "A button with a leading icon and a trailing chevron that stacks vertically on small screens. On the left the slots and their spacing are CSS you maintain; on the right they're props.",
+    "before": {
+      "label": "Hand-rolled flex",
+      "caption": "Wrapper spans, per-slot margins, and a media query that has to flip every margin when the direction changes.",
+      "file": "DeployButton.tsx",
+      "code": "import { styled } from '@vitus-labs/styler'\n\nconst Button = styled.button`\n  display: inline-flex;\n  flex-direction: column;\n  align-items: center;\n  & > .before { margin-bottom: 0.5rem; }\n  & > .after { margin-top: 0.5rem; }\n\n  @media (min-width: 48em) {\n    flex-direction: row;\n    & > .before { margin: 0 0.5rem 0 0; }\n    & > .after { margin: 0 0 0 0.5rem; }\n  }\n`\n\n<Button>\n  <span className=\"before\"><Icon /></span>\n  <span>Deploy</span>\n  <span className=\"after\"><Chevron /></span>\n</Button>"
+    },
+    "after": {
+      "label": "@vitus-labs/elements",
+      "caption": "Slots are props. The gap follows the direction at each breakpoint, and the inner wrappers render as `span` because the tag is a button.",
+      "file": "DeployButton.tsx",
+      "code": "import { Element } from '@vitus-labs/elements'\n\n<Element\n  tag=\"button\"\n  beforeContent={<Icon />}\n  afterContent={<Chevron />}\n  direction={{ xs: 'rows', md: 'inline' }}\n  alignX=\"center\"\n  gap={8}\n>\n  Deploy\n</Element>"
+    }
+  },
+  "demo": {
+    "title": "Change the props, read the DOM.",
+    "accent": "read the DOM.",
+    "text": "A real `Element` with before and after slots. The tree next to it is read from the rendered node: switch the tag to `a` and the slots become `span`, switch it to `button` and an extra flex layer appears inside.",
+    "component": "elements"
+  },
+  "features": {
+    "title": "What's in the box.",
+    "accent": "in the box.",
+    "items": [
+      { "name": "Element", "text": "three-slot flex layout; each slot has its own direction, alignX, alignY and css" },
+      { "name": "Text", "text": "a text primitive with a `paragraph` shorthand for `<p>` and any text `tag`" },
+      { "name": "List", "text": "renders children, an array of primitives or an array of objects through one component" },
+      { "name": "Positional props", "text": "`first`, `last`, `odd`, `even`, `index` and `position` for every list item, via `itemProps`" },
+      { "name": "Overlay", "text": "dropdown, tooltip, popover, modal or custom; opens on click, hover or manually" },
+      { "name": "Edge flipping", "text": "content that would be clipped flips to the side that keeps it on screen" },
+      { "name": "Modal behavior", "text": "focus trap (topmost only, for nested modals), ref-counted body scroll lock, ESC to close" },
+      { "name": "Nested overlays", "text": "a child overlay blocks its parent from closing while it's open" },
+      { "name": "Portal", "text": "renders into a fresh node on `document.body` or any `DOMLocation`, removed on unmount" },
+      { "name": "Util", "text": "adds `className` and `style` to its child without a DOM node of its own" },
+      { "name": "equalBeforeAfter", "text": "matches the before and after slot sizes, kept in sync with a ResizeObserver" },
+      { "name": "React Native", "text": "a native entry with Element, Text, List and Util; Overlay and Portal stay web-only" }
+    ]
+  },
+  "api": {
+    "title": "Five components. Two helpers.",
+    "accent": "Two helpers.",
+    "groups": [
+      {
+        "name": "Primitives",
+        "items": [
+          { "name": "Element", "href": "/docs/elements/element" },
+          { "name": "Text", "href": "/docs/elements/text" },
+          { "name": "List", "href": "/docs/elements/list" },
+          { "name": "Overlay", "href": "/docs/elements/overlay" },
+          { "name": "Portal", "href": "/docs/elements/portal" }
+        ]
+      },
+      {
+        "name": "Helpers",
+        "items": [
+          { "name": "Util", "href": "/docs/elements#util" },
+          { "name": "useOverlay", "href": "/docs/elements/overlay#useoverlay-hook" },
+          { "name": "OverlayProvider", "href": "/docs/elements/overlay#nested-overlays" },
+          { "name": "Provider", "href": "/docs/elements#exports" }
+        ]
+      },
+      {
+        "name": "Types",
+        "items": [
+          { "name": "ElementProps", "href": "/docs/elements/element#api-reference", "type": true },
+          { "name": "ListProps", "href": "/docs/elements/list#api-reference", "type": true },
+          { "name": "OverlayProps", "href": "/docs/elements/overlay#api-reference", "type": true },
+          { "name": "Responsive", "href": "/docs/elements#responsive-values", "type": true },
+          { "name": "ExtendedProps", "href": "/docs/elements#extendedprops", "type": true },
+          { "name": "VLStatic", "href": "/docs/elements#vlstatic-interface", "type": true }
+        ]
+      }
+    ]
+  },
+  "limits": {
+    "title": "When to reach past them.",
+    "accent": "reach past them.",
+    "items": [
+      { "title": "Two-dimensional layouts", "text": "`Element` is one flex row or column with three slots. For page-level columns use coolgrid; for true two-dimensional placement write CSS grid with `css`." },
+      { "title": "Advanced floating positioning", "text": "Overlay flips to the opposite side when content would be clipped. It doesn't shift along the edge, resize to fit or draw an arrow. For those, use a dedicated positioning library inside a `Portal`." },
+      { "title": "Overlay content isn't server-rendered", "text": "Overlay renders its content only in the browser, when active, and both trigger and content must accept a `ref` (or the prop named by `triggerRefName` / `contentRefName`). Content that must be in the HTML belongs outside an Overlay." },
+      { "title": "Overlay and Portal need react-dom", "text": "They're excluded from the React Native entry. On native, use a platform modal; Element, Text, List and Util still work." },
+      { "title": "Layout only, no look", "text": "Elements ship structure, not design: no colors, spacing scale or variants. Style them with `css` props, or wrap them in rocketstyle or attrs components." }
+    ]
+  },
+  "recipes": [
+    {
+      "title": "An input with an icon and a clear button",
+      "text": "Before and after slots around the content, each aligned on its own. `gap` spaces the slots from the content.",
+      "file": "SearchField.tsx",
+      "code": "import { Element } from '@vitus-labs/elements'\n\nexport const SearchField = ({ value, onChange, onClear }) => (\n  <Element\n    tag=\"label\"\n    block\n    alignY=\"center\"\n    gap={8}\n    beforeContent={<SearchIcon />}\n    afterContent={value ? <ClearButton onClick={onClear} /> : null}\n    css=\"padding: 8px 12px; border: 1px solid #d0d4dc; border-radius: 8px;\"\n  >\n    <input value={value} onChange={onChange} placeholder=\"Search\" />\n  </Element>\n)"
+    },
+    {
+      "title": "A list that knows its edges",
+      "text": "`itemProps` receives each item and its position, so separators and zebra rows need no index math. `rootElement` wraps the list in an Element for layout.",
+      "file": "Releases.tsx",
+      "code": "import { List } from '@vitus-labs/elements'\n\n<List\n  rootElement\n  direction=\"rows\"\n  component={ReleaseRow}\n  data={releases}\n  itemKey=\"version\"\n  itemProps={(item, { first, last, odd }) => ({\n    latest: first,\n    divider: !last,\n    shaded: odd,\n  })}\n/>"
+    },
+    {
+      "title": "A dropdown with a render-prop trigger",
+      "text": "Render functions receive `active`, the ref and, for `clickOutsideContent` or manual control, `showContent` and `hideContent`.",
+      "file": "Menu.tsx",
+      "code": "import { Overlay } from '@vitus-labs/elements'\n\n<Overlay\n  type=\"dropdown\"\n  openOn=\"click\"\n  closeOn=\"clickOutsideContent\"\n  align=\"bottom\"\n  alignX=\"right\"\n  offsetY={6}\n  trigger={({ active, ref }) => (\n    <button ref={ref}>{active ? 'Close' : 'Options'}</button>\n  )}\n>\n  {({ hideContent, ref }) => (\n    <ul ref={ref} role=\"menu\">\n      <li><button onClick={hideContent}>Rename</button></li>\n      <li><button onClick={hideContent}>Archive</button></li>\n    </ul>\n  )}\n</Overlay>"
+    },
+    {
+      "title": "Text with a semantic tag",
+      "text": "`Text` takes any text tag, and `paragraph` is shorthand for `<p>`. Both accept a `css` extension.",
+      "file": "Intro.tsx",
+      "code": "import { Text } from '@vitus-labs/elements'\n\n<Text tag=\"h2\" css=\"margin: 0;\">Release notes</Text>\n<Text paragraph>Everything that changed in 2.9.</Text>"
+    }
+  ],
+  "faq": [
+    { "q": "Do I need a CSS engine?", "a": "Yes. Elements style through `@vitus-labs/core`, so call `init()` with a connector (styler, styled-components, Emotion or React Native) before rendering, and wrap the app in unistyle's `Provider` for breakpoints." },
+    { "q": "Which content prop wins?", "a": "`children`, then `content`, then `label`. The last two exist for inline use and for components that pass content through attrs." },
+    { "q": "Why is my Element rendering a span inside a button?", "a": "Slot wrappers inside inline tags (`button`, `a`, `span`, `label` and others) render as `span` so the HTML stays valid. A `button` also gets a second flex layer, because flexbox on a button element isn't reliable across browsers." },
+    { "q": "What does Overlay default to?", "a": "A `dropdown` that opens and closes on click, positioned `fixed` below the trigger and left-aligned, closing on ESC, with repositioning throttled to 200 ms. The README table leaves the type and align defaults blank; these are the values in the code." },
+    { "q": "Is this site built with it?", "a": "Yes. The buttons, cards and headings on this page are rocketstyle components on `Element`." }
+  ],
+  "related": ["rocketstyle", "coolgrid", "unistyle", "attrs"],
+  "end": {
+    "title": "Start every component from Element.",
+    "accent": "from Element.",
+    "cta": { "label": "Read the elements guide", "href": "/docs/elements" }
+  },
+  "sources": [
+    { "claim": "Exports Element, List, Overlay, Portal, Text plus Util, useOverlay, OverlayProvider, Provider", "path": "ui-system:packages/elements/src/index.ts", "match": "OverlayProvider," },
+    { "claim": "Element renders before / content / after inside a flex wrapper", "path": "ui-system:packages/elements/src/Element/component.tsx", "match": "Renders a three-section layout" },
+    { "claim": "Content-only Element skips the inner layer", "path": "ui-system:packages/elements/src/Element/component.tsx", "match": "the Wrapper inherits content-level alignment directly" },
+    { "claim": "Content priority children > content > label", "path": "ui-system:packages/elements/src/Element/component.tsx", "match": "const CHILDREN = children ?? content ?? label" },
+    { "claim": "Per-slot css props (css, contentCss, beforeContentCss, afterContentCss)", "path": "ui-system:packages/elements/src/Element/component.tsx", "match": "afterContentCss," },
+    { "claim": "Inline tags make slot wrappers render as span", "path": "ui-system:packages/elements/src/Element/constants.ts", "match": "child Content wrappers use `span` instead of `div`" },
+    { "claim": "Void tags (input, img, …) render without children", "path": "ui-system:packages/elements/src/Element/component.tsx", "match": "Empty self-closing elements (input, img, …) render Wrapper alone." },
+    { "claim": "button / fieldset / legend get a two-layer flex fix", "path": "ui-system:packages/elements/src/helpers/Wrapper/constants.ts", "match": "HTML elements that need a two-layer DOM workaround because browsers do not" },
+    { "claim": "Inner fix layer renders as span inside inline tags (button)", "path": "ui-system:packages/elements/src/helpers/Wrapper/component.tsx", "match": "const asTag = __WEB__ ? (isInline ? 'span' : 'div') : undefined" },
+    { "claim": "Layout props are responsive via unistyle makeItResponsive", "path": "ui-system:packages/elements/src/helpers/Wrapper/styled.ts", "match": "key: '$element'," },
+    { "claim": "Gap goes to the correct side per direction, including reverse directions", "path": "ui-system:packages/elements/src/helpers/Content/styled.ts", "match": "row-reverse: `before` renders at the right edge" },
+    { "claim": "equalBeforeAfter kept in sync with a ResizeObserver", "path": "ui-system:packages/elements/src/Element/component.tsx", "match": "new ResizeObserver(() => equalize(node, direction))" },
+    { "claim": "Element is memoized", "path": "ui-system:packages/elements/src/Element/component.tsx", "match": "Memoize so parent re-renders don't re-run the body" },
+    { "claim": "Text paragraph shorthand renders <p>", "path": "ui-system:packages/elements/src/Text/component.tsx", "match": "paragraph ? 'p' : tag" },
+    { "claim": "List / Iterator: children, primitive arrays or object arrays", "path": "ui-system:packages/elements/src/helpers/Iterator/component.tsx", "match": "supports three input modes: React children" },
+    { "claim": "Positional metadata first, last, odd, even, index, position", "path": "ui-system:packages/elements/src/helpers/Iterator/component.tsx", "match": "even: position % 2 === 0," },
+    { "claim": "rootElement wraps the list in an Element; default is a fragment", "path": "ui-system:packages/elements/src/List/component.tsx", "match": "it renders a bare Iterator as a fragment" },
+    { "claim": "Overlay types dropdown, tooltip, popover, modal, custom", "path": "ui-system:packages/elements/src/Overlay/positionMath.ts", "match": "export type OverlayType =" },
+    { "claim": "Overlay defaults: click/click, dropdown, fixed, bottom, left, throttle 200 ms, ESC closes", "path": "ui-system:packages/elements/src/Overlay/useOverlay.tsx", "match": "throttleDelay = 200," },
+    { "claim": "Default type is dropdown", "path": "ui-system:packages/elements/src/Overlay/useOverlay.tsx", "match": "type = 'dropdown'," },
+    { "claim": "Content flips when an edge would be clipped", "path": "ui-system:packages/elements/src/Overlay/positionMath.ts", "match": "(which may differ from the requested alignment when an edge would be clipped)" },
+    { "claim": "Positions are written as top/left/bottom/right; no shift, size or arrow logic", "path": "ui-system:packages/elements/src/Overlay/useOverlay.tsx", "match": "el.style.top = values.top != null ? setValue(values.top) : ''" },
+    { "claim": "Trigger ARIA: aria-expanded, aria-haspopup, aria-controls; tooltip aria-describedby; dialog role + aria-modal", "path": "ui-system:packages/elements/src/Overlay/component.tsx", "match": "triggerProps['aria-haspopup'] = ariaHasPopup" },
+    { "claim": "Modal focus trap and scroll lock", "path": "ui-system:packages/elements/src/Overlay/useOverlay.tsx", "match": "useFocusTrap(contentRef, modalActive)" },
+    { "claim": "Only the topmost focus trap handles Tab", "path": "ui-system:packages/elements/src/Overlay/useFocusTrap.ts", "match": "Stack of currently active traps (most recent last)." },
+    { "claim": "Scroll lock is reference-counted", "path": "ui-system:packages/elements/src/Overlay/useScrollLock.ts", "match": "let lockCount = 0" },
+    { "claim": "Nested overlay blocks its parent", "path": "ui-system:packages/elements/src/Overlay/context.tsx", "match": "sets the parent's blocked state to true" },
+    { "claim": "Overlay content rendered only in the browser", "path": "ui-system:packages/elements/src/Overlay/component.tsx", "match": "const IS_BROWSER = typeof window !== 'undefined'" },
+    { "claim": "Trigger must accept ref (or triggerRefName)", "path": "ui-system:packages/elements/src/Overlay/component.tsx", "match": "Defines a prop name to be used for passing `ref` for **trigger**." },
+    { "claim": "Render props receive showContent / hideContent for manual or clickOutsideContent", "path": "ui-system:packages/elements/src/Overlay/component.tsx", "match": "closeOn === 'clickOutsideContent'" },
+    { "claim": "Portal appends a new node to DOMLocation or document.body, removed on unmount", "path": "ui-system:packages/elements/src/Portal/component.ts", "match": "const position = DOMLocation ?? document.body" },
+    { "claim": "Util adds className / style without its own DOM node", "path": "ui-system:packages/elements/src/Util/component.tsx", "match": "without adding any DOM nodes of its own" },
+    { "claim": "Native entry exports Element, List, Text, Util (no Overlay / Portal)", "path": "ui-system:packages/elements/src/index.native.ts", "match": "export { Element, List, Provider, Text, Util }" },
+    { "claim": "Styles go through core's configured engine", "path": "ui-system:packages/elements/src/helpers/Wrapper/styled.ts", "match": "const { styled, css, component } = config" },
+    { "claim": "Peer dependencies: react, react-dom (optional), core, unistyle", "path": "npm:@vitus-labs/elements/package.json", "match": "\"react-dom\": \">= 19\"" },
+    { "claim": "README Overlay table leaves type / align defaults blank", "path": "npm:@vitus-labs/elements/README.md", "match": "| type | `'dropdown' \\| 'tooltip' \\| 'popover' \\| 'modal' \\| 'custom'` | — | Positioning preset |" },
+    { "claim": "This site's buttons are rocketstyle components on Element", "path": "site:src/ui/Button.tsx", "match": "rs({ name: 'Button', component: Element })" },
+    { "claim": "Demo reads the rendered DOM and the inserted rule", "path": "site:src/components/products/demos/ElementsDemo.tsx" }
+  ]
+}

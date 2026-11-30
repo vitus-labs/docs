@@ -1,0 +1,440 @@
+{
+  "id": "tools-storybook",
+  "name": "Tools · Storybook",
+  "category": "tooling",
+  "links": {
+    "docs": "/docs/tools-storybook",
+    "github": "https://github.com/vitus-labs/tools/tree/main/packages/storybook",
+    "npm": "https://www.npmjs.com/package/@vitus-labs/tools-storybook"
+  },
+  "seo": {
+    "title": "Tools · Storybook: Storybook 10 without a .storybook folder",
+    "description": "@vitus-labs/tools-storybook runs Storybook 10 from a built-in config: Vite, Next.js or React Native, curated addons, rocketstories indexing and opt-in auto-discovered stories."
+  },
+  "hero": {
+    "title": "Storybook 10, configured for you.",
+    "accent": "configured for you.",
+    "lede": "`vl_stories` starts Storybook with a config of its own: the framework, a curated addon set, platform globals and an indexer that understands rocketstories files. What you change lives under `stories` in `vl-tools.config.mjs`. Turn on `autoDiscovery` and components without stories get generated ones.",
+    "install": "npm i -D @vitus-labs/tools-storybook"
+  },
+  "stats": [
+    {
+      "value": "4",
+      "label": "CLI commands, single repo and monorepo"
+    },
+    {
+      "value": "8",
+      "label": "addons wired in, on top of the built-ins"
+    },
+    {
+      "value": "vite · next · RN",
+      "label": "frameworks"
+    }
+  ],
+  "why": {
+    "title": "Config you stop maintaining.",
+    "accent": "stop maintaining.",
+    "items": [
+      {
+        "title": "No folder to keep in sync",
+        "text": "The `vl_stories` commands point Storybook at the package's own config directory. Framework, addons and Vite setup come from there; your project only sets the options it cares about."
+      },
+      {
+        "title": "Stories for components that have none",
+        "text": "With `autoDiscovery`, component `index` files are indexed too. Rocketstyle components get a default story, one per dimension and a pseudo-state grid; plain React components get a default story. A component with a `__stories__` folder is left alone."
+      },
+      {
+        "title": "Rocketstories files index correctly",
+        "text": "Storybook's CSF indexer can't statically read `export default stories.init`. A custom indexer handles those files and hands every other story file to Storybook's own CSF and MDX indexers."
+      },
+      {
+        "title": "Web, Next.js and React Native",
+        "text": "`next` runs on `@storybook/nextjs-vite` with `next/font` mocked during dependency pre-bundling. `react-native` aliases `react-native-web` and prefers `.native.*` files; web builds prefer `.web.*`."
+      }
+    ]
+  },
+  "difference": {
+    "title": "Three config files, one small object.",
+    "accent": "one small object.",
+    "text": "A React package with docs, accessibility, theme and Vitest addons, platform globals and a dark manager UI.",
+    "before": {
+      "label": "Hand-written .storybook/",
+      "caption": "main, preview and manager files per project, each tracking Storybook's config API from release to release.",
+      "file": ".storybook/main.ts · manager.ts",
+      "lang": "ts",
+      "code": "import type { StorybookConfig } from '@storybook/react-vite'\n\nconst config: StorybookConfig = {\n  framework: { name: '@storybook/react-vite', options: {} },\n  stories: ['../src/**/*.stories.@(ts|tsx|mdx)'],\n  addons: [\n    '@storybook/addon-docs',\n    '@storybook/addon-a11y',\n    '@storybook/addon-themes',\n    '@storybook/addon-vitest',\n    'storybook-addon-pseudo-states',\n  ],\n  viteFinal: async (config) => {\n    config.define = { ...config.define, __WEB__: 'true', __NATIVE__: 'false' }\n    return config\n  },\n}\nexport default config\n\n// .storybook/manager.ts\nimport { addons } from 'storybook/manager-api'\nimport { themes } from 'storybook/theming'\n\naddons.setConfig({ theme: themes.dark })\n\n// + .storybook/preview.ts, + \"storybook dev -c .storybook\""
+    },
+    "after": {
+      "label": "@vitus-labs/tools-storybook",
+      "caption": "Addons, globals and the dark manager are defaults. The config holds only what differs.",
+      "file": "vl-tools.config.mjs · package.json",
+      "lang": "ts",
+      "code": "export default {\n  stories: {\n    autoDiscovery: true,\n  },\n}\n\n// package.json\n// \"stories\": \"vl_stories\",\n// \"stories:build\": \"vl_stories-build\""
+    }
+  },
+  "demo": null,
+  "features": {
+    "title": "Included, switched on.",
+    "accent": "switched on.",
+    "items": [
+      {
+        "name": "vl_stories · vl_stories-build",
+        "text": "dev server on port 6006, static build to `/docs` by default"
+      },
+      {
+        "name": "vl_stories-monorepo",
+        "text": "and its `-build` twin read stories from `packages/*/src`"
+      },
+      {
+        "name": "autoDiscovery",
+        "text": "opt-in generated stories for components without a `__stories__` folder"
+      },
+      {
+        "name": "rocketstories",
+        "text": "point generated stories at your own wrapper `module` and `export`"
+      },
+      {
+        "name": "addons",
+        "text": "a11y, chromatic, designs, docs, dark mode, pseudo-states, themes and vitest; `false` drops one"
+      },
+      {
+        "name": "backgrounds",
+        "text": "light and dark presets with an 8px grid; `default` maps to Storybook 10's global"
+      },
+      {
+        "name": "ui.theme",
+        "text": "`dark` or `light` for the manager UI"
+      },
+      {
+        "name": "Platform globals",
+        "text": "`__BROWSER__`, `__WEB__`, `__NATIVE__`, `__NODE__`, `__CLIENT__` defined for every story"
+      },
+      {
+        "name": "tsconfig paths",
+        "text": "path aliases from your tsconfig resolve in stories"
+      },
+      {
+        "name": "autodocs",
+        "text": "every story gets a docs page from the preview tags"
+      },
+      {
+        "name": "Preset re-exports",
+        "text": "`storybook/main`, `/preview` and `/manager` for Storybook's own CLI"
+      }
+    ]
+  },
+  "api": {
+    "title": "Four commands. Three presets.",
+    "accent": "Three presets.",
+    "groups": [
+      {
+        "name": "CLI",
+        "items": [
+          {
+            "name": "vl_stories",
+            "href": "/docs/tools-storybook#cli-commands"
+          },
+          {
+            "name": "vl_stories-build",
+            "href": "/docs/tools-storybook#cli-commands"
+          },
+          {
+            "name": "vl_stories-monorepo",
+            "href": "/docs/tools-storybook#cli-commands"
+          },
+          {
+            "name": "vl_stories-monorepo-build",
+            "href": "/docs/tools-storybook#cli-commands"
+          }
+        ]
+      },
+      {
+        "name": "Presets",
+        "items": [
+          {
+            "name": "storybook/main",
+            "href": "/docs/tools-storybook/api#storybook-main-config"
+          },
+          {
+            "name": "storybook/preview",
+            "href": "/docs/tools-storybook/api#storybook-preview-config"
+          },
+          {
+            "name": "storybook/manager",
+            "href": "/docs/tools-storybook/api#storybook-manager-config"
+          }
+        ]
+      },
+      {
+        "name": "Programmatic",
+        "items": [
+          {
+            "name": "storybookStandalone",
+            "href": "/docs/tools-storybook/api#cli-runner-options"
+          },
+          {
+            "name": "storybookBuild",
+            "href": "/docs/tools-storybook/api#cli-runner-options"
+          },
+          {
+            "name": "CONFIG",
+            "href": "/docs/tools-storybook/api#resolved-config"
+          }
+        ]
+      },
+      {
+        "name": "Types",
+        "items": [
+          {
+            "name": "StoriesConfig",
+            "href": "/docs/tools-storybook/api#storiesconfig-interface",
+            "type": true
+          },
+          {
+            "name": "VLToolsConfig",
+            "href": "/docs/tools-storybook/api#storiesconfig-interface",
+            "type": true
+          }
+        ]
+      }
+    ]
+  },
+  "limits": {
+    "title": "When to configure Storybook yourself.",
+    "accent": "configure Storybook yourself.",
+    "items": [
+      {
+        "title": "You keep a .storybook folder",
+        "text": "The `vl_stories` commands don't read it. Move the settings into `vl-tools.config.mjs`, or run Storybook's own CLI and re-export the presets from your `.storybook` files."
+      },
+      {
+        "title": "Auto-discovery is a text heuristic",
+        "text": "Components are classified with regular expressions over the source: any `.config(`, `.theme(` or `.states(` call marks a file as rocketstyle, and generated stories import its default export. Only stories in the component's own `__stories__` folder switch discovery off for it; a sibling `Button.stories.tsx` does not."
+      },
+      {
+        "title": "Not a React project",
+        "text": "The frameworks are `@storybook/react-vite` and `@storybook/nextjs-vite`, with `react >= 19` as a peer. For Vue, Svelte or React 18, set up Storybook directly."
+      },
+      {
+        "title": "You want a lean install",
+        "text": "Storybook 10, Vite and every addon are regular dependencies, installed even when switched off. If install size matters more than setup time, assemble Storybook's packages yourself."
+      }
+    ]
+  },
+  "recipes": [
+    {
+      "title": "One Storybook for a whole monorepo",
+      "text": "Run from the root. Stories come from `packages/*/src`, and with discovery on, so do component index files.",
+      "file": "package.json (root)",
+      "lang": "json",
+      "code": "{\n  \"scripts\": {\n    \"stories\": \"vl_stories-monorepo\",\n    \"stories:build\": \"vl_stories-monorepo-build\"\n  }\n}"
+    },
+    {
+      "title": "Generated stories through your own decorators",
+      "text": "Point discovery at a rocketstories wrapper that was created with your theme provider, and every generated story renders inside it. Install the module yourself; it is not a dependency.",
+      "file": "vl-tools.config.mjs",
+      "lang": "ts",
+      "code": "export default {\n  stories: {\n    autoDiscovery: true,\n    rocketstories: {\n      module: '@acme/ui/stories',\n      export: 'storyOf',\n    },\n  },\n}"
+    },
+    {
+      "title": "A Next.js app with next/font",
+      "text": "`next` switches to the Next.js Vite framework, mocks `next/font` while dependencies are pre-bundled and sets the App Router flag in preview parameters.",
+      "file": "vl-tools.config.mjs",
+      "lang": "ts",
+      "code": "export default {\n  stories: {\n    framework: 'next',\n    port: 6007,\n    addons: { chromatic: false, designs: false },\n    ui: { theme: 'light' },\n  },\n}"
+    }
+  ],
+  "faq": [
+    {
+      "q": "Can I still use the storybook CLI?",
+      "a": "Yes. Re-export `@vitus-labs/tools-storybook/storybook/main` and `/preview` as defaults from your `.storybook` files, and import `/storybook/manager` for its side effect: it has no default export."
+    },
+    {
+      "q": "Do I need rocketstyle or rocketstories?",
+      "a": "No. Plain CSF and MDX stories work as usual. Rocketstories is only needed if you use it in stories or let discovery generate stories for rocketstyle components."
+    },
+    {
+      "q": "Where do addon settings go?",
+      "a": "In `stories.addons`. `true` or `false` toggles an addon; objects such as `backgrounds`, `viewport` or `controls` are passed to the preview as parameters."
+    },
+    {
+      "q": "Who uses it?",
+      "a": "The packages of the Vitus Labs UI system run `vl_stories` as their dev script."
+    }
+  ],
+  "related": [
+    "tools-vitest",
+    "rocketstyle",
+    "tools-rolldown"
+  ],
+  "end": {
+    "title": "Write stories, not Storybook config.",
+    "accent": "not Storybook config.",
+    "cta": {
+      "label": "Read the tools-storybook guide",
+      "href": "/docs/tools-storybook"
+    }
+  },
+  "sources": [
+    {
+      "claim": "Four CLI commands",
+      "path": "tools:packages/storybook/package.json",
+      "match": "\"vl_stories-monorepo-build\": \"./lib/bin/run-stories-monorepo-build.js\""
+    },
+    {
+      "claim": "CLI runs Storybook with the package's own config directory",
+      "path": "tools:packages/storybook/src/storybook/index.ts",
+      "match": "configDir: storybookConfigDir,"
+    },
+    {
+      "claim": ".storybook/ in the project is not read by vl_stories; configure via vl-tools.config.mjs",
+      "path": "tools:packages/storybook/README.md",
+      "match": "a `.storybook/` folder in your project is **not** read by them"
+    },
+    {
+      "claim": "Config key stories in vl-tools.config.mjs",
+      "path": "tools:packages/storybook/src/config/index.ts",
+      "match": "loadConfig('stories').merge(baseConfig)"
+    },
+    {
+      "claim": "Defaults: port 6006, outDir /docs, framework vite, ui.theme dark",
+      "path": "tools:packages/storybook/src/config/baseConfig.ts",
+      "match": "outDir: '/docs',"
+    },
+    {
+      "claim": "Monorepo stories from packages/*/src",
+      "path": "tools:packages/storybook/src/config/baseConfig.ts",
+      "match": "monorepoStoriesDir: [`/packages/*/src/**/*.stories.@(js|jsx|ts|tsx|md|mdx)`],"
+    },
+    {
+      "claim": "autoDiscovery is opt-in and adds index globs",
+      "path": "tools:packages/storybook/src/config/baseConfig.ts",
+      "match": "autoDiscovery: false,"
+    },
+    {
+      "claim": "Rocketstyle components get Default, per-dimension and PseudoStates stories",
+      "path": "tools:packages/storybook/src/indexer/index.ts",
+      "match": "exportName: 'PseudoStates',"
+    },
+    {
+      "claim": "Only a __stories__ folder in the component directory counts as manual stories",
+      "path": "tools:packages/storybook/src/indexer/utils.ts",
+      "match": "const storiesDir = path.join(componentDir, '__stories__')"
+    },
+    {
+      "claim": "Components with manual stories are skipped by discovery",
+      "path": "tools:packages/storybook/src/indexer/index.ts",
+      "match": "// Skip if manual stories exist for this component"
+    },
+    {
+      "claim": "Plain React components get a basic Default story",
+      "path": "tools:packages/storybook/src/vite-plugin/index.ts",
+      "match": "Generate a story module for a plain React component."
+    },
+    {
+      "claim": "CSF indexer cannot parse `export default stories.init()`; custom indexer delegates the rest",
+      "path": "tools:packages/storybook/src/storybook/main.ts",
+      "match": "`export default stories.init()`)."
+    },
+    {
+      "claim": "Eight external addons mapped (a11y, chromatic, designs, docs, dark mode, pseudo-states, themes, vitest)",
+      "path": "tools:packages/storybook/src/storybook/main.ts",
+      "match": "vitest: '@storybook/addon-vitest',"
+    },
+    {
+      "claim": "Essentials are built into Storybook 10 core",
+      "path": "tools:packages/storybook/src/storybook/main.ts",
+      "match": "built into Storybook 10 core."
+    },
+    {
+      "claim": "Addon set to a falsy value is dropped",
+      "path": "tools:packages/storybook/src/storybook/main.ts",
+      "match": "if (addon && value && value !== null) {"
+    },
+    {
+      "claim": "next → @storybook/nextjs-vite, otherwise react-vite",
+      "path": "tools:packages/storybook/src/storybook/main.ts",
+      "match": "return { name: '@storybook/nextjs-vite', options: {} }"
+    },
+    {
+      "claim": "next/font mocked during dependency pre-bundling",
+      "path": "tools:packages/storybook/src/storybook/main.ts",
+      "match": "name: 'storybook-next-font-mock',"
+    },
+    {
+      "claim": "react-native aliases react-native-web and prefers .native.*; web prefers .web.*",
+      "path": "tools:packages/storybook/src/storybook/main.ts",
+      "match": "'react-native': 'react-native-web',"
+    },
+    {
+      "claim": "Platform globals defined for stories",
+      "path": "tools:packages/storybook/src/storybook/main.ts",
+      "match": "config.define.__CLIENT__ = JSON.stringify(true)"
+    },
+    {
+      "claim": "tsconfig paths resolved via vite-tsconfig-paths",
+      "path": "tools:packages/storybook/src/storybook/main.ts",
+      "match": "tsconfigPaths({ root: process.cwd() }),"
+    },
+    {
+      "claim": "ui.theme drives the manager theme",
+      "path": "tools:packages/storybook/src/storybook/manager.ts",
+      "match": "process.env.STORYBOOK_VL_UI_THEME === 'light' ? themes.light : themes.dark"
+    },
+    {
+      "claim": "backgrounds.default mapped to Storybook 10 global; light/dark presets, 8px grid",
+      "path": "tools:packages/storybook/src/storybook/preview.ts",
+      "match": "Storybook 10 no longer reads `parameters.backgrounds.default`"
+    },
+    {
+      "claim": "Grid cell size 8",
+      "path": "tools:packages/storybook/src/config/baseConfig.ts",
+      "match": "cellSize: 8,"
+    },
+    {
+      "claim": "All stories tagged autodocs; Next.js appDirectory parameter",
+      "path": "tools:packages/storybook/src/storybook/preview.ts",
+      "match": "tags: ['autodocs'],"
+    },
+    {
+      "claim": "Object-valued addon settings passed as preview parameters",
+      "path": "tools:packages/storybook/src/storybook/preview.ts",
+      "match": "if (typeof value === 'object' && value !== null) {"
+    },
+    {
+      "claim": "Preset subpath exports main / preview / manager; manager is a side-effect module",
+      "path": "tools:packages/storybook/README.md",
+      "match": "// .storybook/manager.ts — side-effect module, it has no default export"
+    },
+    {
+      "claim": "Rocketstyle detection is a regex over source text",
+      "path": "tools:packages/storybook/src/indexer/utils.ts",
+      "match": "/\\.(config|theme|states|variants|sizes|multiple|readOnly)\\s*\\(/.test(code)"
+    },
+    {
+      "claim": "Generated stories import the component's default export",
+      "path": "tools:packages/storybook/src/vite-plugin/index.ts",
+      "match": "import Component from ${JSON.stringify(componentPath)}"
+    },
+    {
+      "claim": "rocketstories module configurable (module, export); not a dependency",
+      "path": "tools:packages/storybook/README.md",
+      "match": "which is not a dependency of this package"
+    },
+    {
+      "claim": "Peers react >= 19, react-dom >= 19",
+      "path": "tools:packages/storybook/package.json",
+      "match": "\"react\": \">=19\","
+    },
+    {
+      "claim": "Storybook 10, Vite and addons are regular dependencies",
+      "path": "tools:packages/storybook/package.json",
+      "match": "\"storybook\": \"^10.6.9\","
+    },
+    {
+      "claim": "UI system packages run vl_stories as their dev script",
+      "path": "ui-system:packages/attrs/package.json",
+      "match": "\"dev\": \"bun run vl_stories\""
+    }
+  ]
+}

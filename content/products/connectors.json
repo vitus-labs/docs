@@ -1,0 +1,529 @@
+{
+  "id": "connectors",
+  "name": "Connectors",
+  "category": "engines",
+  "links": {
+    "docs": "/docs/connectors",
+    "github": "https://github.com/vitus-labs/ui-system/tree/main/packages",
+    "npm": "https://www.npmjs.com/package/@vitus-labs/connector-styler"
+  },
+  "seo": {
+    "title": "Connectors: one init() picks the CSS engine",
+    "description": "Run @vitus-labs components on styler, styled-components, Emotion or React Native. A connector is the adapter you pass to init(); the components never import an engine."
+  },
+  "hero": {
+    "title": "One init(). Any engine.",
+    "accent": "Any engine.",
+    "lede": "Every ui-system component styles itself through `@vitus-labs/core`, never through an engine directly. A connector is the adapter you hand to `init()`: styler, styled-components, Emotion, or React Native, where CSS strings become style objects. Swap it, and the components stay as they are.",
+    "install": "npm i @vitus-labs/core @vitus-labs/connector-styler"
+  },
+  "stats": [
+    {
+      "value": "4",
+      "label": "connectors, web and native"
+    },
+    {
+      "value": "3",
+      "label": "required members: css, styled, provider"
+    },
+    {
+      "value": "1",
+      "label": "line names the engine"
+    }
+  ],
+  "why": {
+    "title": "Components that don't pick an engine.",
+    "accent": "don't pick an engine.",
+    "items": [
+      {
+        "title": "The engine is named once",
+        "text": "Elements, rocketstyle, unistyle and coolgrid read `css` and `styled` from core's config. Your app's entry point calls `init(connector)`, and that is the only file that knows which engine runs."
+      },
+      {
+        "title": "Import order doesn't matter",
+        "text": "Core's `css` and `styled` are stable delegates. Before `init()` runs, `css` returns a thunk and `styled` returns a lazy component that resolves the engine on first render, so module-level `const { styled, css } = config` is safe."
+      },
+      {
+        "title": "Types follow the engine",
+        "text": "Core exposes an empty `CSSEngineResult` interface, and the styler, styled-components and native connectors augment it with their own result type. `css` returns the type of the engine you installed, without core depending on any engine."
+      },
+      {
+        "title": "The same components on React Native",
+        "text": "`connector-native` parses CSS template strings into React Native style objects and applies them through `style`. Pass `View` and `Text` as the base components, and breakpoints resolve against the window width."
+      }
+    ]
+  },
+  "difference": {
+    "title": "Same card. Engine named once.",
+    "accent": "Engine named once.",
+    "text": "A styled card in a component library. The question is where the CSS engine is named.",
+    "before": {
+      "label": "Engine in every file",
+      "caption": "Every component imports the engine. Moving to another one, or to React Native, means touching each file.",
+      "file": "Card.tsx",
+      "code": "import styled from 'styled-components'\n\nexport const Card = styled.div`\n  padding: 16px;\n  border-radius: 12px;\n  background: ${({ theme }) => theme.surface};\n`\n\n// switching to Emotion:\n// import styled from '@emotion/styled'   ← in every component"
+    },
+    "after": {
+      "label": "@vitus-labs/core + a connector",
+      "caption": "Components read `styled` from core. The entry point picks the engine; changing it is a one-line diff.",
+      "file": "Card.tsx · main.tsx",
+      "code": "// Card.tsx: no engine import\nimport { config } from '@vitus-labs/core'\n\nconst { styled } = config\n\nexport const Card = styled.div`\n  padding: 16px;\n  border-radius: 12px;\n  background: ${({ theme }) => theme.surface};\n`\n\n// main.tsx: the only place the engine is named\nimport { init } from '@vitus-labs/core'\nimport * as connector from '@vitus-labs/connector-emotion'\n\ninit(connector)"
+    }
+  },
+  "demo": null,
+  "features": {
+    "title": "Four adapters, one shape.",
+    "accent": "one shape.",
+    "items": [
+      {
+        "name": "connector-styler",
+        "text": "re-exports `@vitus-labs/styler`; the only web connector that also ships `useCSS`"
+      },
+      {
+        "name": "connector-styled-components",
+        "text": "re-exports styled-components 6 or newer, with `css` typed from styled-components' own return type"
+      },
+      {
+        "name": "connector-emotion",
+        "text": "wraps Emotion's `css` so fragments compose like styled-components: functions, arrays and nested `css` resolve with props"
+      },
+      {
+        "name": "Emotion globals & keyframes",
+        "text": "`createGlobalStyle` renders Emotion's `<Global>` with the theme injected; `keyframes` objects are kept intact, not stringified"
+      },
+      {
+        "name": "connector-native",
+        "text": "CSS strings to React Native style objects: kebab-case to camelCase, `px` to numbers, `!important` stripped"
+      },
+      {
+        "name": "Shorthand expansion",
+        "text": "`padding: 8px 16px`, `margin`, `inset`, `border-width` and `border-radius` expand to React Native longhands"
+      },
+      {
+        "name": "Native breakpoints",
+        "text": "`createMediaQueries` checks the window width when styles resolve, and dynamic components re-render on rotation"
+      },
+      {
+        "name": "Static native styles",
+        "text": "templates without function interpolations are parsed once and skip the window and theme hooks entirely"
+      },
+      {
+        "name": "Lazy delegates",
+        "text": "`css` and `styled` from core work before `init()`; they bind to the engine at first use"
+      },
+      {
+        "name": "CSSEngineResult",
+        "text": "an empty interface each connector augments, so `css` is typed as the active engine's result"
+      },
+      {
+        "name": "Clean engine swaps",
+        "text": "a full `init()` drops `keyframes`, `createGlobalStyle` and `useTheme` the new connector doesn't provide"
+      },
+      {
+        "name": "Platform config",
+        "text": "`component` and `textComponent` default to `div` and `span`; React Native passes `View` and `Text`"
+      }
+    ]
+  },
+  "api": {
+    "title": "Three required members. Four adapters.",
+    "accent": "Four adapters.",
+    "groups": [
+      {
+        "name": "Core",
+        "from": "@vitus-labs/core",
+        "items": [
+          {
+            "name": "init",
+            "href": "/docs/connectors#how-init-works"
+          },
+          {
+            "name": "config",
+            "href": "/docs/connectors#lazy-delegate-pattern"
+          },
+          {
+            "name": "CSSEngineConnector",
+            "href": "/docs/connectors#cssengineconnector-interface",
+            "type": true
+          },
+          {
+            "name": "CSSEngineResult",
+            "href": "/docs/connectors#engine-agnostic-result-type",
+            "type": true
+          }
+        ]
+      },
+      {
+        "name": "connector-styler",
+        "items": [
+          {
+            "name": "css",
+            "href": "/docs/connectors#connector-styler-recommended"
+          },
+          {
+            "name": "styled",
+            "href": "/docs/connectors#connector-styler-recommended"
+          },
+          {
+            "name": "provider",
+            "href": "/docs/connectors#connector-styler-recommended"
+          },
+          {
+            "name": "keyframes",
+            "href": "/docs/connectors#connector-styler-recommended"
+          },
+          {
+            "name": "createGlobalStyle",
+            "href": "/docs/connectors#connector-styler-recommended"
+          },
+          {
+            "name": "useTheme",
+            "href": "/docs/connectors#connector-styler-recommended"
+          },
+          {
+            "name": "useCSS",
+            "href": "/docs/connectors#connector-styler-recommended"
+          }
+        ]
+      },
+      {
+        "name": "styled-components · Emotion",
+        "from": "@vitus-labs/connector-emotion",
+        "items": [
+          {
+            "name": "css",
+            "href": "/docs/connectors#web-connector-compatibility"
+          },
+          {
+            "name": "styled",
+            "href": "/docs/connectors#web-connector-compatibility"
+          },
+          {
+            "name": "provider",
+            "href": "/docs/connectors#web-connector-compatibility"
+          },
+          {
+            "name": "keyframes",
+            "href": "/docs/connectors#web-connector-compatibility"
+          },
+          {
+            "name": "createGlobalStyle",
+            "href": "/docs/connectors#web-connector-compatibility"
+          },
+          {
+            "name": "useTheme",
+            "href": "/docs/connectors#web-connector-compatibility"
+          }
+        ]
+      },
+      {
+        "name": "connector-native",
+        "from": "@vitus-labs/connector-native",
+        "items": [
+          {
+            "name": "css",
+            "href": "/docs/connectors/native#css"
+          },
+          {
+            "name": "styled",
+            "href": "/docs/connectors/native#styled"
+          },
+          {
+            "name": "provider",
+            "href": "/docs/connectors/native#themeprovider--usetheme"
+          },
+          {
+            "name": "ThemeProvider",
+            "href": "/docs/connectors/native#themeprovider--usetheme"
+          },
+          {
+            "name": "useTheme",
+            "href": "/docs/connectors/native#themeprovider--usetheme"
+          },
+          {
+            "name": "createMediaQueries",
+            "href": "/docs/connectors/native#createmediaqueries"
+          }
+        ]
+      }
+    ]
+  },
+  "limits": {
+    "title": "Where the engines differ.",
+    "accent": "the engines differ.",
+    "items": [
+      {
+        "title": "React Native isn't a browser",
+        "text": "Nested blocks such as `&:hover` and `@media` are dropped, there is no `keyframes` or `createGlobalStyle`, `styled.View` shorthand doesn't exist (use `styled(View)`), and `rem` values stay strings. Overlay and Portal aren't exported on native. For web-only features, keep those components on the web."
+      },
+      {
+        "title": "useCSS is styler-only",
+        "text": "The styled-components and Emotion connectors don't export `useCSS`: neither engine can turn a `css` fragment into an inserted class without a styled wrapper. Use `styled()`, or the styler connector."
+      },
+      {
+        "title": "Emotion's css isn't typed as an object",
+        "text": "The Emotion connector's `css` returns a string or a function, which can't augment `CSSEngineResult`, so the interface stays empty there. Pass results as interpolations, as Emotion expects."
+      },
+      {
+        "title": "One engine per app",
+        "text": "The configuration is a singleton and components created after `init()` bind to that engine directly. Two engines side by side in one tree aren't supported; call `init()` once at the entry point."
+      },
+      {
+        "title": "SSR comes from the engine",
+        "text": "Collector-free SSR through `<style precedence>` is a styler feature. With styled-components or Emotion, set up that engine's server rendering as you normally would."
+      }
+    ]
+  },
+  "recipes": [
+    {
+      "title": "A web app on styler",
+      "text": "Import the connector as a namespace and spread it: connectors have named exports only. This site is set up exactly this way.",
+      "file": "setup.ts",
+      "code": "import { init } from '@vitus-labs/core'\nimport * as connector from '@vitus-labs/connector-styler'\n\ninit({ ...connector, component: 'div', textComponent: 'span' })\n\n// import './setup' once, before anything renders"
+    },
+    {
+      "title": "Keep an existing styled-components app",
+      "text": "The connector re-exports styled-components itself, so the ui-system renders through the copy your app already uses.",
+      "file": "main.tsx",
+      "code": "import { init } from '@vitus-labs/core'\nimport * as connector from '@vitus-labs/connector-styled-components'\nimport { createRoot } from 'react-dom/client'\nimport App from './App'\n\ninit(connector)\n\ncreateRoot(document.getElementById('root')!).render(<App />)"
+    },
+    {
+      "title": "React Native with Expo",
+      "text": "Hand core the native base components. The native `styled` takes a component, not a tag name, and filters `$`-props, `as` and `data-*` before they reach it.",
+      "file": "init.ts · Badge.tsx",
+      "code": "import { init } from '@vitus-labs/core'\nimport * as connector from '@vitus-labs/connector-native'\nimport { Text, View } from 'react-native'\n\ninit({ ...connector, component: View, textComponent: Text })\n\n// Badge.tsx\nimport { styled } from '@vitus-labs/connector-native'\n\nexport const Badge = styled(View)`\n  padding: 6px 12px;\n  border-radius: 999px;\n  background-color: ${({ theme }) => theme.accent};\n  opacity: ${({ $muted }) => ($muted ? 0.5 : 1)};\n`"
+    }
+  ],
+  "faq": [
+    {
+      "q": "Why `import * as connector`?",
+      "a": "Connectors have no default export. A namespace import collects their named exports (`css`, `styled`, `provider` and the optional ones) into the object `init()` expects."
+    },
+    {
+      "q": "What happens if I forget init()?",
+      "a": "Components created before `init()` are lazy, so nothing breaks at import time. Rendering one with no engine configured throws an error that shows the `init()` call to add."
+    },
+    {
+      "q": "Can I switch engines later?",
+      "a": "Call `init()` once, at startup. Components created after it bind to that engine directly, so a later swap only affects components created afterwards. A full swap also clears optional members the new connector doesn't provide."
+    },
+    {
+      "q": "Do I need component and textComponent?",
+      "a": "On the web they default to `div` and `span`, so `init(connector)` is enough. On React Native pass `View` and `Text`, because the primitives render them."
+    },
+    {
+      "q": "Which connector should I choose?",
+      "a": "For a new web app, styler: it is the smallest engine and the only one with `useCSS` and collector-free React 19 SSR. If styled-components or Emotion is already in your app, use its connector and keep one engine in the bundle."
+    }
+  ],
+  "related": [
+    "styler",
+    "elements",
+    "coolgrid"
+  ],
+  "end": {
+    "title": "Pick an engine. Keep the components.",
+    "accent": "Keep the components.",
+    "cta": {
+      "label": "Read the connectors guide",
+      "href": "/docs/connectors"
+    }
+  },
+  "sources": [
+    {
+      "claim": "CSSEngineConnector: css, styled, provider required; keyframes, createGlobalStyle, useTheme optional",
+      "path": "ui-system:packages/core/src/config.ts",
+      "match": "Required properties (`css`, `styled`, `provider`) are consumed by config"
+    },
+    {
+      "claim": "Elements read styled/css/component from core's config, not an engine",
+      "path": "ui-system:packages/elements/src/helpers/Wrapper/styled.ts",
+      "match": "const { styled, css, component } = config"
+    },
+    {
+      "claim": "Rocketstyle imports from @vitus-labs/core",
+      "path": "ui-system:packages/rocketstyle/src/rocketstyle.tsx",
+      "match": "} from '@vitus-labs/core'"
+    },
+    {
+      "claim": "css/styled are stable delegates safe to destructure before init(); css returns a thunk, styled a lazy component",
+      "path": "ui-system:packages/core/src/config.ts",
+      "match": "`styled` returns a lazy component that creates the real component on first render"
+    },
+    {
+      "claim": "Components created after init() bind to the engine directly (fast path)",
+      "path": "ui-system:packages/core/src/config.ts",
+      "match": "// Fast path: engine already available → create immediately"
+    },
+    {
+      "claim": "Rendering without an engine throws an error showing the init() call",
+      "path": "ui-system:packages/core/src/config.ts",
+      "match": "CSS engine not configured. "
+    },
+    {
+      "claim": "Configuration is a singleton",
+      "path": "ui-system:packages/core/src/config.ts",
+      "match": "const config = new Configuration()"
+    },
+    {
+      "claim": "A full init() drops optional members the new connector doesn't provide",
+      "path": "ui-system:packages/core/src/config.ts",
+      "match": "members the new connector doesn't provide so stale ones"
+    },
+    {
+      "claim": "component/textComponent default to 'div'/'span'",
+      "path": "ui-system:packages/core/src/config.ts",
+      "match": "component: ComponentType | HTMLTags = 'div'"
+    },
+    {
+      "claim": "CSSEngineResult is an empty interface augmented by connectors via declaration merging",
+      "path": "ui-system:packages/core/src/config.ts",
+      "match": "export interface CSSEngineResult {}"
+    },
+    {
+      "claim": "connector-styler re-exports styler and augments CSSEngineResult with CSSResult",
+      "path": "npm:@vitus-labs/connector-styler/lib/index.d.ts",
+      "match": "interface CSSEngineResult extends CSSResult {}"
+    },
+    {
+      "claim": "connector-styler exports useCSS; provider = ThemeProvider; named exports only",
+      "path": "npm:@vitus-labs/connector-styler/lib/index.d.ts",
+      "match": "export { createGlobalStyle, css, keyframes, styled, useCSS, useTheme };"
+    },
+    {
+      "claim": "connector-styled-components re-exports styled-components; css typed from its own return type; no useCSS",
+      "path": "ui-system:packages/connector-styled-components/src/index.ts",
+      "match": "this connector does NOT export `useCSS`"
+    },
+    {
+      "claim": "connector-styled-components derives css result type from styled-components",
+      "path": "ui-system:packages/connector-styled-components/src/index.ts",
+      "match": "type StyledComponentsCssResult = ReturnType<typeof css>"
+    },
+    {
+      "claim": "styled-components peer >= 6",
+      "path": "ui-system:packages/connector-styled-components/package.json",
+      "match": "\"styled-components\": \">= 6\""
+    },
+    {
+      "claim": "connector-emotion wraps Emotion's css for styled-components-style composition (functions, arrays, nesting)",
+      "path": "ui-system:packages/connector-emotion/src/index.ts",
+      "match": "Emotion's `css` with an adapter that supports the styled-components"
+    },
+    {
+      "claim": "Emotion createGlobalStyle uses <Global> and injects the context theme",
+      "path": "ui-system:packages/connector-emotion/src/index.ts",
+      "match": "Inject the context theme (like styled does)"
+    },
+    {
+      "claim": "Emotion keyframes objects kept as-is, not stringified",
+      "path": "ui-system:packages/connector-emotion/src/index.ts",
+      "match": "Objects (e.g. Emotion `keyframes` / serialized styles) must NOT be"
+    },
+    {
+      "claim": "Emotion connector doesn't export useCSS",
+      "path": "ui-system:packages/connector-emotion/src/index.ts",
+      "match": "this connector does NOT export `useCSS`"
+    },
+    {
+      "claim": "Emotion css returns string | function; CSSEngineResult not augmented",
+      "path": "ui-system:packages/connector-emotion/src/index.ts",
+      "match": "`CSSEngineResult` stays empty for Emotion users"
+    },
+    {
+      "claim": "connector-native exports css, styled, provider/ThemeProvider, useTheme, createMediaQueries; augments CSSEngineResult",
+      "path": "ui-system:packages/connector-native/src/index.ts",
+      "match": "export { ThemeProvider as provider, ThemeProvider, useTheme } from '~/provider'"
+    },
+    {
+      "claim": "Native: kebab-case to camelCase, px to numbers",
+      "path": "ui-system:packages/connector-native/src/parse.ts",
+      "match": "Converts kebab-case properties to camelCase and numeric/px values to numbers."
+    },
+    {
+      "claim": "Native: !important stripped",
+      "path": "ui-system:packages/connector-native/src/parse.ts",
+      "match": "`!important` has no meaning in RN style objects"
+    },
+    {
+      "claim": "Native: multi-value shorthands (margin, padding, inset, borderWidth, border-radius) expand to longhands",
+      "path": "ui-system:packages/connector-native/src/parse.ts",
+      "match": "React Native has no `padding: 8px 16px` shorthand"
+    },
+    {
+      "claim": "Native: nested blocks (&:hover, @media) dropped",
+      "path": "ui-system:packages/connector-native/src/parse.ts",
+      "match": "Nested block (`&:hover { … }`, `@media … { … }`) — RN style objects"
+    },
+    {
+      "claim": "Native: rem/em values not converted",
+      "path": "ui-system:packages/connector-native/src/parse.ts",
+      "match": "`rem`/`em` values are not converted"
+    },
+    {
+      "claim": "Native styled: filters as, $-prefixed, data-* by default; shouldForwardProp",
+      "path": "ui-system:packages/connector-native/src/styled.ts",
+      "match": "key !== 'as' && !key.startsWith('$') && !key.startsWith('data-')"
+    },
+    {
+      "claim": "Native styled takes a component (no styled.View shorthand)",
+      "path": "ui-system:packages/connector-native/src/styled.ts",
+      "match": "export const styled = (tag: ComponentType<any>, options?: StyledOptions) => {"
+    },
+    {
+      "claim": "Native static templates skip window/theme hooks",
+      "path": "ui-system:packages/connector-native/src/styled.ts",
+      "match": "the static variant skips both"
+    },
+    {
+      "claim": "Native dynamic components subscribe to useWindowDimensions (re-render on rotation)",
+      "path": "ui-system:packages/connector-native/src/styled.ts",
+      "match": "useWindowDimensions()"
+    },
+    {
+      "claim": "Native createMediaQueries checks window width at resolve time",
+      "path": "ui-system:packages/connector-native/src/createMediaQueries.ts",
+      "match": "Dimensions.get('window').width >= minWidth"
+    },
+    {
+      "claim": "Native connector has no keyframes or createGlobalStyle (docs comparison table)",
+      "path": "site:content/docs/connectors/native.mdx",
+      "match": "| `createGlobalStyle` | Supported | Not available |"
+    },
+    {
+      "claim": "Elements native entry excludes Portal and Overlay",
+      "path": "npm:@vitus-labs/elements/README.md",
+      "match": "excludes Portal and Overlay"
+    },
+    {
+      "claim": "Expo example: init with connector-native, View and Text",
+      "path": "ui-system:examples/expo-native/src/init.ts",
+      "match": "textComponent: Text,"
+    },
+    {
+      "claim": "Vite styled-components example: init(connector) via namespace import",
+      "path": "ui-system:examples/vite-styled-components/src/main.tsx",
+      "match": "import * as connector from '@vitus-labs/connector-styled-components'"
+    },
+    {
+      "claim": "Next.js Emotion example: init(connector)",
+      "path": "ui-system:examples/nextjs-emotion/app/setup.ts",
+      "match": "import * as connector from '@vitus-labs/connector-emotion'"
+    },
+    {
+      "claim": "This site initializes styler through connector-styler with a namespace import",
+      "path": "site:src/ui/init.ts",
+      "match": "init({ ...connector, component: 'div', textComponent: 'span' })"
+    },
+    {
+      "claim": "Collector-free SSR via <style precedence> is styler's",
+      "path": "ui-system:packages/styler/src/styled.ts",
+      "match": "precedence: 'medium'"
+    },
+    {
+      "claim": "styler is the smallest engine ({{stylerKb}} KB vs styled-components 17.89 KB, Emotion 16.59 KB)",
+      "path": "npm:@vitus-labs/styler/README.md",
+      "match": "Bundle sizes are the full API minified + gzipped with React externalized"
+    }
+  ]
+}

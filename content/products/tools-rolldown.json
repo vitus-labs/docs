@@ -1,0 +1,425 @@
+{
+  "id": "tools-rolldown",
+  "name": "Tools · Rolldown",
+  "category": "tooling",
+  "links": {
+    "docs": "/docs/tools-rolldown",
+    "github": "https://github.com/vitus-labs/tools/tree/main/packages/rolldown",
+    "npm": "https://www.npmjs.com/package/@vitus-labs/tools-rolldown"
+  },
+  "seo": {
+    "title": "Tools · Rolldown: build TypeScript libraries from package.json",
+    "description": "@vitus-labs/tools-rolldown reads your package.json exports and builds every bundle they declare with Rolldown, plus bundled .d.ts files. No rolldown config to write."
+  },
+  "hero": {
+    "title": "Ship a library from package.json.",
+    "accent": "from package.json.",
+    "lede": "`vl_rolldown_build` reads `exports`, `main`, `module` and the other fields you already publish, builds every bundle they point at with Rolldown, and generates bundled declarations for each `types` path. Dependencies and peers stay external without a list to maintain.",
+    "install": "npm i -D @vitus-labs/tools-rolldown"
+  },
+  "stats": [
+    {
+      "value": "0",
+      "label": "rolldown configs to write"
+    },
+    {
+      "value": "6",
+      "label": "platform globals replaced at build time"
+    },
+    {
+      "value": "ESM · CJS · UMD",
+      "label": "formats, picked per field"
+    },
+    {
+      "value": "≥ 22",
+      "label": "Node.js"
+    }
+  ],
+  "why": {
+    "title": "The paths are already written down.",
+    "accent": "already written down.",
+    "items": [
+      {
+        "title": "package.json is the build config",
+        "text": "`exports.import` becomes an ESM bundle, `require` a CJS one, `unpkg` a minified UMD. Each subpath export builds from `src/<name>` by convention, so the output paths live in one place: the manifest your users resolve."
+      },
+      {
+        "title": "Declarations, bundled",
+        "text": "Every `types` path gets one bundled `.d.ts` from rolldown-plugin-dts. Subpaths that share an output directory are generated in a single pass, with common types in `_dts_chunks/` instead of copied into each entry."
+      },
+      {
+        "title": "Externals you never list",
+        "text": "Everything in `dependencies`, `peerDependencies` and `optionalDependencies` is external, deep imports included (`echarts/core`), and `node:` builtins always are. Only `devDependencies` get bundled."
+      },
+      {
+        "title": "One source, several platforms",
+        "text": "`__WEB__`, `__NATIVE__`, `__BROWSER__` and friends are replaced per build, and browser and React Native builds resolve `.browser.ts` or `.native.ts` files first."
+      }
+    ]
+  },
+  "difference": {
+    "title": "Write the paths once.",
+    "accent": "once.",
+    "text": "A package with a main entry and a `./devtools` subpath, ESM plus types. By hand, the entries, externals and output directories are repeated in a config that has to agree with `exports`.",
+    "before": {
+      "label": "Hand-written rolldown config",
+      "caption": "Two builds (JS and declarations), externals derived by hand, and the output layout duplicated from package.json.",
+      "file": "rolldown.config.ts",
+      "lang": "ts",
+      "code": "import { defineConfig } from 'rolldown'\nimport { dts } from 'rolldown-plugin-dts'\nimport pkg from './package.json' with { type: 'json' }\n\nconst input = { index: 'src/index.ts', devtools: 'src/devtools.ts' }\nconst external = [\n  ...Object.keys(pkg.dependencies ?? {}),\n  ...Object.keys(pkg.peerDependencies ?? {}),\n].map((id) => new RegExp(`^${id}(/|$)`))\n\nexport default defineConfig([\n  {\n    input,\n    external: [...external, /^node:/],\n    transform: { define: { __VERSION__: JSON.stringify(pkg.version) } },\n    output: { dir: 'lib', format: 'es', sourcemap: true },\n  },\n  {\n    input,\n    external: [...external, /^node:/],\n    plugins: [dts({ dtsOnly: true })],\n    output: { dir: 'lib/types', format: 'es' },\n  },\n])\n\n// package.json: \"build\": \"rm -rf lib && rolldown -c\""
+    },
+    "after": {
+      "label": "@vitus-labs/tools-rolldown",
+      "caption": "The exports map already says where everything goes. Sources come from `src/index` and `src/devtools` by convention.",
+      "file": "package.json",
+      "lang": "json",
+      "code": "{\n  \"type\": \"module\",\n  \"exports\": {\n    \".\": {\n      \"types\": \"./lib/types/index.d.ts\",\n      \"import\": \"./lib/index.js\"\n    },\n    \"./devtools\": {\n      \"types\": \"./lib/types/devtools.d.ts\",\n      \"import\": \"./lib/devtools.js\"\n    }\n  },\n  \"scripts\": {\n    \"build\": \"vl_rolldown_build\",\n    \"dev\": \"vl_rolldown_build-watch\"\n  }\n}"
+    }
+  },
+  "demo": null,
+  "features": {
+    "title": "What one command does.",
+    "accent": "one command does.",
+    "items": [
+      {
+        "name": "vl_rolldown_build",
+        "text": "cleans the output directory, builds every bundle, then the declarations"
+      },
+      {
+        "name": "vl_rolldown_build-watch",
+        "text": "rebuilds the JS bundles on change through Rolldown's watcher"
+      },
+      {
+        "name": "Subpath exports",
+        "text": "`./devtools` builds from `src/devtools`; wildcard subpaths are skipped with a warning"
+      },
+      {
+        "name": "Shared chunks",
+        "text": "entries with the same format and platform build in one pass, with common code in `_chunks/`"
+      },
+      {
+        "name": "Format per field",
+        "text": "`import` → ESM, `require` → CJS, `umd:main` → UMD, `unpkg` → minified UMD"
+      },
+      {
+        "name": "browser · react-native",
+        "text": "the object form of `browser` and a distinct `react-native` path each get their own build"
+      },
+      {
+        "name": "sourcemap",
+        "text": "`true`, `hidden`, `inline` or `false` for JS; declarations never get maps"
+      },
+      {
+        "name": "Bundle reports",
+        "text": "a rollup-plugin-visualizer page per bundle in `analysis/`, raw and gzip sizes in the log"
+      },
+      {
+        "name": "entries · bundleAll",
+        "text": "explicit entries and fully bundled output for CLIs, extensions and serverless code"
+      },
+      {
+        "name": "copyFiles · banner · alias",
+        "text": "copy static files, add a shebang or license header, remap imports"
+      },
+      {
+        "name": "vl-tools.config.mjs",
+        "text": "found from the package up to the repo root and deep-merged; the closest file wins"
+      }
+    ]
+  },
+  "api": {
+    "title": "Two commands. One function.",
+    "accent": "One function.",
+    "groups": [
+      {
+        "name": "CLI",
+        "items": [
+          {
+            "name": "vl_rolldown_build",
+            "href": "/docs/tools-rolldown#vl_rolldown_build"
+          },
+          {
+            "name": "vl_rolldown_build-watch",
+            "href": "/docs/tools-rolldown#vl_rolldown_build-watch"
+          }
+        ]
+      },
+      {
+        "name": "Programmatic",
+        "items": [
+          {
+            "name": "runBuild",
+            "href": "/docs/tools-rolldown/api#runbuild"
+          }
+        ]
+      },
+      {
+        "name": "Config & types",
+        "items": [
+          {
+            "name": "build",
+            "href": "/docs/tools-rolldown/api#configuration-shape",
+            "type": true
+          },
+          {
+            "name": "@vitus-labs/tools-rolldown/global",
+            "href": "/docs/tools-rolldown#platform-globals",
+            "type": true
+          }
+        ]
+      }
+    ]
+  },
+  "limits": {
+    "title": "Where it stops helping.",
+    "accent": "stops helping.",
+    "items": [
+      {
+        "title": "Side-effect-only imports",
+        "text": "Builds tree-shake with `moduleSideEffects: false`, so a module imported only for its side effects (a polyfill, a registration call) is dropped. Make the effect reachable from an export, or build that package with Rolldown directly."
+      },
+      {
+        "title": "Watch mode skips declarations",
+        "text": "`vl_rolldown_build-watch` rebuilds the JS bundles only. Run `tsc --watch` next to it if you need fresh types while developing, or rerun the full build."
+      },
+      {
+        "title": "TypeScript 7.0 prints a notice",
+        "text": "With TypeScript 7.0, rolldown-plugin-dts prints a deprecation notice recommending 7.1 or newer. Declarations are still emitted; the notice goes away when you move to 7.1."
+      },
+      {
+        "title": "Apps and dev servers",
+        "text": "It builds TypeScript libraries: no HTML entry, no dev server, no HMR. For an app use Vite, or Next.js with `@vitus-labs/tools-nextjs`."
+      },
+      {
+        "title": "Node 20 or older",
+        "text": "The package declares `node >= 22`. On older Node, stay on your current bundler until you upgrade."
+      }
+    ]
+  },
+  "recipes": [
+    {
+      "title": "ESM and CommonJS from one exports map",
+      "text": "Each condition is one bundle. `types` drives the declarations; `require` adds a CJS build next to the ESM one.",
+      "file": "package.json",
+      "lang": "json",
+      "code": "{\n  \"name\": \"@acme/dates\",\n  \"type\": \"module\",\n  \"exports\": {\n    \".\": {\n      \"types\": \"./lib/types/index.d.ts\",\n      \"import\": \"./lib/index.js\",\n      \"require\": \"./lib/index.cjs\"\n    }\n  },\n  \"scripts\": { \"build\": \"vl_rolldown_build\" }\n}"
+    },
+    {
+      "title": "Platform branches without runtime checks",
+      "text": "Add the global types once. A separate `react-native` path gets its own build where `__NATIVE__` is replaced with `true`; in the web build it is `false`.",
+      "file": "src/storage.ts · package.json",
+      "lang": "ts",
+      "code": "// tsconfig.json → \"types\": [\"@vitus-labs/tools-rolldown/global\"]\nimport { nativeStorage } from './storage.native-impl'\nimport { webStorage } from './storage.web-impl'\n\nexport const storage = __NATIVE__ ? nativeStorage : webStorage\n\n// package.json\n// \"module\": \"lib/index.js\",\n// \"react-native\": \"lib/index.native.js\""
+    },
+    {
+      "title": "A self-contained CLI",
+      "text": "Explicit `entries` bypass package.json detection. `bundleAll` inlines every dependency, and the banner adds the shebang.",
+      "file": "vl-tools.config.mjs",
+      "lang": "ts",
+      "code": "export default {\n  build: {\n    entries: [\n      { input: 'src/cli.ts', file: 'dist/cli.js', format: 'es', platform: 'node' },\n    ],\n    bundleAll: true,\n    banner: '#!/usr/bin/env node',\n    typescript: false,\n    visualise: false,\n  },\n}"
+    }
+  ],
+  "faq": [
+    {
+      "q": "Do I need a config file at all?",
+      "a": "No. With typed exports in package.json and a `tsconfig.json` in the package root, the defaults cover it. `vl-tools.config.mjs` (key `build`) is for overrides such as `sourcemap`, `external` or `entries`."
+    },
+    {
+      "q": "Which dependencies end up in my bundle?",
+      "a": "Only `devDependencies`. Your own `external` option replaces the default extra list (`react/jsx-runtime`), but never the externals derived from package.json or the `node:` rule."
+    },
+    {
+      "q": "How does it relate to tools-rollup?",
+      "a": "It is the Rolldown-based alternative to `@vitus-labs/tools-rollup`. It also works on TypeScript 7, which tools-rollup does not: tools-rollup needs TypeScript 5 or 6."
+    },
+    {
+      "q": "Is it used in production?",
+      "a": "Every package of the Vitus Labs UI system is built with `vl_rolldown_build`."
+    }
+  ],
+  "related": [
+    "tools-vitest",
+    "tools-atlas",
+    "tools-mcp"
+  ],
+  "end": {
+    "title": "Declare the outputs. Run one command.",
+    "accent": "Run one command.",
+    "cta": {
+      "label": "Read the tools-rolldown guide",
+      "href": "/docs/tools-rolldown"
+    }
+  },
+  "sources": [
+    {
+      "claim": "Two CLI commands: vl_rolldown_build and vl_rolldown_build-watch",
+      "path": "tools:packages/rolldown/package.json",
+      "match": "\"vl_rolldown_build-watch\": \"./lib/bin/run-watch.js\""
+    },
+    {
+      "claim": "Requires Node.js >= 22",
+      "path": "tools:packages/rolldown/package.json",
+      "match": "\"node\": \">= 22\""
+    },
+    {
+      "claim": "Build tool for TypeScript libraries; Rolldown alternative to tools-rollup",
+      "path": "tools:packages/rolldown/README.md",
+      "match": "A fast, Rust-based alternative to `@vitus-labs/tools-rollup`."
+    },
+    {
+      "claim": "Field → format table (import ESM, require CJS, umd:main UMD, unpkg minified UMD)",
+      "path": "tools:packages/rolldown/README.md",
+      "match": "| `unpkg` | UMD (minified) |"
+    },
+    {
+      "claim": "unpkg builds use the production env (minified)",
+      "path": "tools:packages/rolldown/src/rolldown/createBuildPipeline.ts",
+      "match": "unpkg: { format: 'umd', env: 'production' }"
+    },
+    {
+      "claim": "Minification only for production variants",
+      "path": "tools:packages/rolldown/src/rolldown/config.ts",
+      "match": "minify: env === 'production'"
+    },
+    {
+      "claim": "require condition builds CJS",
+      "path": "tools:packages/rolldown/src/rolldown/createBuildPipeline.ts",
+      "match": "format: 'cjs',"
+    },
+    {
+      "claim": "Subpath exports resolve to src/<name> by convention",
+      "path": "tools:packages/rolldown/src/rolldown/createBuildPipeline.ts",
+      "match": "\".\" → \"src/index.ts\", \"./devtools\" → \"src/devtools\""
+    },
+    {
+      "claim": "Wildcard subpaths skipped with a warning",
+      "path": "tools:packages/rolldown/src/rolldown/createBuildPipeline.ts",
+      "match": "Skipping wildcard export"
+    },
+    {
+      "claim": "Declarations generated per types path with rolldown-plugin-dts (dtsOnly)",
+      "path": "tools:packages/rolldown/src/rolldown/config.ts",
+      "match": "dtsOnly: true,"
+    },
+    {
+      "claim": "Grouped declaration entries built in a single pass; shared types in _dts_chunks/",
+      "path": "tools:packages/rolldown/src/scripts/build.ts",
+      "match": "const DTS_CHUNKS_DIR = '_dts_chunks'"
+    },
+    {
+      "claim": "Declarations never get sourcemaps",
+      "path": "tools:packages/rolldown/src/config/baseConfig.ts",
+      "match": "DTS output does not include sourcemaps"
+    },
+    {
+      "claim": "Sourcemap modes true / hidden / inline / false",
+      "path": "tools:packages/rolldown/src/config/baseConfig.ts",
+      "match": "sourcemap: true as boolean | 'inline' | 'hidden'"
+    },
+    {
+      "claim": "dependencies, peerDependencies and optionalDependencies are external, including deep imports",
+      "path": "tools:packages/core/src/index.ts",
+      "match": "'optionalDependencies',"
+    },
+    {
+      "claim": "Bare package names expand to match deep imports (echarts → echarts/core)",
+      "path": "tools:packages/core/src/index.ts",
+      "match": "AND any of its deep imports"
+    },
+    {
+      "claim": "node: builtins always external, even with a custom external list",
+      "path": "tools:packages/rolldown/src/rolldown/config.ts",
+      "match": "const ALWAYS_EXTERNAL: (string | RegExp)[] = [/^node:/]"
+    },
+    {
+      "claim": "User external replaces the default list (react/jsx-runtime) wholesale",
+      "path": "tools:packages/rolldown/src/config/baseConfig.ts",
+      "match": "This list IS replaced wholesale"
+    },
+    {
+      "claim": "Six platform globals replaced at build time (__VERSION__, __NODE__, __WEB__, __BROWSER__, __NATIVE__, __CLIENT__)",
+      "path": "tools:packages/rolldown/src/rolldown/config.ts",
+      "match": "__CLIENT__: JSON.stringify(['native', 'browser'].includes(platform))"
+    },
+    {
+      "claim": "Platform-prefixed extensions (.native.ts, .browser.ts) resolved first",
+      "path": "tools:packages/rolldown/src/rolldown/config.ts",
+      "match": "platformExtensions.push(`.${platform}${item}`)"
+    },
+    {
+      "claim": "Global type declarations at @vitus-labs/tools-rolldown/global",
+      "path": "tools:packages/rolldown/package.json",
+      "match": "\"./global\": {"
+    },
+    {
+      "claim": "Separate react-native build only when its path differs from module",
+      "path": "tools:packages/rolldown/src/rolldown/createBuildPipeline.ts",
+      "match": "add a separate RN build only if output path differs from module path"
+    },
+    {
+      "claim": "Object form of browser maps get their own builds",
+      "path": "tools:packages/rolldown/src/rolldown/createBuildPipeline.ts",
+      "match": "Only the object form of `browser` maps files"
+    },
+    {
+      "claim": "Entries with the same format/env/platform build together with shared chunks in _chunks/",
+      "path": "tools:packages/rolldown/src/scripts/build.ts",
+      "match": "chunkFileNames: `_chunks/[name]-[hash]${ext}`"
+    },
+    {
+      "claim": "Output directory cleaned before building; JS bundles first, then declarations",
+      "path": "tools:packages/rolldown/src/scripts/build.ts",
+      "match": "log(`${dim('Cleaning')} ${CONFIG.outputDir}/`)"
+    },
+    {
+      "claim": "Visualizer report per bundle in analysis/; filesize logging",
+      "path": "tools:packages/rolldown/src/config/baseConfig.ts",
+      "match": "outputDir: 'analysis',"
+    },
+    {
+      "claim": "entries, bundleAll, copyFiles, banner, footer, alias, plugins options",
+      "path": "tools:packages/rolldown/README.md",
+      "match": "| `bundleAll` | `boolean` | `false` | Bundle all dependencies instead of externalizing |"
+    },
+    {
+      "claim": "Cascading vl-tools.config.mjs, root first, closest wins",
+      "path": "tools:packages/core/src/index.ts",
+      "match": "Root config first, closest config last (overrides)"
+    },
+    {
+      "claim": "Build reads config under the build key",
+      "path": "tools:packages/rolldown/src/config/index.ts",
+      "match": "const CONFIG_KEY = 'build'"
+    },
+    {
+      "claim": "tsconfig.json in the package root is used when typescript is on",
+      "path": "tools:packages/rolldown/src/rolldown/config.ts",
+      "match": "tsconfig: CONFIG.typescript ? 'tsconfig.json' : undefined"
+    },
+    {
+      "claim": "Tree-shaking with moduleSideEffects: false",
+      "path": "tools:packages/rolldown/src/rolldown/config.ts",
+      "match": "moduleSideEffects: false,"
+    },
+    {
+      "claim": "Watch mode runs only the JS build configs (no declaration step)",
+      "path": "tools:packages/rolldown/src/bin/run-watch.ts",
+      "match": "const watcher = watch(watchConfigs)"
+    },
+    {
+      "claim": "TypeScript 7.0: rolldown-plugin-dts prints a deprecation notice recommending 7.1+; declarations still emitted",
+      "path": "tools:packages/rolldown/CHANGELOG.md",
+      "match": "With TypeScript 7.0 the plugin prints a deprecation notice recommending TypeScript 7.1+; declarations are still emitted."
+    },
+    {
+      "claim": "tools-rollup needs TypeScript 5/6",
+      "path": "tools:packages/mcp/src/versions.ts",
+      "match": "tools-rollup needs TS 5/6"
+    },
+    {
+      "claim": "The UI system packages build with vl_rolldown_build",
+      "path": "ui-system:packages/styler/package.json",
+      "match": "\"build\": \"bun run vl_rolldown_build\""
+    }
+  ]
+}

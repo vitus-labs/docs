@@ -1,0 +1,242 @@
+{
+  "id": "rocketstyle",
+  "name": "Rocketstyle",
+  "category": "styling",
+  "links": {
+    "docs": "/docs/rocketstyle",
+    "github": "https://github.com/vitus-labs/ui-system/tree/main/packages/rocketstyle",
+    "npm": "https://www.npmjs.com/package/@vitus-labs/rocketstyle"
+  },
+  "seo": {
+    "title": "Rocketstyle: component variants as typed dimensions",
+    "description": "@vitus-labs/rocketstyle organizes component styles by dimensions (states, sizes, variants and your own) with boolean-shorthand props, light/dark values and any CSS engine behind @vitus-labs/core."
+  },
+  "hero": {
+    "title": "Variants as data. Props for free.",
+    "accent": "Props for free.",
+    "lede": "Describe a component's looks as **dimensions**: states, sizes, variants or your own. Each dimension becomes a chain method and a typed prop, so `<Button danger lg outline>` just works. Values switch with light/dark through `mode()`, and the CSS goes through whichever engine you plugged into `@vitus-labs/core`.",
+    "install": "npm i @vitus-labs/rocketstyle @vitus-labs/core"
+  },
+  "stats": [
+    { "value": "5", "label": "built-in dimensions" },
+    { "value": "light · dark", "label": "per value, via mode()" },
+    { "value": "(0,2,0)", "label": "selector specificity of its rules" }
+  ],
+  "why": {
+    "title": "Stop writing ternaries in CSS.",
+    "accent": "ternaries in CSS.",
+    "items": [
+      {
+        "title": "Variants are data",
+        "text": "A dimension is a map from option names to theme objects. Rocketstyle merges the base theme with every active option and hands the result to your styles as `$rocketstyle`, with no conditionals in the template."
+      },
+      {
+        "title": "Props that write themselves",
+        "text": "Each dimension adds a chain method (`.states()`, `.sizes()`) and a prop (`state`, `size`). Boolean shorthand is on by default, so `<Button primary lg>` works, and TypeScript infers the allowed values from your keys."
+      },
+      {
+        "title": "Light and dark, per value",
+        "text": "Write `mode('#fff', '#111')` anywhere in a theme. It resolves against the active mode from `Provider`, and `inversed` flips it for a subtree. Computed themes are cached in WeakMaps, per mode."
+      },
+      {
+        "title": "Any engine underneath",
+        "text": "Styles are built with `@vitus-labs/core`'s `css` and `styled`, so the same component renders on styler, styled-components or Emotion, whichever connector you pass to `init()`."
+      }
+    ]
+  },
+  "difference": {
+    "title": "Same button, zero ternaries.",
+    "accent": "zero ternaries.",
+    "text": "One button: two states plus a default, three sizes, an outline modifier and light/dark. On the left the variant logic lives in the template; on the right it's data.",
+    "before": {
+      "label": "Hand-rolled variants",
+      "caption": "Every new option touches every interpolation, and the dark-mode flag travels as a prop.",
+      "file": "Button.tsx",
+      "code": "import { styled } from '@vitus-labs/styler'\n\nconst bg = { primary: '#2f4dff', danger: '#d93a14' }\nconst pad = { sm: '6px 12px', md: '8px 16px', lg: '12px 24px' }\n\nconst Button = styled.button`\n  padding: ${({ $size = 'md' }) => pad[$size]};\n  background: ${({ $state, $dark }) =>\n    $state ? bg[$state] : $dark ? '#1e2025' : '#fff'};\n  color: ${({ $state, $dark }) =>\n    $state || $dark ? '#fff' : '#0a0b0d'};\n  ${({ $outline, $state }) =>\n    $outline &&\n    `background: transparent; color: ${bg[$state ?? 'primary']};`}\n`\n\n<Button $state=\"danger\" $size=\"lg\" $outline $dark={isDark} />"
+    },
+    "after": {
+      "label": "@vitus-labs/rocketstyle",
+      "caption": "Options are theme objects. The outline modifier derives from whatever state is active, and the mode comes from context.",
+      "file": "Button.tsx",
+      "code": "import { rocketstyle } from '@vitus-labs/rocketstyle'\nimport { Element } from '@vitus-labs/elements'\n\nconst Button = rocketstyle()({ name: 'Button', component: Element })\n  .attrs({ tag: 'button' })\n  .theme((t, mode) => ({\n    backgroundColor: mode('#fff', '#1e2025'),\n    color: mode('#0a0b0d', '#fff'),\n  }))\n  .states({\n    primary: { backgroundColor: '#2f4dff', color: '#fff' },\n    danger: { backgroundColor: '#d93a14', color: '#fff' },\n  })\n  .sizes({\n    sm: { paddingX: 12, paddingY: 6 },\n    md: { paddingX: 16, paddingY: 8 },\n    lg: { paddingX: 24, paddingY: 12 },\n  })\n  .modifiers({\n    outline: (t) => ({ backgroundColor: 'transparent', color: t.backgroundColor }),\n  })\n  .styles((css) => css`\n    ${({ $rocketstyle }) => makeItResponsive({ theme: $rocketstyle, styles, css })};\n  `)\n\n<Button danger lg outline />"
+    }
+  },
+  "demo": {
+    "title": "Flip a dimension, read the CSS.",
+    "accent": "read the CSS.",
+    "text": "A real rocketstyle `Badge` with states, sizes, a transform `modifiers` dimension and `mode()` colours. The rule on the right is read live from the stylesheet. Note the doubled class selector.",
+    "component": "rocketstyle"
+  },
+  "features": {
+    "title": "What a dimension gets you.",
+    "accent": "a dimension gets you.",
+    "items": [
+      { "name": "Five built-in dimensions", "text": "`states`, `sizes`, `variants`, the multi-select `multiple` and the multi-select transform `modifiers`" },
+      { "name": "Custom dimensions", "text": "`rocketstyle({ dimensions: { intent: 'intent' } })` adds an `.intent()` method and an `intent` prop" },
+      { "name": "Boolean shorthand", "text": "`<Button primary lg>`; for a single-select dimension the last matching prop wins, multi-select collects them all" },
+      { "name": "Multi-select", "text": "`{ propName, multi: true }` lets several options apply at once, as an array or as booleans" },
+      { "name": "Transform dimensions", "text": "evaluated last, with functions that receive the theme accumulated so far, for derived looks like outline or soft" },
+      { "name": "mode(light, dark)", "text": "mode-aware values anywhere in a theme, resolved per render against `Provider`'s mode" },
+      { "name": "$rocketstyle · $rocketstate", "text": "the merged theme and the active dimension and pseudo state, as interpolation props in `.styles()`" },
+      { "name": "Provider / consumer", "text": "`.config({ provider: true })` tracks hover, focus and pressed; children react through `consumer`" },
+      { "name": "Immutable chain", "text": "every call returns a new component, so `Button.states({...})` forks a variant without touching `Button`" },
+      { "name": "attrs, compose, statics", "text": "the same default-props, HOC and metadata chain as `@vitus-labs/attrs`" },
+      { "name": "Boosted rules", "text": "its CSS uses a doubled class selector, so it wins over the styles of the component it wraps" },
+      { "name": "Introspection", "text": "`getStaticDimensions(theme)` lists a component's dimensions; rocketstories generates stories from it" }
+    ]
+  },
+  "api": {
+    "title": "One factory, one chain.",
+    "accent": "one chain.",
+    "groups": [
+      {
+        "name": "Factory",
+        "items": [
+          { "name": "rocketstyle", "href": "/docs/rocketstyle#factory-function" },
+          { "name": "isRocketComponent", "href": "/docs/rocketstyle/types#isrocketcomponent" }
+        ]
+      },
+      {
+        "name": "Chain",
+        "items": [
+          { "name": ".theme()", "href": "/docs/rocketstyle/chaining-api#theme" },
+          { "name": ".styles()", "href": "/docs/rocketstyle/chaining-api#styles" },
+          { "name": ".states() · .sizes() …", "href": "/docs/rocketstyle/chaining-api#dimension-methods" },
+          { "name": ".attrs()", "href": "/docs/rocketstyle/chaining-api#attrs" },
+          { "name": ".config()", "href": "/docs/rocketstyle/chaining-api#config" },
+          { "name": ".compose()", "href": "/docs/rocketstyle/chaining-api#compose" },
+          { "name": ".statics()", "href": "/docs/rocketstyle/chaining-api#statics" }
+        ]
+      },
+      {
+        "name": "Context",
+        "items": [
+          { "name": "Provider", "href": "/docs/rocketstyle/provider-consumer#theme-provider" },
+          { "name": "context", "href": "/docs/rocketstyle/provider-consumer#context-object" }
+        ]
+      },
+      {
+        "name": "Types",
+        "items": [
+          { "name": "Dimensions", "href": "/docs/rocketstyle/types#dimensions", "type": true },
+          { "name": "ExtractDimensionProps", "href": "/docs/rocketstyle/types#extractdimensionprops", "type": true },
+          { "name": "ExtractProps", "href": "/docs/rocketstyle/types#extractprops", "type": true },
+          { "name": "RocketStyleComponent", "href": "/docs/rocketstyle/types#rocketstylecomponent", "type": true },
+          { "name": "ThemeModeCallback", "href": "/docs/rocketstyle/types#thememodecallback", "type": true },
+          { "name": "StylesCb", "href": "/docs/rocketstyle/types#stylescb", "type": true }
+        ]
+      }
+    ]
+  },
+  "limits": {
+    "title": "When a dimension is overkill.",
+    "accent": "overkill.",
+    "items": [
+      {
+        "title": "Components with one look",
+        "text": "A dimension system is structure you pay for in setup. For a one-off box, a plain `styled` component is shorter and just as fast."
+      },
+      {
+        "title": "Theme values aren't CSS yet",
+        "text": "Rocketstyle computes `$rocketstyle`; your `.styles()` callback decides how it becomes CSS. Most setups pass it to unistyle's `makeItResponsive`, but you write that callback (once, and reuse it)."
+      },
+      {
+        "title": "Swapping the base resets the chain",
+        "text": "`.config({ component })` with a different component drops the earlier `attrs`, `priorityAttrs` and `compose` chains, because they were written for the old component's props. Re-chain them explicitly."
+      },
+      {
+        "title": "Shorthand can collide with DOM props",
+        "text": "With boolean shorthand, a truthy prop whose name matches an option activates it. Don't name options after props you also pass (like `disabled`), or set `useBooleans: false`."
+      },
+      {
+        "title": "Reserved names are checked in development only",
+        "text": "Dimensions can't be called `theme`, `styles`, `attrs`, `compose`, `light`, `dark` or a config key. The factory throws in development; production builds skip the check."
+      }
+    ]
+  },
+  "recipes": [
+    {
+      "title": "Your own dimensions",
+      "text": "Name the axes your design system actually has. Each one becomes a chain method and a prop; `multi: true` lets options stack.",
+      "file": "Button.tsx",
+      "code": "import { rocketstyle } from '@vitus-labs/rocketstyle'\nimport { Element } from '@vitus-labs/elements'\n\nconst ds = rocketstyle({\n  dimensions: {\n    intents: 'intent',\n    sizes: 'size',\n    looks: { propName: 'look', multi: true },\n  },\n})\n\nexport const Button = ds({ name: 'Button', component: Element })\n  .attrs({ tag: 'button' })\n  .intents({ neutral: { color: '#0a0b0d' }, brand: { color: '#2f4dff' } })\n  .sizes({ sm: { fontSize: 13 }, lg: { fontSize: 17 } })\n  .looks({ rounded: { borderRadius: 999 }, raised: { boxShadow: '0 2px 8px #0002' } })\n\n// <Button brand lg rounded raised>Save</Button>"
+    },
+    {
+      "title": "Derive a look from the active state",
+      "text": "Transform dimensions run last and receive the theme so far, so one `outline` definition works for every state, including ones added later.",
+      "file": "Tag.tsx",
+      "code": "const Tag = rocketstyle()({ name: 'Tag', component: Element })\n  .states({\n    info: { backgroundColor: '#2f4dff', color: '#fff' },\n    danger: { backgroundColor: '#d93a14', color: '#fff' },\n  })\n  .modifiers({\n    outline: (t, appTheme, mode) => ({\n      backgroundColor: 'transparent',\n      color: t.backgroundColor,\n      borderColor: mode(t.backgroundColor, '#fff'),\n    }),\n  })\n\n// <Tag danger outline /> → transparent, red text, red border (light mode)"
+    },
+    {
+      "title": "A child that reacts to its parent's hover",
+      "text": "A provider component tracks its own hover, focus and pressed state; components inside read it through `consumer` and map it to their own dimensions.",
+      "file": "ButtonIcon.tsx",
+      "code": "const ButtonGroup = Button.config({ provider: true })\n\nconst ButtonIcon = rocketstyle()({ name: 'ButtonIcon', component: Element })\n  .config({\n    consumer: (ctx) =>\n      ctx<typeof ButtonGroup>(({ pseudo }) => ({\n        state: pseudo.hover ? 'active' : 'default',\n      })),\n  })\n  .states({\n    default: { color: '#666' },\n    active: { color: '#fff' },\n  })\n\n// <ButtonGroup primary><ButtonIcon /> Save</ButtonGroup>"
+    },
+    {
+      "title": "Dark mode for a whole subtree",
+      "text": "`mode()` values resolve against the nearest `Provider`. `inversed` flips the mode for a section, such as a dark footer on a light page.",
+      "file": "App.tsx",
+      "code": "import { Provider } from '@vitus-labs/rocketstyle'\n\nexport const App = () => (\n  <Provider theme={theme} mode={prefersDark ? 'dark' : 'light'}>\n    <Page />\n    <Provider inversed>\n      <Footer />\n    </Provider>\n  </Provider>\n)"
+    }
+  ],
+  "faq": [
+    {
+      "q": "Do I have to use styler?",
+      "a": "No. Rocketstyle builds its styles with `@vitus-labs/core`'s `css` and `styled`, which delegate to the connector you pass to `init()`: styler, styled-components or Emotion."
+    },
+    {
+      "q": "Where do hover and focus styles go?",
+      "a": "Usually in the theme as nested objects (`hover: { … }`), turned into `&:hover` by your `.styles()` callback. For JS-tracked state shared with children, make the parent a provider with `.config({ provider: true })`."
+    },
+    {
+      "q": "What's the difference between variants and modifiers?",
+      "a": "`variants` is a regular single-select dimension. `modifiers` is multi-select and a transform: its options are functions of the theme accumulated so far, applied last."
+    },
+    {
+      "q": "Can tools read a component's options?",
+      "a": "Yes. Every rocketstyle component has `getStaticDimensions(theme)` and `getDefaultAttrs()`. `@vitus-labs/rocketstories` uses them to generate a Storybook story for each dimension."
+    },
+    {
+      "q": "Is this site built with it?",
+      "a": "Yes. The buttons, cards, headings and badges on this page are rocketstyle components on `Element`, styled by styler."
+    }
+  ],
+  "related": ["styler", "unistyle", "elements", "attrs"],
+  "end": {
+    "title": "Name the dimensions. Skip the ternaries.",
+    "accent": "Skip the ternaries.",
+    "cta": { "label": "Read the rocketstyle guide", "href": "/docs/rocketstyle" }
+  },
+  "sources": [
+    { "claim": "Five built-in dimensions: states, sizes, variants, multiple (multi), modifiers (multi + transform)", "path": "ui-system:packages/rocketstyle/src/constants/defaultDimensions.ts", "match": "transform: true" },
+    { "claim": "Each dimension creates a chain method and a corresponding prop", "path": "npm:@vitus-labs/rocketstyle/README.md", "match": "Each dimension creates a chain method" },
+    { "claim": "Boolean shorthand on by default (useBooleans defaults to true)", "path": "ui-system:packages/rocketstyle/src/init.ts", "match": "params?.useBooleans ?? true" },
+    { "claim": "Single-select: last matching truthy prop wins; multi-select collects matches", "path": "ui-system:packages/rocketstyle/src/utils/attrs.ts", "match": "iterate backwards to guarantee the last one will have" },
+    { "claim": "Truthy prop with an option's name activates it (DOM prop collision)", "path": "ui-system:packages/rocketstyle/src/utils/attrs.ts", "match": "Object.hasOwn(dimObj, k) && props[k]" },
+    { "claim": "TypeScript infers dimension props (ExtractDimensionProps, type tests)", "path": "ui-system:packages/rocketstyle/src/__tests__/ExtractProps.test-d.ts" },
+    { "claim": "mode(light, dark) callback type; theme callbacks receive (theme, mode, css)", "path": "npm:@vitus-labs/rocketstyle/lib/index.d.ts", "match": "ThemeModeCallback" },
+    { "claim": "mode() values resolved per active mode (including those returned by transform callbacks)", "path": "ui-system:packages/rocketstyle/src/utils/theme.ts", "match": "getThemeByMode" },
+    { "claim": "Provider mode prop, inversed flips mode for a subtree", "path": "ui-system:packages/rocketstyle/src/context/context.tsx", "match": "newMode = inversed ? THEME_MODES_INVERSED[mode] : mode" },
+    { "claim": "Computed themes cached in WeakMaps, per mode", "path": "ui-system:packages/rocketstyle/src/cache/LocalThemeManager.ts", "match": "modeBaseTheme = { light: new WeakMap(), dark: new WeakMap() }" },
+    { "claim": "Styles built with core's config.css / config.styled → engine via connector", "path": "ui-system:packages/rocketstyle/src/utils/styles.ts", "match": "return styles.map((item) => item(config.css))" },
+    { "claim": "Connectors exist for styler, styled-components and Emotion", "path": "ui-system:packages/connector-emotion/package.json", "match": "Emotion connector" },
+    { "claim": "Connector for styled-components", "path": "ui-system:packages/connector-styled-components/package.json", "match": "styled-components engine" },
+    { "claim": "Rules use a doubled class selector (boost) → specificity (0,2,0)", "path": "ui-system:packages/rocketstyle/src/rocketstyle.tsx", "match": "styled(component, { boost: true })" },
+    { "claim": "Boost semantics: doubled selector raises specificity from (0,1,0) to (0,2,0)", "path": "npm:@vitus-labs/styler/lib/index.d.ts", "match": "from (0,1,0) to (0,2,0)" },
+    { "claim": "Transform dimensions evaluated last with the accumulated theme; callback (t, appTheme, mode, css)", "path": "ui-system:packages/rocketstyle/src/utils/theme.ts", "match": "Transform dimensions (marked with `transform: true`) are evaluated last." },
+    { "claim": "$rocketstyle (merged theme) and $rocketstate passed to .styles()", "path": "npm:@vitus-labs/rocketstyle/README.md", "match": "$rocketstyle — computed theme values" },
+    { "claim": "Provider components track hover / focus / pressed via events", "path": "ui-system:packages/rocketstyle/src/context/createLocalProvider.tsx", "match": "pseudo hook to detect states hover / pressed / focus" },
+    { "claim": "Consumer recipe (ButtonGroup / ButtonIcon)", "path": "npm:@vitus-labs/rocketstyle/README.md", "match": "consumer: (ctx) => ctx<typeof ButtonGroup>" },
+    { "claim": "attrs / compose / statics follow @vitus-labs/attrs API", "path": "npm:@vitus-labs/rocketstyle/README.md", "match": "Same API as `@vitus-labs/attrs`" },
+    { "claim": "Swapping base component drops attrs, priorityAttrs and compose", "path": "ui-system:packages/rocketstyle/src/rocketstyle.tsx", "match": "current `defaultOpts.component`, the prior `attrs`, `priorityAttrs`, and" },
+    { "claim": "Reserved dimension names (theme modes, config keys, theme/styles/compose, attrs)", "path": "ui-system:packages/rocketstyle/src/constants/index.ts", "match": "export const ALL_RESERVED_KEYS" },
+    { "claim": "Reserved-name validation only outside production", "path": "ui-system:packages/rocketstyle/src/init.ts", "match": "if (process.env.NODE_ENV !== 'production') {\n      validateInit" },
+    { "claim": "getStaticDimensions / getDefaultAttrs statics", "path": "ui-system:packages/rocketstyle/src/rocketstyle.tsx", "match": "getStaticDimensions: (theme: TObj) =>" },
+    { "claim": "rocketstories generates stories from getStaticDimensions", "path": "ui-system:packages/rocketstories/src/internal/RocketStoryHoc.tsx", "match": "component.getStaticDimensions(theme)" },
+    { "claim": "Runtime exports: rocketstyle (default + named), Provider, context, isRocketComponent", "path": "npm:@vitus-labs/rocketstyle/lib/index.d.ts", "match": "typedRocketstyle as rocketstyle" },
+    { "claim": "Theme → CSS conversion is the .styles() callback's job (typically unistyle makeItResponsive)", "path": "npm:@vitus-labs/rocketstyle/README.md", "match": "makeItResponsive({ theme: $rocketstyle, styles, css })" },
+    { "claim": "This site's buttons, cards, headings are rocketstyle components on Element", "path": "site:src/ui/Button.tsx", "match": "rs({ name: 'Button', component: Element })" },
+    { "claim": "Peer dependencies: react >= 19 and @vitus-labs/core", "path": "npm:@vitus-labs/rocketstyle/package.json", "match": "\"@vitus-labs/core\"" }
+  ]
+}

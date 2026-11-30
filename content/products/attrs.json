@@ -1,0 +1,184 @@
+{
+  "id": "attrs",
+  "name": "Attrs",
+  "category": "layout",
+  "links": {
+    "docs": "/docs/attrs",
+    "github": "https://github.com/vitus-labs/ui-system/tree/main/packages/attrs",
+    "npm": "https://www.npmjs.com/package/@vitus-labs/attrs"
+  },
+  "seo": {
+    "title": "Attrs: an immutable, chainable factory for React components",
+    "description": "@vitus-labs/attrs: default props, named HOCs and static metadata through an immutable chain. Every call returns a new typed component; props merge priority, attrs, then explicit."
+  },
+  "hero": {
+    "title": "Defaults, HOCs and statics. One chain.",
+    "accent": "One chain.",
+    "lede": "Wrap any component once and grow it with `.attrs()`, `.config()`, `.compose()` and `.statics()`. Every call returns a **new** component, so a variant never leaks back into its base. Default props merge under the props you pass, prop types accumulate through the chain, and refs reach the DOM through every HOC.",
+    "install": "npm i @vitus-labs/attrs @vitus-labs/core"
+  },
+  "stats": [
+    { "value": "4", "label": "chain methods, each returns a new component" },
+    { "value": "3", "label": "merge layers: priority, attrs, props" },
+    { "value": "0", "label": "leaf re-renders on content-equal updates" }
+  ],
+  "why": {
+    "title": "Variants without wrapper sprawl.",
+    "accent": "without wrapper sprawl.",
+    "items": [
+      { "title": "Forks never touch the parent", "text": "`Base.attrs({ tag: 'section' })` clones the configuration and builds a fresh component. `Base` and every other variant stay exactly as they were, so a design system can derive dozens of components from one base without order-of-import surprises." },
+      { "title": "Defaults that stay defaults", "text": "Props resolve as priority attrs, then attrs, then what you pass: last wins. `undefined` props are stripped first, so `<Button tag={undefined}>` keeps the default instead of erasing it. Attrs callbacks receive the incoming props, so defaults can be derived from them." },
+      { "title": "HOCs you can name and remove", "text": "`.compose({ withTracking })` registers HOCs by key. A later `.compose({ withTracking: null })` removes one from a single variant. Refs pass through every layer to the rendered node through one merged callback ref." },
+      { "title": "Cheap when nothing changed", "text": "Incoming props are stabilized by deep equality and the inner component is memoized, so a parent re-rendering with equal props renders nothing below it. Components with no `.attrs()` skip the merge work entirely." }
+    ]
+  },
+  "difference": {
+    "title": "Same button family. No wrapper pile.",
+    "accent": "No wrapper pile.",
+    "text": "A button with defaults, a link variant, a tracking HOC and a static for tooling. On the left each variant is another hand-written wrapper; on the right each is one chained call.",
+    "before": {
+      "label": "Hand-rolled wrappers",
+      "caption": "Every variant re-spreads props, re-applies the HOC, re-sets `displayName` and re-attaches statics by hand.",
+      "file": "Button.tsx",
+      "code": "import { Element } from '@vitus-labs/elements'\nimport { withTracking } from './tracking'\n\nconst BaseButton = ({ ref, ...props }) => (\n  <Element tag=\"button\" alignX=\"center\" {...props} ref={ref} />\n)\n\nexport const Button = withTracking(BaseButton)\nButton.displayName = 'Button'\nButton.category = 'action'\n\nconst BaseLink = (props) => <BaseButton tag=\"a\" {...props} />\nexport const LinkButton = withTracking(BaseLink)\nLinkButton.displayName = 'LinkButton'\nLinkButton.category = 'action'\n\n// an untracked variant? write a third wrapper"
+    },
+    "after": {
+      "label": "@vitus-labs/attrs",
+      "caption": "Each variant is a fork of the chain. HOCs are keyed, statics live on `.meta`, and the original stays untouched.",
+      "file": "Button.tsx",
+      "code": "import { attrs } from '@vitus-labs/attrs'\nimport { Element } from '@vitus-labs/elements'\nimport { withTracking } from './tracking'\n\nexport const Button = attrs({ name: 'Button', component: Element })\n  .attrs({ tag: 'button', alignX: 'center' })\n  .compose({ withTracking })\n  .statics({ category: 'action' })\n\nexport const LinkButton = Button\n  .config({ name: 'LinkButton' })\n  .attrs({ tag: 'a' })\n\nexport const QuietButton = Button.compose({ withTracking: null })\n\nButton.meta.category // 'action'"
+    }
+  },
+  "demo": null,
+  "features": {
+    "title": "What one chain carries.",
+    "accent": "one chain carries.",
+    "items": [
+      { "name": ".attrs(object | fn)", "text": "default props, static or computed from the incoming props; later calls override earlier ones" },
+      { "name": "{ priority: true }", "text": "a baseline layer resolved first, which normal attrs and explicit props can both override" },
+      { "name": "{ filter: [...] }", "text": "strip internal props before they reach the wrapped component, without writing a destructure" },
+      { "name": ".config()", "text": "rename the component (`displayName`) or swap the component it wraps" },
+      { "name": ".compose({ name: hoc })", "text": "keyed HOCs; set a key to `null` or `false` to drop it from one variant" },
+      { "name": ".statics() → .meta", "text": "metadata for tooling and docs, merged across the chain and read from `Component.meta`" },
+      { "name": "getDefaultAttrs(props)", "text": "the defaults a render would compute, resolved in the same order as the HOC" },
+      { "name": "Typed accumulation", "text": "`.attrs<{ variant: 'a' | 'b' }>()` merges `variant` into the component's props for every later step" },
+      { "name": "$$types", "text": "type-only handles for the final, original and extended props of any attrs component" },
+      { "name": "Ref merging", "text": "one callback ref feeds both the consumer's ref and any HOC's ref, and follows host remounts" },
+      { "name": "isAttrsComponent", "text": "a runtime guard that checks for the `IS_ATTRS` marker on the component itself" },
+      { "name": "data-attrs", "text": "in development every rendered node names the attrs component that produced it" }
+    ]
+  },
+  "api": {
+    "title": "One factory. Four chain methods.",
+    "accent": "Four chain methods.",
+    "groups": [
+      {
+        "name": "Factory",
+        "items": [
+          { "name": "attrs", "href": "/docs/attrs#factory-function" },
+          { "name": "isAttrsComponent", "href": "/docs/attrs#type-guard" }
+        ]
+      },
+      {
+        "name": "Chain",
+        "items": [
+          { "name": ".attrs()", "href": "/docs/attrs/chain-methods#attrsparam-config" },
+          { "name": ".config()", "href": "/docs/attrs/chain-methods#configoptions" },
+          { "name": ".compose()", "href": "/docs/attrs/chain-methods#composehocmap" },
+          { "name": ".statics()", "href": "/docs/attrs/chain-methods#staticsmetadata" },
+          { "name": ".getDefaultAttrs()", "href": "/docs/attrs/chain-methods#getdefaultattrsprops" }
+        ]
+      },
+      {
+        "name": "Types",
+        "items": [
+          { "name": "AttrsComponent", "href": "/docs/attrs#all-exports", "type": true },
+          { "name": "AttrsCb", "href": "/docs/attrs/chain-methods#attrscb", "type": true },
+          { "name": "ConfigAttrs", "href": "/docs/attrs/chain-methods#configattrs", "type": true },
+          { "name": "ComposeParam", "href": "/docs/attrs/chain-methods#composeparam", "type": true },
+          { "name": "GenericHoc", "href": "/docs/attrs#all-exports", "type": true }
+        ]
+      }
+    ]
+  },
+  "limits": {
+    "title": "When a plain wrapper is enough.",
+    "accent": "a plain wrapper is enough.",
+    "items": [
+      { "title": "It doesn't style anything", "text": "Attrs manages props, HOCs and metadata. For variants that change CSS, use rocketstyle, which has the same chain plus dimensions and themes, or put a styler component underneath." },
+      { "title": "Inline functions defeat the memo", "text": "Incoming props are compared by deep equality on every render. Functions are compared by reference, so a fresh inline `onClick` each render re-renders the leaf. Large data props cost a full walk. Hoist or memoize callbacks you pass." },
+      { "title": "Swapping the component keeps the defaults", "text": "`.config({ component })` keeps the existing `.attrs()` chain, so defaults written for the old component's props reach the new one. Fork from a base that doesn't carry them, or use `filter`." },
+      { "title": "Missing name or component is a dev-only error", "text": "`attrs()` throws when `name` or `component` is missing, but only outside production. A production build renders whatever it was given." }
+    ]
+  },
+  "recipes": [
+    {
+      "title": "Derive props from props",
+      "text": "A callback `.attrs()` sees the incoming props merged over the priority layer. Explicit props still win, and `undefined` ones don't erase a default.",
+      "file": "SaveButton.tsx",
+      "code": "import { attrs } from '@vitus-labs/attrs'\nimport { Element } from '@vitus-labs/elements'\n\nexport const SaveButton = attrs({ name: 'SaveButton', component: Element })\n  .attrs({ tag: 'button', type: 'button', label: 'Save' }, { priority: true })\n  .attrs<{ saving?: boolean }>(({ saving }) => ({\n    disabled: saving,\n    'aria-busy': saving,\n    ...(saving && { label: 'Saving…' }),\n  }), { filter: ['saving'] })\n\n// <SaveButton saving />           → disabled, aria-busy, \"Saving…\"\n// <SaveButton label=\"Publish\" />   → explicit label wins"
+    },
+    {
+      "title": "A family from one base",
+      "text": "Each fork is independent. Change `Link` and neither `Base` nor `Card` notices.",
+      "file": "Box.tsx",
+      "code": "const Base = attrs({ name: 'Box', component: Element })\n  .attrs({ tag: 'div', block: true })\n\nexport const Card = Base.config({ name: 'Card' }).attrs({ tag: 'article' })\nexport const Link = Base.config({ name: 'Link' }).attrs({ tag: 'a', block: false })\n\nBase.getDefaultAttrs({}) // { tag: 'div', block: true }\nLink.getDefaultAttrs({}) // { tag: 'a', block: false }"
+    },
+    {
+      "title": "HOCs by name",
+      "text": "The last-declared HOC wraps outermost. Remove one from a single variant by setting its key to `null`.",
+      "file": "Field.tsx",
+      "code": "import { attrs } from '@vitus-labs/attrs'\nimport { Input } from './Input'\nimport { withLabel, withValidation } from './hocs'\n\nexport const Field = attrs({ name: 'Field', component: Input })\n  .compose({ withValidation, withLabel })\n// render: attrsHoc → withLabel → withValidation → Input\n\nexport const BareField = Field.compose({ withLabel: null })"
+    },
+    {
+      "title": "Read the accumulated types",
+      "text": "Type-only handles expose what the chain has built, so wrappers and tooling never retype props.",
+      "file": "types.ts",
+      "code": "const Tag = attrs({ name: 'Tag', component: Element })\n  .attrs<{ tone: 'neutral' | 'danger' }>({ tone: 'neutral' })\n\ntype TagProps = typeof Tag.$$types          // Element props & { tone }\ntype TagOwn = typeof Tag.$$extendedTypes    // { tone: 'neutral' | 'danger' }"
+    }
+  ],
+  "faq": [
+    { "q": "How is it different from styled-components' `.attrs()`?", "a": "It works on any React component, not only styled ones, and adds `.config()`, `.compose()` and `.statics()` around it. Defaults sit under the props you pass, and every call returns a new component instead of extending one in place." },
+    { "q": "Do priority attrs beat explicit props?", "a": "No. Priority attrs are the lowest layer: they're resolved first so that normal attrs callbacks can see them, and both normal attrs and explicit props override them. The package README says the opposite; the code and the docs are right." },
+    { "q": "What does `.config({ DEBUG: true })` do?", "a": "The option is typed but has no runtime effect. The `data-attrs` attribute is added in every non-production build, whether or not you set it." },
+    { "q": "How does it relate to rocketstyle?", "a": "Rocketstyle components expose the same `.attrs()`, `.config()`, `.compose()` and `.statics()` chain and add dimensions, themes and light/dark on top. Use attrs when you only need props and HOCs." }
+  ],
+  "related": ["rocketstyle", "elements", "styler"],
+  "end": {
+    "title": "Write the base once. Fork the rest.",
+    "accent": "Fork the rest.",
+    "cta": { "label": "Read the attrs guide", "href": "/docs/attrs" }
+  },
+  "sources": [
+    { "claim": "Every chain call clones the configuration and returns a new component; the original is never mutated", "path": "ui-system:packages/attrs/src/attrs.tsx", "match": "The original component is never mutated." },
+    { "claim": "Chain methods attrs, config, compose, statics (plus getDefaultAttrs)", "path": "ui-system:packages/attrs/src/attrs.tsx", "match": "Then adds chaining methods (`.attrs()`, `.config()`, `.compose()`, `.statics()`)" },
+    { "claim": "Merge order: priority attrs < attrs < explicit props (last wins)", "path": "ui-system:packages/attrs/src/hoc/attrsHoc.tsx", "match": "priorityAttrs < normalAttrs < explicit props" },
+    { "claim": "Attrs callbacks receive priority attrs merged under the incoming props", "path": "ui-system:packages/attrs/src/hoc/attrsHoc.tsx", "match": "Resolve normal attrs — these see priority + explicit props as input." },
+    { "claim": "undefined props are stripped so they don't override defaults; null is kept", "path": "ui-system:packages/attrs/src/utils/attrs.ts", "match": "This prevents undefined consumer props from overriding defaults" },
+    { "claim": "Later .attrs() calls override earlier ones", "path": "ui-system:packages/attrs/src/utils/attrs.ts", "match": "left-to-right via Object.assign — so later `.attrs()` calls" },
+    { "claim": "filter option strips props before they reach the wrapped component", "path": "ui-system:packages/attrs/src/attrs.tsx", "match": "Filters out internal props listed in `filterAttrs`." },
+    { "claim": ".config() renames or swaps the component; existing attrs chain is carried over", "path": "ui-system:packages/attrs/src/attrs.tsx", "match": "attrs: chainOptions(opts.attrs, defaultOpts.attrs)," },
+    { "claim": "compose HOCs are keyed; null / undefined / false removes one", "path": "ui-system:packages/attrs/src/types/hoc.ts", "match": "Setting a key to `null`, `undefined`, or `false` removes a" },
+    { "claim": "Last-declared HOC runs first (outermost user wrapper)", "path": "ui-system:packages/attrs/src/__tests__/attrs.test.tsx", "match": "last-defined runs first" },
+    { "claim": "attrsHoc is always the outermost HOC", "path": "ui-system:packages/attrs/src/hoc/attrsHoc.tsx", "match": "This is always the outermost HOC in the compose chain" },
+    { "claim": "statics are stored on Component.meta", "path": "ui-system:packages/attrs/src/utils/statics.ts", "match": "These are accessible at `Component.meta.myStatic`." },
+    { "claim": "getDefaultAttrs(props) mirrors the HOC merge order including priority attrs", "path": "ui-system:packages/attrs/src/attrs.tsx", "match": "Mirrors the HOC merge order" },
+    { "claim": "Each .attrs<P>() merges P into the component's props (MergeTypes)", "path": "npm:@vitus-labs/attrs/lib/index.d.ts", "match": "AttrsComponent<C, OA, MergeTypes<[EA, P]>, S, HOC>" },
+    { "claim": "Type-only $$types / $$originTypes / $$extendedTypes", "path": "ui-system:packages/attrs/src/types/AttrsComponent.ts", "match": "readonly $$types: DFP" },
+    { "claim": "One merged callback ref feeds consumer ref and HOC ref, tracks host remounts", "path": "ui-system:packages/attrs/src/hooks/useRef.ts", "match": "Unifies two ref sources into a single merged callback ref." },
+    { "claim": "isAttrsComponent checks for an own IS_ATTRS marker", "path": "ui-system:packages/attrs/src/isAttrsComponent.tsx", "match": "Object.hasOwn(component as object, 'IS_ATTRS')" },
+    { "claim": "data-attrs added in every non-production build", "path": "ui-system:packages/attrs/src/attrs.tsx", "match": "'data-attrs': componentName" },
+    { "claim": "DEBUG is accepted by the config type", "path": "ui-system:packages/attrs/src/types/config.ts", "match": "DEBUG: boolean" },
+    { "claim": "Inner component memoized; content-equal re-renders short-circuit", "path": "ui-system:packages/attrs/src/attrs.tsx", "match": "Memoize the innermost component so content-equal re-renders short-circuit" },
+    { "claim": "Props stabilized by deep equality (useStableValue)", "path": "ui-system:packages/core/src/useStableValue.ts", "match": "only changes when the value is no longer deeply equal to the previous one" },
+    { "claim": "Deep equality compares non-plain values (including functions) by reference", "path": "ui-system:packages/core/src/isEqual.ts", "match": "if (Object.is(a, b)) return true" },
+    { "claim": "0 leaf renders on 50 stable-prop re-updates (author's benchmark)", "path": "ui-system:packages/attrs/benchmarks/results.md", "match": "| re-update ×50 (stable props) | **0** | 0 (memo should bail) |" },
+    { "claim": "Fast path when no .attrs() / priority attrs configured", "path": "ui-system:packages/attrs/src/hoc/attrsHoc.tsx", "match": "Most components never call .attrs()" },
+    { "claim": "Statics of the wrapped component are hoisted", "path": "ui-system:packages/attrs/src/attrs.tsx", "match": "hoistNonReactStatics(AttrsComponent, options.component)" },
+    { "claim": "name / component validated in development only", "path": "ui-system:packages/attrs/src/init.ts", "match": "Validate required params in development" },
+    { "claim": "Exports: attrs (default + named), isAttrsComponent, and types", "path": "npm:@vitus-labs/attrs/lib/index.d.ts", "match": "export { type Attrs, type AttrsCb, type AttrsComponent" },
+    { "claim": "Peer dependencies react >= 19 and @vitus-labs/core", "path": "npm:@vitus-labs/attrs/package.json", "match": "\"react\": \">= 19\"" },
+    { "claim": "README claims priority attrs are highest precedence (code disagrees)", "path": "npm:@vitus-labs/attrs/README.md", "match": "priorityAttrs (highest) → attrs → explicit props" },
+    { "claim": "Rocketstyle exposes the same attrs / compose / statics chain", "path": "npm:@vitus-labs/rocketstyle/README.md", "match": "Same API as `@vitus-labs/attrs`" }
+  ]
+}

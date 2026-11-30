@@ -1,0 +1,205 @@
+{
+  "id": "unistyle",
+  "name": "Unistyle",
+  "category": "styling",
+  "links": {
+    "docs": "/docs/unistyle",
+    "github": "https://github.com/vitus-labs/ui-system/tree/main/packages/unistyle",
+    "npm": "https://www.npmjs.com/package/@vitus-labs/unistyle"
+  },
+  "seo": {
+    "title": "Unistyle: responsive style objects to CSS for React",
+    "description": "@vitus-labs/unistyle turns theme objects into mobile-first CSS: {{cssProps}}+ property descriptors, scalar, array or breakpoint values, px to rem, and media queries that only emit what changed."
+  },
+  "hero": {
+    "title": "Write values, not media queries.",
+    "accent": "not media queries.",
+    "lede": "Describe styles as an object, `{ padding: { xs: 8, md: 16 }, fontSize: [14, 16] }`, and unistyle writes the CSS: **{{cssProps}}+** CSS property descriptors, px-to-rem conversion and one mobile-first `@media` block per breakpoint that actually changes something. It's the layer under elements, coolgrid and most rocketstyle setups.",
+    "install": "npm i @vitus-labs/unistyle @vitus-labs/core"
+  },
+  "stats": [
+    { "value": "{{cssProps}}+", "label": "CSS property descriptors" },
+    { "value": "3", "label": "value forms: scalar, array, breakpoint map" },
+    { "value": "px → rem", "label": "numbers divided by rootSize" }
+  ],
+  "why": {
+    "title": "Responsive by value, not by block.",
+    "accent": "not by block.",
+    "items": [
+      { "title": "Every property is responsive", "text": "Any value can be a scalar, a mobile-first array or a breakpoint map. Unistyle pivots the object from property-per-breakpoint to breakpoint-per-property and wraps each breakpoint in its `min-width` query." },
+      { "title": "Only the CSS that changed", "text": "Breakpoints identical to the previous one are dropped, then each remaining breakpoint is diffed against the cascade so far. A `color` that never changes is written once, at the base, not five times." },
+      { "title": "Numbers become rem", "text": "`padding: 16` renders `1rem` at the default `rootSize` of 16, and `'16px'` converts too. Breakpoints are emitted in `em`, so layouts follow a user's browser font size. On React Native the same values stay in px." },
+      { "title": "Shorthands, compacted", "text": "`paddingX`, `paddingY`, `paddingTop` and friends resolve to the shortest valid CSS: `padding: 0.5rem 1rem` when all four sides are known, individual sides otherwise. Logical properties like `marginInline` are there too." }
+    ]
+  },
+  "difference": {
+    "title": "Same card. No media blocks.",
+    "accent": "No media blocks.",
+    "text": "A card whose padding and type size grow with the viewport. On the left the breakpoints are written as CSS; on the right they're values on the props that use them.",
+    "before": {
+      "label": "Hand-written media queries",
+      "caption": "Every breakpoint repeats the selector, every value is converted to rem by hand, and the breakpoints live in strings.",
+      "file": "Card.tsx",
+      "code": "import { styled } from '@vitus-labs/styler'\n\nconst Card = styled.div`\n  padding: 0.5rem 1rem;\n  font-size: 0.875rem;\n  border-radius: 0.5rem;\n\n  @media (min-width: 48em) {\n    padding: 1rem 1.5rem;\n    font-size: 1rem;\n  }\n\n  @media (min-width: 62em) {\n    padding: 1.5rem 2rem;\n  }\n`\n\n<Card>…</Card>"
+    },
+    "after": {
+      "label": "@vitus-labs/unistyle",
+      "caption": "One interpolation, values in px or arrays or maps. Unistyle converts, groups by breakpoint and emits only what changed.",
+      "file": "Card.tsx",
+      "code": "import { config } from '@vitus-labs/core'\nimport { makeItResponsive, styles } from '@vitus-labs/unistyle'\n\nconst Card = config.styled('div')`\n  ${makeItResponsive({ key: '$card', styles, css: config.css })};\n`\n\n<Card\n  $card={{\n    paddingY: { xs: 8, md: 16, lg: 24 },\n    paddingX: { xs: 16, md: 24, lg: 32 },\n    fontSize: { xs: 14, md: 16 },\n    borderRadius: 8,\n  }}\n>\n  …\n</Card>"
+    }
+  },
+  "demo": null,
+  "features": {
+    "title": "The pieces under every layout.",
+    "accent": "under every layout.",
+    "items": [
+      { "name": "makeItResponsive", "text": "a styled interpolation that turns a theme object into breakpoint-wrapped CSS" },
+      { "name": "styles", "text": "the data-driven processor: {{cssProps}}+ descriptors, looked up by the keys you actually use" },
+      { "name": "Array holes inherit", "text": "`[12, null, 6]` keeps 12 at the second breakpoint instead of skipping to 6" },
+      { "name": "Delta diff", "text": "each breakpoint emits only declarations that differ; shorthands and longhands invalidate each other" },
+      { "name": "Provider", "text": "sorts breakpoints and builds the media helpers once, then hands the theme to core's provider" },
+      { "name": "value · values · stripUnit", "text": "the unit conversion helpers, usable on their own; zero always stays unitless" },
+      { "name": "alignContent", "text": "semantic `direction`, `alignX`, `alignY` to flex properties, with axes swapped for rows" },
+      { "name": "Edge shorthands", "text": "`inset`, `margin`, `padding` and border width, style and color from `full`, `x`, `y` and side keys" },
+      { "name": "Special keys", "text": "`fullScreen`, `hideEmpty`, `clearFix`, `backgroundImage` (wrapped in `url()`) and `keyframe` + `animation`" },
+      { "name": "between", "text": "a closed-range `@media` string between two breakpoints, with a 0.02px gap against overlap" },
+      { "name": "Typo warnings", "text": "in development an unknown key like `paddng` warns once instead of rendering nothing silently" },
+      { "name": "Cached output", "text": "results cached by theme identity, plus a bounded content cache for fresh inline objects" }
+    ]
+  },
+  "api": {
+    "title": "A pipeline, plus the parts.",
+    "accent": "plus the parts.",
+    "groups": [
+      {
+        "name": "Responsive",
+        "items": [
+          { "name": "makeItResponsive", "href": "/docs/unistyle/responsive#makeitresponsive" },
+          { "name": "Provider", "href": "/docs/unistyle#provider-setup" },
+          { "name": "breakpoints", "href": "/docs/unistyle/api#breakpoints" },
+          { "name": "createMediaQueries", "href": "/docs/unistyle/api#createmediaqueries" },
+          { "name": "sortBreakpoints", "href": "/docs/unistyle/api#sortbreakpoints" },
+          { "name": "between", "href": "/docs/unistyle/api#between" },
+          { "name": "normalizeTheme", "href": "/docs/unistyle/api#normalizetheme" },
+          { "name": "transformTheme", "href": "/docs/unistyle/api#transformtheme" }
+        ]
+      },
+      {
+        "name": "CSS",
+        "items": [
+          { "name": "styles", "href": "/docs/unistyle/api#styles" },
+          { "name": "alignContent", "href": "/docs/unistyle/api#aligncontent" },
+          { "name": "extendCss", "href": "/docs/unistyle/api#extendcss" }
+        ]
+      },
+      {
+        "name": "Units",
+        "items": [
+          { "name": "value", "href": "/docs/unistyle/api#value" },
+          { "name": "values", "href": "/docs/unistyle/api#values" },
+          { "name": "stripUnit", "href": "/docs/unistyle/api#stripunit" }
+        ]
+      },
+      {
+        "name": "Types",
+        "items": [
+          { "name": "MakeItResponsiveStyles", "href": "/docs/unistyle/responsive#api-reference", "type": true },
+          { "name": "StylesTheme", "href": "/docs/unistyle/css-properties#api-reference", "type": true },
+          { "name": "TProvider", "href": "/docs/unistyle#tprovider", "type": true },
+          { "name": "PropertyValue", "href": "/docs/unistyle/api#propertyvalue", "type": true }
+        ]
+      }
+    ]
+  },
+  "limits": {
+    "title": "Where a style object falls short.",
+    "accent": "falls short.",
+    "items": [
+      { "title": "Theme types want literal values", "text": "The typed theme accepts CSS literals, not `var(--token)` or `clamp()`. Runtime passes them through, but TypeScript complains. This site casts its theme objects once to opt out." },
+      { "title": "Pseudo states aren't keys", "text": "`styles` maps properties, not selectors: a `hover: { … }` object is an unknown key. Map it to `&:hover` in your styles callback, as rocketstyle setups do, or write it with `css`." },
+      { "title": "The finest diff needs plain results", "text": "Per-declaration diffing runs on strings and styler results without function interpolations. Function interpolations, styled-components or Emotion results take the unoptimized path: correct, but each changed breakpoint emits its full CSS." },
+      { "title": "Breakpoints come from the Provider", "text": "Without unistyle's `Provider` and a `breakpoints` map, `makeItResponsive` renders the theme in one pass with no media queries, so array and map values aren't split per breakpoint. Wrap the app once." },
+      { "title": "Viewport only", "text": "Breakpoints are `min-width` media queries on the viewport. For component-sized layouts, write `@container` rules with `css`; the property map has `containerType` but no container breakpoints." }
+    ]
+  },
+  "recipes": [
+    {
+      "title": "Set up the breakpoints once",
+      "text": "The Provider sorts breakpoints and builds media helpers for every component below it. A breakpoint of `0` gets no media wrapper.",
+      "file": "App.tsx",
+      "code": "import { Provider } from '@vitus-labs/unistyle'\n\nconst theme = {\n  rootSize: 16,\n  breakpoints: { xs: 0, sm: 576, md: 768, lg: 992, xl: 1200 },\n}\n\nexport const App = ({ children }) => (\n  <Provider theme={theme}>{children}</Provider>\n)"
+    },
+    {
+      "title": "Three ways to say responsive",
+      "text": "Arrays map to breakpoints by position, maps by name. A hole inherits the previous value, exactly like the map form.",
+      "file": "Hero.tsx",
+      "code": "<Box\n  $box={{\n    display: 'flex',\n    gap: 16,                            // every breakpoint\n    fontSize: [14, null, 18],            // xs 14, sm 14, md+ 18\n    flexDirection: { xs: 'column', md: 'row' },\n    paddingX: { xs: 16, lg: 48 },\n  }}\n/>"
+    },
+    {
+      "title": "Convert values by hand",
+      "text": "The unit helpers are exported, for the places where you write CSS yourself.",
+      "file": "units.ts",
+      "lang": "ts",
+      "code": "import { stripUnit, value } from '@vitus-labs/unistyle'\n\nvalue(24)              // '1.5rem'\nvalue('16px')          // '1rem'\nvalue(0)               // 0 (unitless)\nvalue(24, 16, 'px')    // '24px'\nstripUnit('24px', true) // [24, 'px']"
+    },
+    {
+      "title": "Your own styles callback",
+      "text": "`styles` is optional. Pass any callback; it runs once per breakpoint with that breakpoint's slice of the theme.",
+      "file": "Stack.tsx",
+      "code": "import { config } from '@vitus-labs/core'\nimport { alignContent, makeItResponsive } from '@vitus-labs/unistyle'\n\nconst Stack = config.styled('div')`\n  display: flex;\n  ${makeItResponsive({\n    key: '$stack',\n    css: config.css,\n    styles: ({ theme: t, css }) => css`\n      ${alignContent({ direction: t.direction, alignX: t.alignX, alignY: t.alignY })};\n    `,\n  })};\n`\n\n<Stack $stack={{ direction: ['rows', 'inline'], alignX: 'center', alignY: 'top' }} />"
+    }
+  ],
+  "faq": [
+    { "q": "Do I need rocketstyle or elements to use it?", "a": "No. It needs `@vitus-labs/core` (for the configured `css` and the theme context) and any connector. Elements, coolgrid and rocketstyle setups use it underneath, but `makeItResponsive` works in any styled component." },
+    { "q": "How many CSS properties does it know?", "a": "The property map has {{cssProps}}+ descriptors, from layout and spacing to grid, typography, masks and print. The package README still says 170+; the map in the code is the current count." },
+    { "q": "Does it work on React Native?", "a": "Yes. Values convert to px instead of rem, and a native connector can provide its own `createMediaQueries` that matches breakpoints against the window width." },
+    { "q": "Can I use different breakpoint names?", "a": "Yes. Breakpoints are any `name: px` map; they're sorted by value, and arrays map onto them in that order." }
+  ],
+  "related": ["elements", "coolgrid", "rocketstyle", "styler"],
+  "end": {
+    "title": "Give values. Get the media queries.",
+    "accent": "Get the media queries.",
+    "cta": { "label": "Read the unistyle guide", "href": "/docs/unistyle" }
+  },
+  "sources": [
+    { "claim": "{{cssProps}}+ property descriptors (about 257 in the property map)", "path": "ui-system:packages/unistyle/src/styles/styles/index.ts", "match": "look those up instead of walking all ~257 descriptors" },
+    { "claim": "Pipeline: normalize, transform (property to breakpoint pivot), optimize, wrap in media queries", "path": "ui-system:packages/unistyle/src/responsive/makeItResponsive.ts", "match": "With breakpoints → normalizes, transforms (property-per-breakpoint →" },
+    { "claim": "Arrays map to breakpoints by position; holes inherit the previous breakpoint", "path": "ui-system:packages/unistyle/src/responsive/normalizeTheme.ts", "match": "inherits the previous breakpoint's value, same as the object form." },
+    { "claim": "Breakpoint maps are plain objects (css results / class instances are not mistaken for maps)", "path": "ui-system:packages/unistyle/src/responsive/isBreakpointMap.ts", "match": "arrays → Array.prototype → false" },
+    { "claim": "Holes behavior change in 2.9: [12, null, 15] gives sm: 12", "path": "ui-system:packages/unistyle/CHANGELOG.md", "match": "responsive arrays with holes now inherit the previous breakpoint" },
+    { "claim": "Identical consecutive breakpoints are removed", "path": "ui-system:packages/unistyle/src/responsive/optimizeTheme.ts", "match": "Removes breakpoints whose styles are identical to the previous one." },
+    { "claim": "Each breakpoint emits only declarations that differ from the cascade so far", "path": "ui-system:packages/unistyle/src/responsive/optimizeBreakpointDeltas.ts", "match": "declarations that DIFFER from the cumulative cascade so far" },
+    { "claim": "Shorthand and longhand invalidate each other in the delta diff", "path": "ui-system:packages/unistyle/src/responsive/optimizeBreakpointDeltas.ts", "match": "Shorthand/longhand interaction: emitting `padding` invalidates the cascade" },
+    { "claim": "Function interpolations / foreign engine results take the unoptimized path with real props", "path": "ui-system:packages/unistyle/src/responsive/makeItResponsive.ts", "match": "result can't be stringified faithfully (function interpolations," },
+    { "claim": "styled-components RuleSet arrays and Emotion functions are not stringified for the diff", "path": "ui-system:packages/unistyle/src/responsive/makeItResponsive.ts", "match": "(styled-components RuleSet — `String()` inserts commas)" },
+    { "claim": "No breakpoints → plain CSS, no pipeline", "path": "ui-system:packages/unistyle/src/responsive/makeItResponsive.ts", "match": "// if there are no breakpoints, return just standard css" },
+    { "claim": "Output cached by theme identity plus a bounded content cache (128 entries)", "path": "ui-system:packages/unistyle/src/responsive/makeItResponsive.ts", "match": "const CONTENT_CACHE_SIZE = 128" },
+    { "claim": "Numbers divided by rootSize and output as rem on web, px on native", "path": "ui-system:packages/unistyle/src/units/value.ts", "match": "outputUnit = __WEB__ ? 'rem' : 'px'," },
+    { "claim": "px values convert to rem; rootSize defaults to 16", "path": "ui-system:packages/unistyle/src/units/value.ts", "match": "rem/em are root-relative: px-based numbers are divided by rootSize" },
+    { "claim": "Zero stays unitless", "path": "ui-system:packages/unistyle/src/units/value.ts", "match": "zero should be unitless" },
+    { "claim": "Media queries in em; breakpoint 0 has no media wrapper", "path": "ui-system:packages/unistyle/src/responsive/createMediaQueries.ts", "match": "The smallest breakpoint (value 0) gets no media wrapper." },
+    { "claim": "em breakpoints follow the user's browser font size", "path": "ui-system:packages/unistyle/src/responsive/createMediaQueries.ts", "match": "use em in breakpoints to work properly cross-browser and support users" },
+    { "claim": "Breakpoints are min-width viewport media queries", "path": "ui-system:packages/unistyle/src/responsive/createMediaQueries.ts", "match": "@media only screen and (min-width: ${emSize}em) {" },
+    { "claim": "Provider sorts breakpoints and builds media helpers, then wraps core's Provider", "path": "ui-system:packages/unistyle/src/context.tsx", "match": "Unistyle Provider — wraps the core Provider and enriches the theme" },
+    { "claim": "A connector can supply its own createMediaQueries (React Native)", "path": "ui-system:packages/unistyle/src/context.tsx", "match": "const factory = config.createMediaQueries ?? createMediaQueries" },
+    { "claim": "Native connector media queries use the window width", "path": "ui-system:packages/connector-native/src/createMediaQueries.ts", "match": "Dimensions.get('window').width >= minWidth" },
+    { "claim": "Edge shorthands produce the most compact CSS", "path": "ui-system:packages/unistyle/src/styles/shorthands/edge.ts", "match": "produces the most compact" },
+    { "claim": "Edge keys full / x / y / sides (e.g. paddingX)", "path": "ui-system:packages/unistyle/src/styles/styles/propertyMap.ts", "match": "x: 'marginX'," },
+    { "claim": "Logical properties such as marginInline", "path": "ui-system:packages/unistyle/src/styles/styles/propertyMap.ts", "match": "{ kind: 'convert', key: 'marginInline' }," },
+    { "claim": "containerType is a property, no container breakpoints", "path": "ui-system:packages/unistyle/src/styles/styles/propertyMap.ts", "match": "{ kind: 'simple', key: 'containerType' }," },
+    { "claim": "alignContent swaps X/Y axes for inline direction", "path": "ui-system:packages/unistyle/src/styles/alignContent.ts", "match": "X/Y axes are swapped so that `alignX` always controls the horizontal axis." },
+    { "claim": "backgroundImage wrapped in url()", "path": "ui-system:packages/unistyle/src/styles/styles/processDescriptor.ts", "match": "background-image: url(${t.backgroundImage});" },
+    { "claim": "Special keys fullScreen, hideEmpty, clearFix, animation + keyframe", "path": "ui-system:packages/unistyle/src/styles/styles/processDescriptor.ts", "match": "const parts = [t.keyframe, t.animation].filter(Boolean).join(' ')" },
+    { "claim": "between() is a closed range with a 0.02px decrement", "path": "ui-system:packages/unistyle/src/responsive/between.ts", "match": "bound is decremented by `0.02px` so adjacent ranges don't overlap on" },
+    { "claim": "Dev-only warning for unknown theme keys", "path": "ui-system:packages/unistyle/src/styles/styles/index.ts", "match": "unknown theme key" },
+    { "claim": "Theme types accept literal CSS values only; this site casts to opt out", "path": "site:src/ui/rocket.ts", "match": "unistyle's theme types only accept literal CSS values" },
+    { "claim": "hover / focus sub-objects must be mapped to selectors in the styles callback", "path": "site:src/ui/rocket.ts", "match": "with `hover` / `focus` sub-objects mapped to real CSS pseudo" },
+    { "claim": "Elements uses makeItResponsive and alignContent", "path": "ui-system:packages/elements/src/helpers/Wrapper/styled.ts", "match": "import { alignContent, extendCss, makeItResponsive } from '@vitus-labs/unistyle'" },
+    { "claim": "Coolgrid uses makeItResponsive", "path": "ui-system:packages/coolgrid/src/Col/styled.ts", "match": "import { extendCss, makeItResponsive, value } from '@vitus-labs/unistyle'" },
+    { "claim": "Rocketstyle .styles() typically uses makeItResponsive", "path": "npm:@vitus-labs/rocketstyle/README.md", "match": "makeItResponsive({ theme: $rocketstyle, styles, css })" },
+    { "claim": "This site's theme Provider is unistyle's", "path": "site:src/ui/Providers.tsx", "match": "import { Provider } from '@vitus-labs/unistyle'" },
+    { "claim": "README says 170+ CSS properties (outdated)", "path": "npm:@vitus-labs/unistyle/README.md", "match": "170+ CSS properties" },
+    { "claim": "Peer dependencies react >= 19 and @vitus-labs/core", "path": "npm:@vitus-labs/unistyle/package.json", "match": "\"@vitus-labs/core\"" }
+  ]
+}

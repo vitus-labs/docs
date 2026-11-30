@@ -1,0 +1,240 @@
+{
+  "id": "styler",
+  "name": "Styler",
+  "category": "styling",
+  "links": {
+    "docs": "/docs/styler",
+    "github": "https://github.com/vitus-labs/ui-system/tree/main/packages/styler",
+    "npm": "https://www.npmjs.com/package/@vitus-labs/styler"
+  },
+  "seo": {
+    "title": "Styler: a {{stylerKb}} KB CSS-in-JS engine for React 19",
+    "description": "@vitus-labs/styler: the styled-components API in {{stylerKb}} KB min+gz. Static templates resolve once, SSR and static export ship CSS through React 19 <style precedence> with no collector."
+  },
+  "hero": {
+    "title": "The styled API, without the weight.",
+    "accent": "without the weight.",
+    "lede": "`styled`, `css`, `keyframes`, `createGlobalStyle` and `ThemeProvider` in **{{stylerKb}} KB** min+gz. Static templates are resolved once, at creation. On the server every component renders its own React 19 `<style precedence>`, so SSR and static export arrive styled with nothing to configure.",
+    "install": "npm i @vitus-labs/styler"
+  },
+  "stats": [
+    { "value": "{{stylerKb}} KB", "label": "min+gz, React external" },
+    { "value": "2.0–3.4×", "label": "SSR renders vs styled-components" },
+    { "value": "0", "label": "style collectors to set up for SSR" }
+  ],
+  "why": {
+    "title": "Small where it ships, fast where it renders.",
+    "accent": "fast where it renders.",
+    "items": [
+      {
+        "title": "Static styles cost nothing per render",
+        "text": "A template with no function interpolations is resolved once when the component is created: class name, rules and the `<style>` element are cached, and every render reuses them."
+      },
+      {
+        "title": "SSR without a collector",
+        "text": "Each styled component renders a `<style href precedence>` element. React 19 hoists it into `<head>`, de-duplicates it by `href` and keeps it through hydration, so streaming and static export are FOUC-free. This site is a static export styled this way."
+      },
+      {
+        "title": "The API you already write",
+        "text": "`styled.div`, `styled(Component)`, `css`, `keyframes`, `createGlobalStyle`, the `as` prop, `$transient` props and `shouldForwardProp`. Most styled-components code moves over by changing the import."
+      },
+      {
+        "title": "Bounded, not leaky",
+        "text": "Lookup caches cap at 10,000 entries and drop their oldest 10% on overflow. Global styles are reference-counted and removed when the last instance unmounts."
+      }
+    ]
+  },
+  "difference": {
+    "title": "Same component. No server plumbing.",
+    "accent": "No server plumbing.",
+    "text": "The component code barely changes. What goes away is the server-side style collection: styler ships CSS with the markup it styles.",
+    "before": {
+      "label": "styled-components",
+      "caption": "Options via `.withConfig()`, and the server render wrapped in a `ServerStyleSheet` whose tags you inject yourself.",
+      "file": "Button.tsx · server.tsx",
+      "code": "import styled from 'styled-components'\nimport { ServerStyleSheet } from 'styled-components'\n\nconst Button = styled.button.withConfig({\n  shouldForwardProp: (prop) => prop !== 'tone',\n})`\n  padding: 8px 16px;\n  color: ${({ theme, tone }) =>\n    tone === 'danger' ? theme.danger : theme.fg};\n`\n\n// server: collect, extract, inject\nconst sheet = new ServerStyleSheet()\nconst html = renderToString(sheet.collectStyles(<App />))\nconst styleTags = sheet.getStyleTags()\nsheet.seal()"
+    },
+    "after": {
+      "label": "@vitus-labs/styler",
+      "caption": "Options are the second argument. The server render is just a render: each component carries its own `<style precedence>`.",
+      "file": "Button.tsx · server.tsx",
+      "code": "import { styled } from '@vitus-labs/styler'\n\nconst Button = styled('button', {\n  shouldForwardProp: (prop) => prop !== 'tone',\n})`\n  padding: 8px 16px;\n  color: ${({ theme, tone }) =>\n    tone === 'danger' ? theme.danger : theme.fg};\n`\n\n// server: nothing to collect\nconst stream = await renderToReadableStream(<App />)"
+    }
+  },
+  "demo": {
+    "title": "Change a value, watch the class.",
+    "accent": "watch the class.",
+    "text": "A real `styled()` component with two function interpolations. Each distinct CSS string hashes to its own `vl-` class and is inserted once; go back to a value you've seen and the class is reused, not re-inserted.",
+    "component": "styler"
+  },
+  "features": {
+    "title": "Everything in the {{stylerKb}} KB.",
+    "accent": "{{stylerKb}} KB.",
+    "items": [
+      { "name": "styled(tag | Component)", "text": "plus the `styled.div` shorthand; `as` swaps the rendered element at runtime" },
+      { "name": "Transient props", "text": "`$`-prefixed props style the component and never reach the DOM; `shouldForwardProp` for the rest" },
+      { "name": "Native CSS nesting", "text": "`&:hover`, `& > h2` and nested selectors pass through untransformed" },
+      { "name": "At-rule splitting", "text": "nested `@media`, `@supports` and `@container` blocks are lifted into their own top-level rules" },
+      { "name": "Component selectors", "text": "interpolate a static styled component (`${Icon}`) to target its class from a parent" },
+      { "name": "Extension folding", "text": "`styled(StyledComp)` builds one component from both templates; the extension's declarations win" },
+      { "name": "Specificity boost", "text": "`{ boost: true }` doubles the class selector, raising specificity from (0,1,0) to (0,2,0)" },
+      { "name": "keyframes", "text": "deterministic `vl-kf-<hash>` names; on the server the rule ships inside the component's `<style>`" },
+      { "name": "createGlobalStyle", "text": "reference-counted, removed on last unmount; a changed value replaces its rules instead of piling up" },
+      { "name": "useCSS", "text": "a class name for a plain element when you don't want a styled wrapper" },
+      { "name": "Typed themes", "text": "`ThemeProvider`, `useTheme` and a `DefaultTheme` interface you augment once" },
+      { "name": "HMR helpers", "text": "`sheet.clearCache()` recomputes classes, `sheet.clearAll()` also removes the injected rules" }
+    ]
+  },
+  "api": {
+    "title": "Nine functions. Five types.",
+    "accent": "Five types.",
+    "groups": [
+      {
+        "name": "Styling",
+        "items": [
+          { "name": "styled", "href": "/docs/styler/api#styled" },
+          { "name": "css", "href": "/docs/styler/api#css" },
+          { "name": "keyframes", "href": "/docs/styler/api#keyframes" },
+          { "name": "createGlobalStyle", "href": "/docs/styler/api#createglobalstyle" }
+        ]
+      },
+      {
+        "name": "Theme & hooks",
+        "items": [
+          { "name": "ThemeProvider", "href": "/docs/styler/api#themeprovider" },
+          { "name": "useTheme", "href": "/docs/styler/api#usetheme" },
+          { "name": "useCSS", "href": "/docs/styler/api#usecss" }
+        ]
+      },
+      {
+        "name": "Stylesheet",
+        "items": [
+          { "name": "sheet", "href": "/docs/styler/api#sheet" },
+          { "name": "createSheet", "href": "/docs/styler/api#createsheet" }
+        ]
+      },
+      {
+        "name": "Types",
+        "items": [
+          { "name": "CSSResult", "href": "/docs/styler/api#cssresult", "type": true },
+          { "name": "Interpolation", "href": "/docs/styler/api#interpolation", "type": true },
+          { "name": "StyledOptions", "href": "/docs/styler/api#styledoptions", "type": true },
+          { "name": "StyleSheetOptions", "href": "/docs/styler/api#stylesheetoptions", "type": true },
+          { "name": "DefaultTheme", "href": "/docs/styler/api#defaulttheme", "type": true }
+        ]
+      }
+    ]
+  },
+  "limits": {
+    "title": "When styler isn't the right tool.",
+    "accent": "isn't the right tool.",
+    "items": [
+      {
+        "title": "You're on React 18",
+        "text": "The peer range is `react >= 19`, and SSR depends on React 19's `<style precedence>`. Stay on styled-components or Emotion until you upgrade."
+      },
+      {
+        "title": "You want zero-runtime CSS",
+        "text": "Styler is runtime CSS-in-JS. Static templates are cheap, but dynamic ones are resolved during render. If CSS must be extracted at build time, use a build-time tool."
+      },
+      {
+        "title": "You need typed styled props",
+        "text": "`styled()` returns `ComponentType<any>`: there is no `styled.button<Props>` generic. Type the props on a wrapper, or use rocketstyle or attrs, which infer them."
+      },
+      {
+        "title": "Untrusted values in templates",
+        "text": "Interpolations are concatenated into CSS without sanitizing, the same contract as styled-components and Emotion. Allowlist anything that comes from users, URLs or APIs."
+      },
+      {
+        "title": "useCSS and server HTML",
+        "text": "`useCSS` returns only a class name, so it has no element to carry a `<style>`. On the server it emits no CSS; rules arrive when the client hydrates. Use `styled()` for content that must be styled in the HTML."
+      },
+      {
+        "title": "Expecting faster client renders",
+        "text": "The speed lead is on the server. In the author's benchmark, client mount and update are a statistical tie with styled-components and Emotion, because React's reconciler dominates there."
+      }
+    ]
+  },
+  "recipes": [
+    {
+      "title": "A themed button with transient props",
+      "text": "`$`-props drive styles without reaching the DOM. Augment `DefaultTheme` once and `theme` is typed in every interpolation.",
+      "file": "Button.tsx",
+      "code": "import { css, styled, ThemeProvider } from '@vitus-labs/styler'\n\ndeclare module '@vitus-labs/styler' {\n  interface DefaultTheme {\n    colors: { accent: string; ink: string }\n  }\n}\n\nconst Button = styled.button`\n  padding: 10px 18px;\n  border-radius: 999px;\n  background: ${({ theme }) => theme.colors.accent};\n  color: ${({ theme }) => theme.colors.ink};\n  ${({ $block }) => $block && css`width: 100%;`};\n`\n\nexport const App = () => (\n  <ThemeProvider theme={{ colors: { accent: '#c8ff3a', ink: '#0a0b0d' } }}>\n    <Button $block>Ship it</Button>\n  </ThemeProvider>\n)"
+    },
+    {
+      "title": "Hover a parent, move a child",
+      "text": "A static styled component can be used as a selector. A dynamic one throws at creation, because it has no stable class.",
+      "file": "Link.tsx",
+      "code": "import { styled } from '@vitus-labs/styler'\n\nconst Arrow = styled.span`\n  display: inline-block;\n  transition: transform 0.2s;\n`\n\nexport const Link = styled.a`\n  display: inline-flex;\n  gap: 6px;\n\n  &:hover ${Arrow} {\n    transform: translateX(3px);\n  }\n`\n\n// <Link href=\"/docs\">Docs <Arrow>→</Arrow></Link>"
+    },
+    {
+      "title": "Global styles that clean up after themselves",
+      "text": "A dynamic global, such as a light/dark body background, replaces its previous rules when the value changes and is removed when the last instance unmounts.",
+      "file": "GlobalStyle.tsx",
+      "code": "import { createGlobalStyle } from '@vitus-labs/styler'\n\nexport const GlobalStyle = createGlobalStyle`\n  *, *::before, *::after { box-sizing: border-box; }\n\n  body {\n    margin: 0;\n    background: ${({ $dark }) => ($dark ? '#0a0b0d' : '#f6f4ee')};\n  }\n`\n\n// <GlobalStyle $dark={mode === 'dark'} />"
+    }
+  ],
+  "faq": [
+    {
+      "q": "Is it a drop-in replacement for styled-components?",
+      "a": "For most code, yes: change the import. The differences are that options are the second argument to `styled()` instead of `.withConfig()`, there is no `.attrs()` (use `@vitus-labs/attrs`), and there is no `ServerStyleSheet` because SSR needs no collector."
+    },
+    {
+      "q": "Do I need the rest of the ui-system?",
+      "a": "No. The published bundle imports only `react`. `@vitus-labs/core` is listed as a peer because styler's types reference it and the other packages reach styler through core's connector."
+    },
+    {
+      "q": "How does it work with the Next.js App Router?",
+      "a": "Use it in client components. There is no style registry to set up: server rendering emits each component's `<style precedence>` and React places it in `<head>`. This site is a Next.js static export built that way."
+    },
+    {
+      "q": "What does the {{stylerKb}} KB cover?",
+      "a": "The full API, minified and gzipped, with React externalized: the same basis as the styled-components (17.89 KB) and Emotion (16.59 KB) figures in the package's comparison table."
+    },
+    {
+      "q": "Can two different CSS strings get the same class?",
+      "a": "Class names are 32-bit FNV-1a hashes, so a collision is possible but very unlikely. In development the sheet warns when it sees one."
+    }
+  ],
+  "related": ["rocketstyle", "connectors", "unistyle"],
+  "end": {
+    "title": "Keep the API. Drop the weight.",
+    "accent": "Drop the weight.",
+    "cta": { "label": "Read the styler guide", "href": "/docs/styler" }
+  },
+  "sources": [
+    { "claim": "Bundle size {{stylerKb}} KB min+gz (facts.stylerKb is parsed from this README headline)", "path": "npm:@vitus-labs/styler/README.md", "match": "KB** gzipped" },
+    { "claim": "Size basis: full API, minified + gzipped, React externalized; styled-components 17.89 KB, Emotion 16.59 KB", "path": "npm:@vitus-labs/styler/README.md", "match": "Bundle sizes are the full API minified + gzipped with React externalized" },
+    { "claim": "SSR throughput 2.0–3.4× styled-components; client mount/update a statistical tie (author benchmark)", "path": "npm:@vitus-labs/styler/README.md", "match": "styler leads SSR by **2.0–3.4× over styled-components**" },
+    { "claim": "Benchmark harness that produced the SSR/CSR numbers", "path": "ui-system:packages/styler/benchmarks/css-perf.bench.tsx" },
+    { "claim": "Static templates resolved once at creation; class, rules and <style> element cached", "path": "npm:@vitus-labs/styler/README.md", "match": "resolved **once at component creation time**" },
+    { "claim": "SSR: each component emits <style href precedence='medium'>", "path": "ui-system:packages/styler/src/styled.ts", "match": "precedence: 'medium'" },
+    { "claim": "React hoists, dedupes by href, keeps through hydration; FOUC-free static export", "path": "npm:@vitus-labs/styler/README.md", "match": "deduplicates by `href`, and preserves them during hydration" },
+    { "claim": "This site is a Next.js static export styled through styler (connector-styler init, no registry)", "path": "site:src/ui/init.ts", "match": "@vitus-labs/connector-styler" },
+    { "claim": "Static export configured", "path": "site:next.config.mjs", "match": "output: 'export'" },
+    { "claim": "Supports styled(tag), styled(Component), styled.div proxy, as, $ transient props, shouldForwardProp", "path": "ui-system:packages/styler/src/styled.ts", "match": "Custom shouldForwardProp for per-component prop filtering" },
+    { "claim": "Lookup caches bounded at 10,000 entries (default maxCacheSize), oldest 10% evicted", "path": "ui-system:packages/styler/src/sheet.ts", "match": "const DEFAULT_MAX_CACHE_SIZE = 10000" },
+    { "claim": "Eviction drops oldest percent of entries (0.1)", "path": "ui-system:packages/styler/src/sheet.ts", "match": "evictMapByPercent(this.insertCache, 0.1)" },
+    { "claim": "Global styles ref-counted, removed on last unmount", "path": "ui-system:packages/styler/src/sheet.ts", "match": "removes its rules at zero" },
+    { "claim": "Changed dynamic global replaces its previous rules", "path": "npm:@vitus-labs/styler/README.md", "match": "replaces its previous rules instead of accumulating them" },
+    { "claim": "Native CSS nesting passed through untransformed", "path": "ui-system:packages/styler/src/styled.ts", "match": "through without transformation" },
+    { "claim": "@media, @supports, @container extracted into separate top-level rules", "path": "ui-system:packages/styler/src/sheet.ts", "match": "Media queries (@media), @supports, and @container blocks nested inside" },
+    { "claim": "Static styled component usable as a selector; dynamic one throws at creation", "path": "ui-system:packages/styler/src/resolve.ts", "match": "cannot be a selector (needs a static template)" },
+    { "claim": "styled(StyledComp) folds both templates into one component; extension declarations win", "path": "ui-system:packages/styler/src/styled.ts", "match": "builds ONE component from" },
+    { "claim": "boost doubles the class selector, (0,1,0) → (0,2,0)", "path": "npm:@vitus-labs/styler/lib/index.d.ts", "match": "from (0,1,0) to (0,2,0)" },
+    { "claim": "keyframes names are vl-kf-<hash>", "path": "ui-system:packages/styler/src/keyframes.ts", "match": "this.name = `vl-kf-${h}`" },
+    { "claim": "Referenced keyframes ship inside the component's <style> on the server", "path": "ui-system:packages/styler/src/sheet.ts", "match": "ship referenced keyframes inside the component's <style precedence>" },
+    { "claim": "useCSS emits no CSS on the server; rules injected on hydration", "path": "ui-system:packages/styler/src/useCSS.ts", "match": "emits no CSS" },
+    { "claim": "sheet.clearCache / clearAll for HMR", "path": "npm:@vitus-labs/styler/README.md", "match": "sheet.clearAll()" },
+    { "claim": "Exports: 9 runtime (styled, css, keyframes, createGlobalStyle, ThemeProvider, useTheme, useCSS, sheet, createSheet) + 5 types (CSSResult, Interpolation, StyledOptions, StyleSheetOptions, DefaultTheme)", "path": "ui-system:packages/styler/src/index.ts", "match": "export { useCSS } from './useCSS'" },
+    { "claim": "Peer dependency react >= 19", "path": "npm:@vitus-labs/styler/package.json", "match": "\"react\": \">= 19\"" },
+    { "claim": "Peer dependency on @vitus-labs/core; core is a type-only import in styler", "path": "ui-system:packages/styler/src/resolve.ts", "match": "import type { CSSEngineResult } from '@vitus-labs/core'" },
+    { "claim": "Published bundle imports only react (and react/jsx-runtime)", "path": "npm:@vitus-labs/styler/lib/index.js", "match": "from \"react\"" },
+    { "claim": "styled() returns ComponentType<any> — no typed props generic", "path": "npm:@vitus-labs/styler/lib/index.d.ts", "match": "=> ComponentType<any>;" },
+    { "claim": "Interpolations are trusted, not sanitized", "path": "npm:@vitus-labs/styler/README.md", "match": "Values are stringified and concatenated into CSS without sanitization" },
+    { "claim": "No .attrs(); use @vitus-labs/attrs. Options as second argument vs .withConfig()", "path": "npm:@vitus-labs/styler/README.md", "match": "| `shouldForwardProp` | `.withConfig()` | Second argument |" },
+    { "claim": "Class names are 32-bit FNV-1a hashes", "path": "ui-system:packages/styler/src/hash.ts", "match": "Fast FNV-1a non-cryptographic hash" },
+    { "claim": "Development warning on hash collision", "path": "ui-system:packages/styler/src/sheet.ts", "match": "hash collision on class" }
+  ]
+}

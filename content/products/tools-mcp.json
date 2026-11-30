@@ -1,0 +1,379 @@
+{
+  "id": "tools-mcp",
+  "name": "Tools · MCP",
+  "category": "tooling",
+  "links": {
+    "docs": "/docs/tools-mcp",
+    "github": "https://github.com/vitus-labs/tools/tree/main/packages/mcp",
+    "npm": "https://www.npmjs.com/package/@vitus-labs/tools-mcp"
+  },
+  "seo": {
+    "title": "Tools · MCP: let AI assistants scaffold and diagnose your tooling",
+    "description": "@vitus-labs/tools-mcp is an MCP server with three tools (scaffold_package, add_tooling, diagnose_config) and 12 docs resources, so assistants set up @vitus-labs/tools correctly."
+  },
+  "hero": {
+    "title": "Let your assistant wire up the tooling.",
+    "accent": "wire up the tooling.",
+    "lede": "`vl_mcp` is a Model Context Protocol server over stdio. It gives Claude, Cursor and other MCP clients three tools (scaffold a project, add tools to an existing one, diagnose its config) plus the package docs as resources, so the files an assistant writes match what the tools actually read.",
+    "install": "npm i -D @vitus-labs/tools-mcp"
+  },
+  "stats": [
+    {
+      "value": "3",
+      "label": "MCP tools"
+    },
+    {
+      "value": "12",
+      "label": "documentation resources"
+    },
+    {
+      "value": "10",
+      "label": "tools add_tooling can install"
+    },
+    {
+      "value": "0",
+      "label": "existing files overwritten"
+    }
+  ],
+  "why": {
+    "title": "Assistants guess. This one knows.",
+    "accent": "This one knows.",
+    "items": [
+      {
+        "title": "Scaffolds that match the tools",
+        "text": "The `library` preset writes a package.json with typed `exports` and build, dev, typecheck and test scripts, a tsconfig extending the shared preset, `biome.json`, `vitest.config.ts`, `vl-tools.config.mjs` and `src/index.ts`. `nextjs` and `storybook` presets cover the other two project types."
+      },
+      {
+        "title": "Never overwrites",
+        "text": "`scaffold_package` refuses a folder that already has a package.json, and files are created only if missing. `add_tooling` skips any dependency already declared in any section, any script with the same name, any existing config file, and lists what it skipped."
+      },
+      {
+        "title": "Diagnoses with fixes",
+        "text": "`diagnose_config` checks ESM, the tsconfig preset, Biome versus ESLint, typed `exports`, extensionless relative imports in `src/` and scripts calling tools that aren't installed. Each issue has a severity and most come with the fix."
+      },
+      {
+        "title": "Docs the assistant can read",
+        "text": "An overview and one page per package are exposed as `docs://vitus-labs/...` resources, so the assistant reads the option names instead of inventing them."
+      }
+    ]
+  },
+  "difference": {
+    "title": "From a checklist to one request.",
+    "accent": "one request.",
+    "text": "A new TypeScript library with build, tests, types and lint.",
+    "before": {
+      "label": "Scaffolding by hand",
+      "caption": "Install nine packages, then write six files and remember which field each tool reads.",
+      "file": "terminal",
+      "lang": "bash",
+      "code": "mkdir my-lib && cd my-lib && npm init -y\nnpm i -D @vitus-labs/tools-rolldown @vitus-labs/tools-typescript \\\n  @vitus-labs/tools-lint @vitus-labs/tools-vitest @biomejs/biome \\\n  typescript vitest vite @vitest/coverage-v8\n\n# then by hand:\n#  package.json   \"type\": \"module\", exports with import + types,\n#                 build / dev / typecheck / test scripts\n#  tsconfig.json  extends @vitus-labs/tools-typescript/lib\n#  biome.json     extends @vitus-labs/tools-lint/biome\n#  vitest.config.ts, vl-tools.config.mjs, src/index.ts"
+    },
+    "after": {
+      "label": "@vitus-labs/tools-mcp",
+      "caption": "Register the server once. After that it is a sentence in chat, and the assistant calls the tool.",
+      "file": ".mcp.json · tool call",
+      "lang": "ts",
+      "code": "// .mcp.json, once:\n// \"vitus-labs-tools\": { \"command\": \"npx\", \"args\": [\"vl_mcp\"] }\n\n// \"Scaffold a library called @acme/dates in ~/dev/dates\"\nscaffold_package({\n  name: '@acme/dates',\n  directory: '/Users/me/dev/dates',\n  preset: 'library',\n})\n\n// Scaffolded library project \"@acme/dates\" in /Users/me/dev/dates\n// Created files: package.json, tsconfig.json, biome.json,\n//   vitest.config.ts, vl-tools.config.mjs, src/index.ts\n// Next steps: cd /Users/me/dev/dates, bun install, bun run build"
+    }
+  },
+  "demo": null,
+  "features": {
+    "title": "Three tools, carefully fenced.",
+    "accent": "carefully fenced.",
+    "items": [
+      {
+        "name": "scaffold_package",
+        "text": "`library`, `nextjs` or `storybook` preset in a new folder"
+      },
+      {
+        "name": "add_tooling",
+        "text": "typescript, lint, vitest, rolldown, rollup, nextjs, nextjs-images, storybook, favicon or atlas"
+      },
+      {
+        "name": "diagnose_config",
+        "text": "errors, warnings and info for one project root, with a suggested fix"
+      },
+      {
+        "name": "Name validation",
+        "text": "package names must pass npm naming rules before anything is written"
+      },
+      {
+        "name": "Absolute paths",
+        "text": "every `directory` must be absolute; relative paths are rejected"
+      },
+      {
+        "name": "Import extensions",
+        "text": "flags extensionless relative imports in `src/`, listing up to 20 and summarizing the rest"
+      },
+      {
+        "name": "Script check",
+        "text": "a script calling `vl_rolldown`, `vl_stories`, `vl_atlas` and the rest needs its package installed"
+      },
+      {
+        "name": "docs://vitus-labs/overview",
+        "text": "all packages at a glance, with a quick start"
+      },
+      {
+        "name": "docs://…/packages/{name}",
+        "text": "one resource per package, from core to atlas"
+      },
+      {
+        "name": "createServer()",
+        "text": "the same server for your own transport or host"
+      }
+    ]
+  },
+  "api": {
+    "title": "Three tools. One factory.",
+    "accent": "One factory.",
+    "groups": [
+      {
+        "name": "MCP tools",
+        "items": [
+          {
+            "name": "scaffold_package",
+            "href": "/docs/tools-mcp#scaffold_package"
+          },
+          {
+            "name": "add_tooling",
+            "href": "/docs/tools-mcp#add_tooling"
+          },
+          {
+            "name": "diagnose_config",
+            "href": "/docs/tools-mcp#diagnose_config"
+          }
+        ]
+      },
+      {
+        "name": "Run",
+        "items": [
+          {
+            "name": "vl_mcp",
+            "href": "/docs/tools-mcp#cli-stdio-transport"
+          },
+          {
+            "name": "createServer",
+            "href": "/docs/tools-mcp#programmatic"
+          }
+        ]
+      },
+      {
+        "name": "Resources",
+        "items": [
+          {
+            "name": "docs://vitus-labs/overview",
+            "href": "/docs/tools-mcp#documentation-resources"
+          },
+          {
+            "name": "docs://vitus-labs/packages/{name}",
+            "href": "/docs/tools-mcp#documentation-resources"
+          }
+        ]
+      }
+    ]
+  },
+  "limits": {
+    "title": "What it deliberately won't do.",
+    "accent": "deliberately won't do.",
+    "items": [
+      {
+        "title": "Repair an existing config",
+        "text": "Nothing that exists is overwritten, so a wrong script or tsconfig stays wrong. `diagnose_config` tells you what to change; you, or the assistant with its own file tools, make the edit."
+      },
+      {
+        "title": "Run your build",
+        "text": "The diagnosis is static: it reads package.json, configs and imports. It does not install, build, typecheck or test. Run those yourself after a scaffold."
+      },
+      {
+        "title": "Serve over HTTP",
+        "text": "`vl_mcp` speaks stdio only, for clients that spawn it locally. For a remote setup, connect `createServer()` to another transport from the MCP SDK yourself."
+      },
+      {
+        "title": "Track the newest versions",
+        "text": "Scaffolds write the dependency ranges bundled with the server release, such as `vitest ^5.0.3` and `@biomejs/biome ^2.5.15`. Update tools-mcp for newer ranges, or bump them after scaffolding."
+      }
+    ]
+  },
+  "recipes": [
+    {
+      "title": "Claude Code, per project",
+      "text": "Commit this file and everyone who opens the repo in Claude Code gets the server. Claude Desktop uses the same block in its own config file.",
+      "file": ".mcp.json",
+      "lang": "json",
+      "code": "{\n  \"mcpServers\": {\n    \"vitus-labs-tools\": {\n      \"command\": \"npx\",\n      \"args\": [\"vl_mcp\"]\n    }\n  }\n}"
+    },
+    {
+      "title": "Add tools to an existing package",
+      "text": "Dependencies, scripts and config files are merged in. Anything already there is skipped and reported.",
+      "file": "tool call",
+      "lang": "ts",
+      "code": "add_tooling({\n  directory: '/Users/me/dev/dates',\n  tools: ['vitest', 'atlas'],\n})\n\n// vitest → devDependencies: @vitus-labs/tools-vitest, vitest,\n//          @vitest/coverage-v8, vite\n//          scripts: test, test:watch, test:coverage\n//          files: vitest.config.ts\n// atlas  → devDependencies: @vitus-labs/tools-atlas\n//          scripts: atlas"
+    },
+    {
+      "title": "Embed the server",
+      "text": "`createServer()` returns the configured `McpServer`; connect it to whichever transport your host provides.",
+      "file": "server.ts",
+      "lang": "ts",
+      "code": "import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'\nimport { createServer } from '@vitus-labs/tools-mcp'\n\nconst server = createServer()\nawait server.connect(new StdioServerTransport())"
+    }
+  ],
+  "faq": [
+    {
+      "q": "Which assistants work with it?",
+      "a": "Any MCP client that can launch a stdio server: Claude Desktop, Claude Code, Cursor, Copilot and others."
+    },
+    {
+      "q": "Does it install packages?",
+      "a": "No. It writes files and package.json entries, then returns the next steps (`bun install` and the first command for the preset) for you or the assistant to run."
+    },
+    {
+      "q": "What does diagnose_config flag as an error?",
+      "a": "A missing or invalid package.json, relative imports in `src/` without a file extension, and scripts that call a tool whose package is not installed. Missing ESM, tsconfig, Biome or typed exports are warnings."
+    },
+    {
+      "q": "Are the docs resources the same as this site?",
+      "a": "They are a condensed copy shipped inside the package, one per tools package, so they work offline and match the installed version."
+    }
+  ],
+  "related": [
+    "tools-atlas",
+    "tools-rolldown",
+    "tools-vitest",
+    "tools-storybook"
+  ],
+  "end": {
+    "title": "Ask for the setup. Get the right files.",
+    "accent": "Get the right files.",
+    "cta": {
+      "label": "Read the tools-mcp guide",
+      "href": "/docs/tools-mcp"
+    }
+  },
+  "sources": [
+    {
+      "claim": "CLI vl_mcp",
+      "path": "tools:packages/mcp/package.json",
+      "match": "\"vl_mcp\": \"./lib/bin/serve.js\""
+    },
+    {
+      "claim": "stdio transport only in the CLI",
+      "path": "tools:packages/mcp/src/bin/serve.ts",
+      "match": "const transport = new StdioServerTransport()"
+    },
+    {
+      "claim": "Three tools and 12 documentation resources; Claude, Cursor, Copilot and other MCP clients",
+      "path": "tools:packages/mcp/README.md",
+      "match": "Exposes 3 tools and 12 documentation resources over stdio transport"
+    },
+    {
+      "claim": "Three tools registered plus docs",
+      "path": "tools:packages/mcp/src/server.ts",
+      "match": "registerDiagnoseConfig(server)"
+    },
+    {
+      "claim": "Docs resources: overview + per-package (core … atlas)",
+      "path": "tools:packages/mcp/src/resources/docs.ts",
+      "match": "docs://vitus-labs/packages/${pkg.name}"
+    },
+    {
+      "claim": "Overview resource",
+      "path": "tools:packages/mcp/src/resources/docs.ts",
+      "match": "'docs://vitus-labs/overview',"
+    },
+    {
+      "claim": "Presets library, nextjs, storybook",
+      "path": "tools:packages/mcp/src/tools/scaffold-package.ts",
+      "match": "const PRESETS = ['library', 'nextjs', 'storybook'] as const"
+    },
+    {
+      "claim": "Library preset files: package.json, tsconfig.json, biome.json, vitest.config.ts, vl-tools.config.mjs, src/index.ts",
+      "path": "tools:packages/mcp/src/tools/scaffold-package.ts",
+      "match": "['src/index.ts', indexTs],"
+    },
+    {
+      "claim": "Library scripts build/dev/typecheck/test; tsconfig extends tools-typescript/lib",
+      "path": "tools:packages/mcp/src/tools/scaffold-package.ts",
+      "match": "extends: '@vitus-labs/tools-typescript/lib',"
+    },
+    {
+      "claim": "Scaffold refuses a directory with package.json",
+      "path": "tools:packages/mcp/src/tools/scaffold-package.ts",
+      "match": "already contains a package.json. Use add_tooling instead"
+    },
+    {
+      "claim": "Files written only if missing (wx flag)",
+      "path": "tools:packages/mcp/src/tools/utils.ts",
+      "match": "writeFileSync(filePath, content, { flag: 'wx' })"
+    },
+    {
+      "claim": "Next steps returned: cd, bun install, first preset command",
+      "path": "tools:packages/mcp/src/tools/scaffold-package.ts",
+      "match": "'2. bun install',"
+    },
+    {
+      "claim": "Package names validated against npm rules",
+      "path": "tools:packages/mcp/src/tools/scaffold-package.ts",
+      "match": ".regex(PACKAGE_NAME_RE, 'Must be a valid npm package name')"
+    },
+    {
+      "claim": "directory must be absolute",
+      "path": "tools:packages/mcp/src/tools/utils.ts",
+      "match": "message: 'directory must be an absolute path',"
+    },
+    {
+      "claim": "add_tooling targets (10)",
+      "path": "tools:packages/mcp/src/tools/add-tooling.ts",
+      "match": "'nextjs-images',"
+    },
+    {
+      "claim": "add_tooling never overwrites deps (any section), scripts or files; lists skipped",
+      "path": "tools:packages/mcp/README.md",
+      "match": "Nothing existing is overwritten: a dependency already declared in any dependency section"
+    },
+    {
+      "claim": "vitest target adds tools-vitest, vitest, coverage-v8, vite; test scripts; vitest.config.ts",
+      "path": "tools:packages/mcp/src/tools/add-tooling.ts",
+      "match": "'test:coverage': 'vitest run --coverage',"
+    },
+    {
+      "claim": "atlas target adds tools-atlas and the atlas script",
+      "path": "tools:packages/mcp/src/tools/add-tooling.ts",
+      "match": "scripts: { atlas: 'vl_atlas' },"
+    },
+    {
+      "claim": "diagnose_config checks and severities",
+      "path": "tools:packages/mcp/README.md",
+      "match": "| Missing import extensions | error |"
+    },
+    {
+      "claim": "Issues carry a suggested fix",
+      "path": "tools:packages/mcp/src/tools/diagnose-config.ts",
+      "match": "fix: 'Add \"types\": \"./lib/types/index.d.ts\" to exports[\".\"]',"
+    },
+    {
+      "claim": "Import-extension issues capped at 20 plus a summary",
+      "path": "tools:packages/mcp/README.md",
+      "match": "at most 20 are listed individually"
+    },
+    {
+      "claim": "Scripts referencing tools without the package are errors",
+      "path": "tools:packages/mcp/src/tools/diagnose-config.ts",
+      "match": "message: `Scripts reference ${pattern} but ${dep} is not installed`,"
+    },
+    {
+      "claim": "Dependency ranges written by scaffolds (vitest ^5.0.3, biome ^2.5.15)",
+      "path": "tools:packages/mcp/src/versions.ts",
+      "match": "biome: '^2.5.15',"
+    },
+    {
+      "claim": "createServer returns an McpServer",
+      "path": "tools:packages/mcp/src/server.ts",
+      "match": "const server = new McpServer({"
+    },
+    {
+      "claim": "Claude Desktop / Claude Code config via npx vl_mcp",
+      "path": "tools:packages/mcp/README.md",
+      "match": "Add to your project's `.mcp.json`:"
+    }
+  ]
+}

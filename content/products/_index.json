@@ -1,0 +1,26 @@
+{
+  "categories": [
+    { "id": "styling", "name": "Styling", "blurb": "The CSS engine and the systems that turn props and themes into styles." },
+    { "id": "layout", "name": "Layout & primitives", "blurb": "Base elements, responsive grid and the component factory they are built with." },
+    { "id": "motion", "name": "Motion", "blurb": "Enter and leave animation on CSS transitions." },
+    { "id": "hooks", "name": "Hooks", "blurb": "React hooks for DOM, state, accessibility, timing and theme." },
+    { "id": "engines", "name": "Engines & connectors", "blurb": "Run the same components on styler, styled-components, Emotion or React Native." },
+    { "id": "tooling", "name": "Tooling", "blurb": "Build, test, document and inspect libraries from the @vitus-labs/tools repo." }
+  ],
+  "products": [
+    { "id": "styler", "name": "Styler", "package": ["@vitus-labs/styler"], "category": "styling", "docs": "/docs/styler", "pitch": "A {{stylerKb}} KB CSS-in-JS engine with the styled-components API and React 19 SSR built in." },
+    { "id": "rocketstyle", "name": "Rocketstyle", "package": ["@vitus-labs/rocketstyle"], "category": "styling", "docs": "/docs/rocketstyle", "pitch": "Component variants as dimensions: states, sizes, variants and light/dark, typed end to end." },
+    { "id": "unistyle", "name": "Unistyle", "package": ["@vitus-labs/unistyle"], "category": "styling", "docs": "/docs/unistyle", "pitch": "{{cssProps}}+ CSS property descriptors with breakpoint-aware values and unit conversion." },
+    { "id": "elements", "name": "Elements", "package": ["@vitus-labs/elements"], "category": "layout", "docs": "/docs/elements", "pitch": "{{primitives}} primitives (Element, Text, List, Overlay, Portal) to build every component on." },
+    { "id": "coolgrid", "name": "Coolgrid", "package": ["@vitus-labs/coolgrid"], "category": "layout", "docs": "/docs/coolgrid", "pitch": "A responsive Container, Row and Col grid for web and React Native." },
+    { "id": "attrs", "name": "Attrs", "package": ["@vitus-labs/attrs"], "category": "layout", "docs": "/docs/attrs", "pitch": "An immutable, chainable factory for default props, statics and HOCs." },
+    { "id": "kinetic", "name": "Kinetic", "package": ["@vitus-labs/kinetic", "@vitus-labs/kinetic-presets"], "category": "motion", "docs": "/docs/kinetic", "pitch": "CSS-transition animation from one kinetic() factory, plus {{presets}} presets." },
+    { "id": "hooks", "name": "Hooks", "package": ["@vitus-labs/hooks"], "category": "hooks", "docs": "/docs/hooks", "pitch": "{{hooks}} React hooks for DOM, state, accessibility, timing and theme." },
+    { "id": "connectors", "name": "Connectors", "package": ["@vitus-labs/connector-styler", "@vitus-labs/connector-styled-components", "@vitus-labs/connector-emotion", "@vitus-labs/connector-native"], "category": "engines", "docs": "/docs/connectors", "pitch": "One init() call picks the CSS engine: styler, styled-components, Emotion or React Native." },
+    { "id": "tools-rolldown", "name": "Tools · Rolldown", "package": ["@vitus-labs/tools-rolldown"], "category": "tooling", "docs": "/docs/tools-rolldown", "pitch": "A Rolldown-powered build tool for TypeScript libraries: ESM bundle plus types from one config." },
+    { "id": "tools-vitest", "name": "Tools · Vitest", "package": ["@vitus-labs/tools-vitest"], "category": "tooling", "docs": "/docs/tools-vitest", "pitch": "Shared Vitest configuration, so every package tests the same way." },
+    { "id": "tools-storybook", "name": "Tools · Storybook", "package": ["@vitus-labs/tools-storybook"], "category": "tooling", "docs": "/docs/tools-storybook", "pitch": "A preconfigured Storybook 10 setup with component auto-discovery and rocketstories." },
+    { "id": "tools-atlas", "name": "Tools · Atlas", "package": ["@vitus-labs/tools-atlas"], "category": "tooling", "docs": "/docs/tools-atlas", "pitch": "A dependency-graph visualizer and monorepo health report, for people and for AI." },
+    { "id": "tools-mcp", "name": "Tools · MCP", "package": ["@vitus-labs/tools-mcp"], "category": "tooling", "docs": "/docs/tools-mcp", "pitch": "An MCP server that lets AI assistants scaffold, configure and diagnose @vitus-labs/tools projects." }
+  ]
+}
