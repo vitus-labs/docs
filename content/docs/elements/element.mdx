@@ -112,11 +112,11 @@ The outer wrapper uses `direction`/`alignX`/`alignY`, while each slot has its ow
 
 ### Alignment Values
 
-**AlignX:** `'left'` | `'center'` | `'right'` | `'spaceBetween'` | `'spaceAround'` | `'block'`
+**AlignX:** `'left'` | `'center'` | `'right'` | `'spaceBetween'` | `'spaceAround'` | `'spaceEvenly'` | `'block'`
 
-**AlignY:** `'top'` | `'center'` | `'bottom'` | `'spaceBetween'` | `'spaceAround'` | `'block'`
+**AlignY:** `'top'` | `'center'` | `'bottom'` | `'spaceBetween'` | `'spaceAround'` | `'spaceEvenly'` | `'block'`
 
-`'spaceEvenly'` (`space-evenly`) is also mapped at runtime since 2.9.1, for both axes, but Element's `AlignX` / `AlignY` types don't list it yet.
+`'spaceEvenly'` maps to `space-evenly` on both axes (rendered since 2.9.1; accepted by the types since 2.9.2).
 
 ## Styling Props
 
