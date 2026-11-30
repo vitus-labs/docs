@@ -349,7 +349,7 @@
     },
     {
       "q": "What happens with reduced motion?",
-      "a": "Kinetic reads `prefers-reduced-motion` through `useReducedMotion` from `@vitus-labs/hooks`. When it's on, each phase completes immediately and the after-callbacks still fire. If the preference turns on mid-animation, the running phase completes right away."
+      "a": "Kinetic reads `prefers-reduced-motion` through `useReducedMotion` from `@vitus-labs/hooks`. When it's on, each phase completes immediately and the after-callbacks still fire. If the preference turns on mid-animation, the running phase completes right away. A `.stagger()` list still fires its `onAfterLeave` once, after the last child has left."
     },
     {
       "q": "Does it run on React Native?",
@@ -439,6 +439,11 @@
       "claim": "Reduced motion: phase completes at once, callbacks still fire, also when it flips on mid-phase",
       "path": "ui-system:packages/kinetic/src/utils.ts",
       "match": "motion a phase completes at once"
+    },
+    {
+      "claim": "Under reduced motion, stagger's onAfterLeave waits until every child has left",
+      "path": "ui-system:packages/kinetic/src/utils.ts",
+      "match": "the set would empty after the FIRST child: there the check is held"
     },
     {
       "claim": "Renderers read useReducedMotion from @vitus-labs/hooks",
@@ -558,7 +563,7 @@
     {
       "claim": "No spring physics, no gesture-driven values; use Motion or react-spring",
       "path": "npm:@vitus-labs/kinetic/README.md",
-      "match": "No spring physics, no gesture-driven values"
+      "match": "No spring physics and no gesture-driven values"
     },
     {
       "claim": "kinetic-presets is a single module; this site's Turbopack build couldn't tree-shake it, so the site uses kinetic's built-in slideUp",
@@ -573,12 +578,12 @@
     {
       "claim": "Peer dependencies react >= 19 and @vitus-labs/hooks",
       "path": "npm:@vitus-labs/kinetic/package.json",
-      "match": "\"@vitus-labs/hooks\": \"^2.9.0\""
+      "match": "\"@vitus-labs/hooks\": \"^"
     },
     {
       "claim": "@vitus-labs/hooks peers on @vitus-labs/core (hence the install line)",
       "path": "npm:@vitus-labs/hooks/package.json",
-      "match": "\"@vitus-labs/core\": \"^2.9.0\""
+      "match": "\"@vitus-labs/core\": \"^"
     },
     {
       "claim": "kinetic-presets: factories createFade/Slide/Scale/Rotate/Blur and utilities compose/withDuration/withEasing/withDelay/reverse",

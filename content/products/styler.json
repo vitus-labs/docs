@@ -150,6 +150,10 @@
         "text": "`useCSS` returns only a class name, so it has no element to carry a `<style>`. On the server it emits no CSS; rules arrive when the client hydrates. Use `styled()` for content that must be styled in the HTML."
       },
       {
+        "title": "Component CSS in a cascade layer",
+        "text": "Every `styled()` component writes to the shared, unlayered `sheet`. `createSheet({ layer })` only wraps rules you insert into that instance yourself, so it can't put component styles in an `@layer`. Unlayered rules beat layered ones, so layer the CSS you want them to override."
+      },
+      {
         "title": "Expecting faster client renders",
         "text": "The speed lead is on the server. In the author's benchmark, client mount and update are a statistical tie with styled-components and Emotion, because React's reconciler dominates there."
       }
@@ -235,6 +239,8 @@
     { "claim": "Interpolations are trusted, not sanitized", "path": "npm:@vitus-labs/styler/README.md", "match": "Values are stringified and concatenated into CSS without sanitization" },
     { "claim": "No .attrs(); use @vitus-labs/attrs. Options as second argument vs .withConfig()", "path": "npm:@vitus-labs/styler/README.md", "match": "| `shouldForwardProp` | `.withConfig()` | Second argument |" },
     { "claim": "Class names are 32-bit FNV-1a hashes", "path": "ui-system:packages/styler/src/hash.ts", "match": "Fast FNV-1a non-cryptographic hash" },
+    { "claim": "styled(), createGlobalStyle, keyframes and useCSS always write to the shared sheet, never to a createSheet() instance", "path": "ui-system:packages/styler/src/sheet.ts", "match": "useCSS always write to the shared `sheet` above, never to an instance" },
+    { "claim": "createSheet({ layer }) does not put styled() output in a layer", "path": "npm:@vitus-labs/styler/README.md", "match": "this does **not** put `styled()` output in a layer" },
     { "claim": "Development warning on hash collision", "path": "ui-system:packages/styler/src/sheet.ts", "match": "hash collision on class" }
   ]
 }

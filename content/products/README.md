@@ -80,8 +80,8 @@ the build fails if it doesn't, so a claim can't silently outlive the code that
 backed it. Keep matches short and on one line.
 
 Author-run benchmarks must say so in the copy ("in the author's benchmark").
-If a README and the source disagree, the source wins (e.g. styler's README
-says `forwardRef`; the code uses React 19 ref-as-prop).
+If a README and the source disagree, the source wins (e.g. an older styler
+README said `forwardRef`; the code uses React 19 ref-as-prop).
 
 ## Writing rules
 

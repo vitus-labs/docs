@@ -52,6 +52,8 @@ All layout props across Element, Text, and List support responsive values in thr
 <Element gap={{ xs: 8, md: 12, lg: 16 }} />
 ```
 
+Arrays and breakpoint objects need unistyle's `Provider` (or coolgrid's re-export) with a `breakpoints` map at the app root. Core's `Provider` passes `breakpoints` through but builds none of the media queries these values are split into.
+
 ## CSS Props
 
 Components accept CSS via `ExtendCss` in multiple formats:

@@ -141,6 +141,10 @@
         "text": "Rocketstyle computes `$rocketstyle`; your `.styles()` callback decides how it becomes CSS. Most setups pass it to unistyle's `makeItResponsive`, but you write that callback (once, and reuse it)."
       },
       {
+        "title": "A css prop can't beat the theme",
+        "text": "Rocketstyle's rules use a doubled class selector on purpose, so the theme wins over the styles of the component it wraps. A single-class style on the same element, such as an Element's `css` prop, can't override a value the theme sets. Go through the chain with `.theme()`, a dimension value or `.styles()`; for a one-off, raise specificity with `&&& { … }` or use `!important`."
+      },
+      {
         "title": "Swapping the base resets the chain",
         "text": "`.config({ component })` with a different component drops the earlier `attrs`, `priorityAttrs` and `compose` chains, because they were written for the old component's props. Re-chain them explicitly."
       },
@@ -224,6 +228,8 @@
     { "claim": "Connector for styled-components", "path": "ui-system:packages/connector-styled-components/package.json", "match": "styled-components engine" },
     { "claim": "Rules use a doubled class selector (boost) → specificity (0,2,0)", "path": "ui-system:packages/rocketstyle/src/rocketstyle.tsx", "match": "styled(component, { boost: true })" },
     { "claim": "Boost semantics: doubled selector raises specificity from (0,1,0) to (0,2,0)", "path": "npm:@vitus-labs/styler/lib/index.d.ts", "match": "from (0,1,0) to (0,2,0)" },
+    { "claim": "The doubled selector is intentional; a single-class css prop on the same element cannot override a theme value", "path": "npm:@vitus-labs/rocketstyle/README.md", "match": "`css` prop of a wrapped `@vitus-labs/elements` component — cannot override a" },
+    { "claim": "Override via .theme(), a dimension value or .styles(); one-off via &&& {} or !important", "path": "npm:@vitus-labs/rocketstyle/README.md", "match": "- **Preferred:** go through the chain — derive a component with `.theme({...})`," },
     { "claim": "Transform dimensions evaluated last with the accumulated theme; callback (t, appTheme, mode, css)", "path": "ui-system:packages/rocketstyle/src/utils/theme.ts", "match": "Transform dimensions (marked with `transform: true`) are evaluated last." },
     { "claim": "$rocketstyle (merged theme) and $rocketstate passed to .styles()", "path": "npm:@vitus-labs/rocketstyle/README.md", "match": "$rocketstyle — computed theme values" },
     { "claim": "Provider components track hover / focus / pressed via events", "path": "ui-system:packages/rocketstyle/src/context/createLocalProvider.tsx", "match": "pseudo hook to detect states hover / pressed / focus" },

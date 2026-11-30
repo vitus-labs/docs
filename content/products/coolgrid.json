@@ -67,7 +67,7 @@
       { "name": "size={0}", "text": "hides a column with `display: none` at that breakpoint, so it isn't focusable" },
       { "name": "Row size", "text": "a `size` on Row (or Container) becomes the default for every Col inside" },
       { "name": "Any column count", "text": "12 from the bundled theme, or `columns={24}`, `columns={5}` at any level" },
-      { "name": "contentAlignX", "text": "`left`, `center`, `right`, `spaceBetween` or `spaceAround` for the columns of a row" },
+      { "name": "contentAlignX", "text": "`left`, `center`, `right`, `spaceBetween`, `spaceAround` or `spaceEvenly` for the columns of a row" },
       { "name": "colCss · rowCss", "text": "extra CSS for every Col or Row below, cascaded like the rest of the config" },
       { "name": "Custom elements", "text": "`component`, `rowComponent` and `colComponent` swap what each level renders" },
       { "name": "Theme fallback", "text": "props, then `theme.grid.*`, then `theme.coolgrid.*` for columns and container widths" }
@@ -101,7 +101,6 @@
       { "title": "Two-dimensional layouts", "text": "Coolgrid is a flex-wrap column grid. Spans across rows, named areas and auto-placement belong to CSS grid; write it with `css` on an Element or a styled component." },
       { "title": "No theme, no widths", "text": "Columns and container widths come from the theme passed to `Provider`. Without one, and without a `columns` prop, a Col's size has nothing to divide by and the columns share the space equally. Pass the bundled `theme` or your own." },
       { "title": "Breakpoints follow the viewport", "text": "Sizes switch on viewport `min-width` queries, not on the width of the parent. A grid inside a narrow sidebar still uses the page breakpoints; use container queries there." },
-      { "title": "spaceEvenly is typed, not mapped", "text": "The `contentAlignX` type accepts `spaceEvenly`, but in 2.9 the alignment map has no entry for it, so it has no effect. Use `spaceBetween` or `spaceAround`." },
       { "title": "Native widths arrive after layout", "text": "On React Native a Col's width depends on the Row's measured width, so it gets its width after the first `onLayout`, not on the very first frame." }
     ]
   },
@@ -133,7 +132,7 @@
     }
   ],
   "faq": [
-    { "q": "What's the difference between gap and gutter?", "a": "`gap` is the horizontal space between columns; each Col gets half of it as margin and the Row cancels the outer halves. `gutter` sets the vertical space between rows. The package README calls gutter an outer gutter; the code uses it for row spacing." },
+    { "q": "What's the difference between gap and gutter?", "a": "`gap` is the horizontal space between columns; each Col gets half of it as margin and the Row cancels the outer halves. `gutter` sets the vertical space between rows." },
     { "q": "Is 12 columns the default?", "a": "It's the bundled `theme`'s value. Coolgrid has no built-in column count: it reads `columns` from props or the theme passed to `Provider`." },
     { "q": "Can I nest grids?", "a": "Yes. Put a Container inside a Col: a Container reads only its own props and the theme, so the nested grid can use its own gap or column count. A bare Row inside a Col inherits the outer Container's settings instead." },
     { "q": "Is this site built with it?", "a": "Yes. The sections of this page are laid out with coolgrid's Row and Col on a 12-column theme." }
@@ -165,14 +164,14 @@
     { "claim": "Container reads only its props and the theme; Row reads the Container context", "path": "ui-system:packages/coolgrid/src/Row/component.tsx", "match": "const parentCtx = useContext(ContainerContext)" },
     { "claim": "component / rowComponent / colComponent overrides", "path": "ui-system:packages/coolgrid/src/Col/component.tsx", "match": "as={component ?? colComponent}" },
     { "claim": "contentAlignX type includes spaceEvenly", "path": "ui-system:packages/coolgrid/src/types.ts", "match": "| 'spaceEvenly'" },
-    { "claim": "Alignment map has no spaceEvenly entry (left, right, center, spaceBetween, spaceAround, block)", "path": "ui-system:packages/unistyle/src/styles/alignContent.ts", "match": "spaceAround: 'space-around'," },
+    { "claim": "Alignment map covers spaceBetween, spaceAround and spaceEvenly (space-evenly)", "path": "ui-system:packages/unistyle/src/styles/alignContent.ts", "match": "spaceEvenly: 'space-evenly'," },
     { "claim": "Row maps contentAlignX through ALIGN_CONTENT_MAP_X", "path": "ui-system:packages/coolgrid/src/Row/styled.ts", "match": "justify-content: ${ALIGN_CONTENT_MAP_X[align]};" },
     { "claim": "Breakpoints are viewport min-width media queries", "path": "ui-system:packages/unistyle/src/responsive/createMediaQueries.ts", "match": "@media only screen and (min-width: ${emSize}em) {" },
     { "claim": "Native Row measures width with onLayout; Col computes pixel widths", "path": "ui-system:packages/coolgrid/src/Row/component.native.tsx", "match": "measures its own width via onLayout" },
     { "claim": "Native Col skips width until onLayout provides the parent width", "path": "ui-system:packages/coolgrid/src/Col/styled.ts", "match": "On native, skip width calculation until onLayout provides RNparentWidth" },
     { "claim": "Grid context memoized with a content-stable value", "path": "ui-system:packages/coolgrid/src/useContext.tsx", "match": "useStableValue" },
     { "claim": "Peer dependencies: react, core, unistyle, optional react-native >= 0.76", "path": "npm:@vitus-labs/coolgrid/package.json", "match": "\"react-native\": \">= 0.76\"" },
-    { "claim": "README describes gutter as an outer gutter (code: row spacing)", "path": "npm:@vitus-labs/coolgrid/README.md", "match": "Outer gutter (negative margin offset on Row)" },
+    { "claim": "README: gutter is the vertical space between Rows", "path": "npm:@vitus-labs/coolgrid/README.md", "match": "Vertical space between Rows" },
     { "claim": "This site's grid comes from coolgrid", "path": "site:src/ui/Grid.tsx", "match": "} from '@vitus-labs/coolgrid'" },
     { "claim": "This site's theme: 12 columns", "path": "site:src/ui/theme.ts", "match": "columns: 12," },
     { "claim": "Product page sections laid out with Row / Col", "path": "site:src/components/products/ProductPage.tsx", "match": "<Col size={{ xs: 12, md: aside ? 7 : 12 }}" },

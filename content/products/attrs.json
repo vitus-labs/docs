@@ -139,7 +139,7 @@
   ],
   "faq": [
     { "q": "How is it different from styled-components' `.attrs()`?", "a": "It works on any React component, not only styled ones, and adds `.config()`, `.compose()` and `.statics()` around it. Defaults sit under the props you pass, and every call returns a new component instead of extending one in place." },
-    { "q": "Do priority attrs beat explicit props?", "a": "No. Priority attrs are the lowest layer: they're resolved first so that normal attrs callbacks can see them, and both normal attrs and explicit props override them. The package README says the opposite; the code and the docs are right." },
+    { "q": "Do priority attrs beat explicit props?", "a": "No. Priority attrs are the lowest layer: they're resolved first so that normal attrs callbacks can see them, and both normal attrs and explicit props override them." },
     { "q": "What does `.config({ DEBUG: true })` do?", "a": "The option is typed but has no runtime effect. The `data-attrs` attribute is added in every non-production build, whether or not you set it." },
     { "q": "How does it relate to rocketstyle?", "a": "Rocketstyle components expose the same `.attrs()`, `.config()`, `.compose()` and `.statics()` chain and add dimensions, themes and light/dark on top. Use attrs when you only need props and HOCs." }
   ],
@@ -159,7 +159,7 @@
     { "claim": "filter option strips props before they reach the wrapped component", "path": "ui-system:packages/attrs/src/attrs.tsx", "match": "Filters out internal props listed in `filterAttrs`." },
     { "claim": ".config() renames or swaps the component; existing attrs chain is carried over", "path": "ui-system:packages/attrs/src/attrs.tsx", "match": "attrs: chainOptions(opts.attrs, defaultOpts.attrs)," },
     { "claim": "compose HOCs are keyed; null / undefined / false removes one", "path": "ui-system:packages/attrs/src/types/hoc.ts", "match": "Setting a key to `null`, `undefined`, or `false` removes a" },
-    { "claim": "Last-declared HOC runs first (outermost user wrapper)", "path": "ui-system:packages/attrs/src/__tests__/attrs.test.tsx", "match": "last-defined runs first" },
+    { "claim": "Last-declared HOC runs first (outermost user wrapper)", "path": "ui-system:packages/attrs/src/__tests__/attrs.test.tsx", "match": "last-defined wraps outermost" },
     { "claim": "attrsHoc is always the outermost HOC", "path": "ui-system:packages/attrs/src/hoc/attrsHoc.tsx", "match": "This is always the outermost HOC in the compose chain" },
     { "claim": "statics are stored on Component.meta", "path": "ui-system:packages/attrs/src/utils/statics.ts", "match": "These are accessible at `Component.meta.myStatic`." },
     { "claim": "getDefaultAttrs(props) mirrors the HOC merge order including priority attrs", "path": "ui-system:packages/attrs/src/attrs.tsx", "match": "Mirrors the HOC merge order" },
@@ -169,6 +169,7 @@
     { "claim": "isAttrsComponent checks for an own IS_ATTRS marker", "path": "ui-system:packages/attrs/src/isAttrsComponent.tsx", "match": "Object.hasOwn(component as object, 'IS_ATTRS')" },
     { "claim": "data-attrs added in every non-production build", "path": "ui-system:packages/attrs/src/attrs.tsx", "match": "'data-attrs': componentName" },
     { "claim": "DEBUG is accepted by the config type", "path": "ui-system:packages/attrs/src/types/config.ts", "match": "DEBUG: boolean" },
+    { "claim": "DEBUG has no runtime effect in attrs (data-attrs is added in every non-production build)", "path": "ui-system:packages/attrs/src/types/config.ts", "match": "No runtime effect in attrs" },
     { "claim": "Inner component memoized; content-equal re-renders short-circuit", "path": "ui-system:packages/attrs/src/attrs.tsx", "match": "Memoize the innermost component so content-equal re-renders short-circuit" },
     { "claim": "Props stabilized by deep equality (useStableValue)", "path": "ui-system:packages/core/src/useStableValue.ts", "match": "only changes when the value is no longer deeply equal to the previous one" },
     { "claim": "Deep equality compares non-plain values (including functions) by reference", "path": "ui-system:packages/core/src/isEqual.ts", "match": "if (Object.is(a, b)) return true" },
@@ -178,7 +179,7 @@
     { "claim": "name / component validated in development only", "path": "ui-system:packages/attrs/src/init.ts", "match": "Validate required params in development" },
     { "claim": "Exports: attrs (default + named), isAttrsComponent, and types", "path": "npm:@vitus-labs/attrs/lib/index.d.ts", "match": "export { type Attrs, type AttrsCb, type AttrsComponent" },
     { "claim": "Peer dependencies react >= 19 and @vitus-labs/core", "path": "npm:@vitus-labs/attrs/package.json", "match": "\"react\": \">= 19\"" },
-    { "claim": "README claims priority attrs are highest precedence (code disagrees)", "path": "npm:@vitus-labs/attrs/README.md", "match": "priorityAttrs (highest) → attrs → explicit props" },
+    { "claim": "README: priority attrs are the lowest layer; attrs and explicit props override them", "path": "npm:@vitus-labs/attrs/README.md", "match": "Priority attrs are the lowest layer" },
     { "claim": "Rocketstyle exposes the same attrs / compose / statics chain", "path": "npm:@vitus-labs/rocketstyle/README.md", "match": "Same API as `@vitus-labs/attrs`" }
   ]
 }

@@ -64,7 +64,7 @@ When no side content is provided, Element renders a single wrapper with content 
 </div>
 ```
 
-The wrapper takes `contentDirection` / `contentAlignX` / `contentAlignY` (falling back to `direction` / `alignX` / `alignY`). Because `contentDirection` defaults to `'rows'`, a simple Element stacks its children in a column unless you set `contentDirection`.
+Here the outer element **is** the content wrapper, so its layout comes from `contentDirection` / `contentAlignX` / `contentAlignY` (defaults `'rows'` / `'left'` / `'center'`), which take precedence over `direction` / `alignX` / `alignY`. This is by design: `<Element direction="inline">{a}{b}</Element>` still stacks its children. Use `contentDirection="inline"` for a children-only Element; `direction` / `alignX` / `alignY` lay out the before / content / after slots once a slot is present.
 
 ### Complex Element (has beforeContent or afterContent)
 
@@ -88,7 +88,7 @@ The outer wrapper uses `direction`/`alignX`/`alignY`, while each slot has its ow
 |------|------|---------|-------------|
 | `tag` | `HTMLTags` | `config.component` (`'div'` on web) | HTML element to render |
 | `block` | `boolean` (responsive) | `false` | `flex` + `width: 100%` (true) vs `inline-flex` (false) |
-| `direction` | `Direction` (responsive) | `'inline'` | Main flex direction (when before/after content is present) |
+| `direction` | `Direction` (responsive) | `'inline'` | Main flex direction. Only applies when before/after content is present; a children-only Element uses `contentDirection` |
 | `contentDirection` | `Direction` (responsive) | `'rows'` | Children wrapper direction |
 | `beforeContentDirection` | `Direction` (responsive) | `'inline'` | beforeContent wrapper direction |
 | `afterContentDirection` | `Direction` (responsive) | `'inline'` | afterContent wrapper direction |
@@ -116,6 +116,8 @@ The outer wrapper uses `direction`/`alignX`/`alignY`, while each slot has its ow
 
 **AlignY:** `'top'` | `'center'` | `'bottom'` | `'spaceBetween'` | `'spaceAround'` | `'block'`
 
+`'spaceEvenly'` (`space-evenly`) is also mapped at runtime since 2.9.1, for both axes, but Element's `AlignX` / `AlignY` types don't list it yet.
+
 ## Styling Props
 
 | Prop | Type | Description |
@@ -137,23 +139,26 @@ The outer wrapper uses `direction`/`alignX`/`alignY`, while each slot has its ow
 ## Responsive Layout
 
 ```tsx
-// Stack on mobile, inline on desktop
+// Stack on mobile, inline on desktop (the slots are present, so `direction` applies)
 <Element
   direction={['rows', 'inline']}
   alignX={['center', 'left']}
   gap={[8, 16]}
+  beforeContent={<Icon />}
 >
   {children}
 </Element>
 
-// Breakpoint object
+// Children only: use the content* props
 <Element
-  gap={{ xs: 8, md: 12, lg: 16, xl: 20 }}
-  alignX={{ xs: 'center', md: 'left' }}
+  contentDirection={{ xs: 'rows', md: 'inline' }}
+  contentAlignX={{ xs: 'center', md: 'left' }}
 >
   {children}
 </Element>
 ```
+
+Responsive values need unistyle's `Provider` (or coolgrid's re-export) at the app root. Core's `Provider` passes only `breakpoints` through, without the media queries responsive values are built from.
 
 ## Special Handling
 

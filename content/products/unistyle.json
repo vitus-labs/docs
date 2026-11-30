@@ -116,7 +116,6 @@
     "title": "Where a style object falls short.",
     "accent": "falls short.",
     "items": [
-      { "title": "Theme types want literal values", "text": "The typed theme accepts CSS literals, not `var(--token)` or `clamp()`. Runtime passes them through, but TypeScript complains. This site casts its theme objects once to opt out." },
       { "title": "Pseudo states aren't keys", "text": "`styles` maps properties, not selectors: a `hover: { … }` object is an unknown key. Map it to `&:hover` in your styles callback, as rocketstyle setups do, or write it with `css`." },
       { "title": "The finest diff needs plain results", "text": "Per-declaration diffing runs on strings and styler results without function interpolations. Function interpolations, styled-components or Emotion results take the unoptimized path: correct, but each changed breakpoint emits its full CSS." },
       { "title": "Breakpoints come from the Provider", "text": "Without unistyle's `Provider` and a `breakpoints` map, `makeItResponsive` renders the theme in one pass with no media queries, so array and map values aren't split per breakpoint. Wrap the app once." },
@@ -152,7 +151,8 @@
   ],
   "faq": [
     { "q": "Do I need rocketstyle or elements to use it?", "a": "No. It needs `@vitus-labs/core` (for the configured `css` and the theme context) and any connector. Elements, coolgrid and rocketstyle setups use it underneath, but `makeItResponsive` works in any styled component." },
-    { "q": "How many CSS properties does it know?", "a": "The property map has {{cssProps}}+ descriptors, from layout and spacing to grid, typography, masks and print. The package README still says 170+; the map in the code is the current count." },
+    { "q": "How many CSS properties does it know?", "a": "The property map has {{cssProps}}+ descriptors, from layout and spacing to grid, typography, masks and print." },
+    { "q": "Can theme values be CSS variables or `clamp()`?", "a": "Yes. Strings pass through `value()` untouched, and the theme types accept `var(--token)` (colors too), `calc()`, `clamp()`, `min()`, `max()` and units such as `ch`, `vmin` or `pt`." },
     { "q": "Does it work on React Native?", "a": "Yes. Values convert to px instead of rem, and a native connector can provide its own `createMediaQueries` that matches breakpoints against the window width." },
     { "q": "Can I use different breakpoint names?", "a": "Yes. Breakpoints are any `name: px` map; they're sorted by value, and arrays map onto them in that order." }
   ],
@@ -193,13 +193,15 @@
     { "claim": "Special keys fullScreen, hideEmpty, clearFix, animation + keyframe", "path": "ui-system:packages/unistyle/src/styles/styles/processDescriptor.ts", "match": "const parts = [t.keyframe, t.animation].filter(Boolean).join(' ')" },
     { "claim": "between() is a closed range with a 0.02px decrement", "path": "ui-system:packages/unistyle/src/responsive/between.ts", "match": "bound is decremented by `0.02px` so adjacent ranges don't overlap on" },
     { "claim": "Dev-only warning for unknown theme keys", "path": "ui-system:packages/unistyle/src/styles/styles/index.ts", "match": "unknown theme key" },
-    { "claim": "Theme types accept literal CSS values only; this site casts to opt out", "path": "site:src/ui/rocket.ts", "match": "unistyle's theme types only accept literal CSS values" },
+    { "claim": "Theme types accept var(--x), calc() / clamp() / min() / max()", "path": "npm:@vitus-labs/unistyle/lib/index.d.ts", "match": "type CssMath = `calc(${string | number})` | `clamp(${string})` | `min(${string})` | `max(${string})`;" },
+    { "claim": "Units include ch, cm, mm, in, pt, pc, vmin, vmax", "path": "npm:@vitus-labs/unistyle/lib/index.d.ts", "match": "'ex' | 'ch' | 'cm' | 'mm' | 'in' | 'pt' | 'pc'" },
+    { "claim": "Custom properties, clamp(), min(), ch pass through value()", "path": "npm:@vitus-labs/unistyle/README.md", "match": "(custom properties, clamp(), min(), ch… pass through)" },
     { "claim": "hover / focus sub-objects must be mapped to selectors in the styles callback", "path": "site:src/ui/rocket.ts", "match": "with `hover` / `focus` sub-objects mapped to real CSS pseudo" },
     { "claim": "Elements uses makeItResponsive and alignContent", "path": "ui-system:packages/elements/src/helpers/Wrapper/styled.ts", "match": "import { alignContent, extendCss, makeItResponsive } from '@vitus-labs/unistyle'" },
     { "claim": "Coolgrid uses makeItResponsive", "path": "ui-system:packages/coolgrid/src/Col/styled.ts", "match": "import { extendCss, makeItResponsive, value } from '@vitus-labs/unistyle'" },
     { "claim": "Rocketstyle .styles() typically uses makeItResponsive", "path": "npm:@vitus-labs/rocketstyle/README.md", "match": "makeItResponsive({ theme: $rocketstyle, styles, css })" },
     { "claim": "This site's theme Provider is unistyle's", "path": "site:src/ui/Providers.tsx", "match": "import { Provider } from '@vitus-labs/unistyle'" },
-    { "claim": "README says 170+ CSS properties (outdated)", "path": "npm:@vitus-labs/unistyle/README.md", "match": "170+ CSS properties" },
+    { "claim": "README: 250+ CSS properties", "path": "npm:@vitus-labs/unistyle/README.md", "match": "250+ CSS properties" },
     { "claim": "Peer dependencies react >= 19 and @vitus-labs/core", "path": "npm:@vitus-labs/unistyle/package.json", "match": "\"@vitus-labs/core\"" }
   ]
 }

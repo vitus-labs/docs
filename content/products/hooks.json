@@ -594,7 +594,7 @@
     {
       "claim": "Peer dependencies: @vitus-labs/core and react >= 19 (react-native optional)",
       "path": "npm:@vitus-labs/hooks/package.json",
-      "match": "\"@vitus-labs/core\": \"^2.9.0\""
+      "match": "\"@vitus-labs/core\": \"^"
     },
     {
       "claim": "Published bundle imports @vitus-labs/core",

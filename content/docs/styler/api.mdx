@@ -146,7 +146,7 @@ function Label({ children }) {
 import { sheet } from '@vitus-labs/styler'
 ```
 
-The global `StyleSheet` singleton used by all `styled` components and hooks. On the client, manages a single `<style data-vl>` DOM element.
+The global `StyleSheet` singleton. Every `styled()` component, `createGlobalStyle`, `keyframes` and `useCSS` writes to this one shared instance — it is not configurable per render or per request. On the client, it manages a single `<style data-vl>` DOM element.
 
 ### createSheet
 
@@ -154,7 +154,7 @@ The global `StyleSheet` singleton used by all `styled` components and hooks. On 
 createSheet(options?: StyleSheetOptions): StyleSheet
 ```
 
-Creates an isolated `StyleSheet` instance. Use for SSR per-request isolation.
+Creates a standalone `StyleSheet` instance that you drive yourself with `insert()` / `getStyleTag()`. Styled components never write to it — `styled()`, `createGlobalStyle`, `keyframes` and `useCSS` always use the shared `sheet` — and SSR doesn't need one (see below).
 
 ### Sheet Methods
 
@@ -171,7 +171,7 @@ Creates an isolated `StyleSheet` instance. Use for SSR per-request isolation.
 | `getStyleTag()` | `string` | Complete `<style data-vl="">...</style>` tag with collected CSS. **Manual mode only** — empty under the default React 19 precedence path. |
 | `getStyles()` | `string` | Raw collected CSS rules string (no `<style>` wrapper). **Manual mode only** — empty under the default precedence path. |
 | `has(className)` | `boolean` | O(1) cache lookup for dedup check. |
-| `reset()` | `void` | Clear ssrBuffer, dedup cache and the `insertCache` / `prepareCache` lookups. Call between server requests. |
+| `reset()` | `void` | Clear ssrBuffer, dedup cache and the `insertCache` / `prepareCache` lookups. Only needed for rules you push by hand (manual mode). |
 | `clearCache()` | `void` | Clear the dedup cache plus resolve-side caches (`insertCache`, `prepareCache`, `normCache`). Keeps already-injected DOM rules. |
 | `clearAll()` | `void` | Everything `clearCache()` does, plus clear ssrBuffer, remove all DOM rules, and fire registered `clearCallbacks` so consumers (e.g. `styled.ts`'s static caches) reset. Full HMR reset. |
 | `cacheSize` (getter) | `number` | Current number of entries in the dedup cache (rules known to be in the DOM). |
@@ -194,47 +194,42 @@ On the client, `StyleSheet.mount()`:
 2. Walks every `<style data-precedence][data-href]>` tag React emitted during SSR and pre-populates the dedup cache with those `data-href` values. React merges same-precedence tags into one element whose `data-href` is a space-separated list (`"vl-a vl-b g-c"`); every token is read (since 2.9 — previously all SSR rules were duplicated on hydration). This is what prevents the first `useInsertionEffect` from re-injecting a rule that's already in the DOM under a precedence tag.
 3. On subsequent renders, `useInsertionEffect` cache-hits and skips insertion for any class already known.
 
-### Manual SSR Mode (legacy / streaming)
+### Manual mode
 
-For pipelines that need to collect CSS by hand (e.g. older SSR runtimes that don't process `<style precedence>`), opt in by calling `sheet.insert()` / `sheet.insertGlobal()` outside of render:
+**SSR needs no sheet handling.** Components emit their CSS as `<style precedence>` elements inside the rendered markup, so each response carries its own styles. The sheet's server buffer only holds rules you push yourself with `insert()` / `insertGlobal()` — useful for CSS that isn't tied to a component:
 
 ```tsx
 import { createSheet } from '@vitus-labs/styler'
 
-// Per-request isolation
-const sheet = createSheet()
+const manual = createSheet()
 
-// Manually push rules into the buffer (NOT done automatically — the default
-// precedence path leaves ssrBuffer empty to avoid duplicate emission).
-sheet.insert('color: red;')
+// Push rules by hand (styled components never write here)
+const className = manual.insert('color: red;')
 
-// Render your app...
-const html = renderToString(<App />)
+// Server: read back what you pushed
+const styleTag = manual.getStyleTag()
+// → '<style data-vl="">.vl-…{color: red;}</style>'
 
-// Extract collected CSS
-const styleTag = sheet.getStyleTag()
-// → '<style data-vl="">...all CSS rules...</style>'
+// Or the raw CSS, without the <style> wrapper
+const css = manual.getStyles()
 
-// Or raw CSS for custom injection
-const css = sheet.getStyles()
-
-// Send to client
-response.send(`<!DOCTYPE html><html><head>${styleTag}</head><body>${html}</body></html>`)
-
-// Reset for next request
-sheet.reset()
+// Clear the buffer before reusing the instance
+manual.reset()
 ```
 
 Under the default precedence path, `getStyleTag()` and `getStyles()` return (nearly) empty output because component and global rules are never pushed to the buffer — they travel through React 19's collected `<style precedence>` tags instead. The one exception is `keyframes()` on the shared `sheet`: its `@keyframes` rule is also buffered at module load (until the first `reset()`), and since 2.9 it is additionally shipped inside the precedence tags of the components that reference it.
 
 ### @layer Support
 
-Wrap all scoped CSS in a CSS `@layer`:
+The `layer` option wraps the rules an instance inserts in a CSS `@layer`:
 
 ```tsx
-const sheet = createSheet({ layer: 'components' })
-// All CSS: @layer components { .vl-abc { ... } }
+const layered = createSheet({ layer: 'components' })
+layered.insert('color: red;')
+// emitted as @layer components{.vl-…{color: red;}}
 ```
+
+Because styled components always use the shared, unlayered `sheet`, this does **not** put `styled()` output in a layer.
 
 ### Cache Eviction
 
@@ -242,7 +237,7 @@ const sheet = createSheet({ layer: 'components' })
 - Applies to the cssText lookup caches (`insertCache`, `prepareCache`): when exceeded, the oldest 10% of entries are evicted (Map insertion order)
 - The dedup cache of rules **already in the DOM is never evicted** — evicting it re-inserted live rules (duplicates + cascade reorder)
 - `normalizeCSS` has its own module-level cache, bounded at 2,000 entries with the same 10% eviction
-- Configurable via `createSheet({ maxCacheSize: 5000 })`
+- Configurable per instance via `createSheet({ maxCacheSize: 5000 })`; the shared `sheet` uses the default
 
 ## Types
 
@@ -299,6 +294,8 @@ interface StyleSheetOptions {
   layer?: string
 }
 ```
+
+Options apply to the instance `createSheet()` returns. The shared `sheet` that styled components use is created without options, so `layer` never applies to `styled()` output.
 
 ### DefaultTheme
 

@@ -3,7 +3,7 @@ title: Kinetic
 description: CSS-first animation primitives for React — a chainable factory with four modes (transition, collapse, stagger, group).
 ---
 
-`@vitus-labs/kinetic` delegates animation interpolation to the browser's CSS transition engine — `transform` and `opacity` run on the GPU compositor thread — and only handles orchestration: mount/unmount lifecycle, stagger timing, height measurement, and key-based list reconciliation. The result is GPU-composited 60/120 FPS animations at ~4 KB min+gzipped.
+`@vitus-labs/kinetic` delegates animation interpolation to the browser's CSS transition engine — `transform` and `opacity` run on the GPU compositor thread — and only handles orchestration: mount/unmount lifecycle, stagger timing, height measurement, and key-based list reconciliation. The result is GPU-composited 60/120 FPS animations at ~4.2 KB min+gzipped (the published bundle minified with React and `@vitus-labs/*` peers external).
 
 The library exposes a single chainable factory, `kinetic(tag)`, that returns a renderable React component with chain methods attached. There are no `<Transition>` / `<Collapse>` / `<Stagger>` components to import — those are internal renderers that the factory dispatches to based on which chain method you called.
 
@@ -13,7 +13,7 @@ The library exposes a single chainable factory, `kinetic(tag)`, that returns a r
 @vitus-labs/kinetic
 ```
 
-**Peer dependencies:** `react >= 19`, `@vitus-labs/hooks` (and optionally `react-native >= 0.76` — a native build ships under the `react-native` export condition).
+**Peer dependencies:** `react >= 19`, `@vitus-labs/hooks` (which itself peers on `@vitus-labs/core`, so install both), and optionally `react-native >= 0.76` (a native build ships under the `react-native` export condition).
 
 <Callout type="info">
 **What's new in 2.9** — a round of correctness fixes:
@@ -25,6 +25,8 @@ The library exposes a single chainable factory, `kinetic(tag)`, that returns a r
 - Phases also complete on `transitioncancel`, or when `getAnimations()` reports nothing running (e.g. a 0px → 0px collapse or a `display: none` ancestor).
 - `appear` with SSR renders the element in its enter start state, and the hydration render matches it.
 - Stagger: `onAfterLeave` still fires when a child is added during leave, `onAfterEnter` fires once (for the last child), and `transition-delay` is no longer copied into children's `style`.
+
+**2.9.1** — with reduced motion, `.stagger()` fired `onAfterLeave` after the *first* child left; it now fires once, after the last.
 </Callout>
 
 ## Try It Live
@@ -327,7 +329,7 @@ When you switch modes the prop shape narrows automatically — e.g. `.group()` r
 
 ## Accessibility
 
-Kinetic detects `prefers-reduced-motion: reduce` via the `useReducedMotion` hook from `@vitus-labs/hooks`. When reduced motion is requested the visual animation is skipped instantly, but lifecycle callbacks still fire so analytics, focus management, and other side-effects remain consistent. If the preference flips on while a transition is running, the current phase completes immediately (2.9 — previously it could hang until the timeout). No configuration needed.
+Kinetic detects `prefers-reduced-motion: reduce` via the `useReducedMotion` hook from `@vitus-labs/hooks`. When reduced motion is requested the visual animation is skipped instantly, but lifecycle callbacks still fire so analytics, focus management, and other side-effects remain consistent. If the preference flips on while a transition is running, the current phase completes immediately (2.9 — previously it could hang until the timeout). A `.stagger()` list still fires `onAfterLeave` once, after the last child has left (2.9.1 — previously after the first). No configuration needed.
 
 Because `useReducedMotion` is hydration-safe as of 2.9, it reports `false` during SSR and hydration and updates right after.
 

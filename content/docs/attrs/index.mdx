@@ -218,7 +218,7 @@ Consumer Props + Ref
     ↓
 attrsHoc (resolve priority/normal attrs, merge with explicit props)
     ↓
-User-Composed HOCs (in reverse declaration order)
+User-Composed HOCs (last-declared outermost, first-declared innermost)
     ↓
 EnhancedComponent (memo — merges refs, filters props, adds data-attrs in dev)
     ↓
@@ -257,7 +257,7 @@ In development (`process.env.NODE_ENV !== 'production'`), attrs components add a
 <div data-attrs="MyButton" ...>
 ```
 
-This helps identify which attrs component rendered a given DOM node in browser DevTools.
+This helps identify which attrs component rendered a given DOM node in browser DevTools. It happens with or without `.config({ DEBUG: true })` — that flag has no runtime effect in attrs.
 
 ## All Exports
 

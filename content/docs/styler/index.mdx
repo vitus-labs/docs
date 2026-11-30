@@ -15,7 +15,7 @@ description: CSS-in-JS engine for Vitus Labs UI System — ~7.0 KB min+gz, React
 
 ## Key Features
 
-- **~7.0 KB min+gz** (React external; ~18.9 KB minified) — full SSR engine with `@layer`, at-rule splitting, and concurrent-mode-safe injection.
+- **~7.0 KB min+gz** (React external; ~18.9 KB minified) — full SSR engine with at-rule splitting and concurrent-mode-safe injection.
 - **Static/dynamic split** — templates with no function interpolations compute their class name once at module load; subsequent renders return a pre-built ReactElement with no resolve / hash / `createElement` work.
 - **FNV-1a hashing** — deterministic class names (`vl-<base36>`), automatic dedup. Hash loop is 4-char-unrolled for ~+15-46% throughput vs the per-char loop.
 - **CSS-in-CSS composition** — nest ``css`…` `` results inside ``styled`…` `` or other ``css`…` ``. Static nested results are memoized per-instance (one resolve, reused across every consumer's render).
@@ -25,7 +25,7 @@ description: CSS-in-JS engine for Vitus Labs UI System — ~7.0 KB min+gz, React
 - **Transient props** — `$`-prefixed props consumed by styles but never forwarded to DOM.
 - **Polymorphic `as` prop** — render as any element or component; `ref` is a regular prop (React 19), so it reaches whatever is rendered.
 - **Specificity boost** — `boost: true` doubles the selector to (0,2,0) for library-component overrides.
-- **@layer support** — opt in via `createSheet({ layer: 'components' })`.
+- **Manual sheets** — `createSheet({ layer })` gives a standalone sheet for rules you insert yourself, optionally wrapped in a CSS `@layer`. Styled components always use the shared, unlayered `sheet`, so this doesn't layer `styled()` output, and SSR needs no sheet.
 - **Bounded lookup caches** — `maxCacheSize` (default 10,000) with 10% oldest-first eviction of the cssText lookup caches. Rules already in the DOM are never evicted.
 - **Every tag works** — `styled.div`, `styled.p`, `styled.section`, `styled('my-element')` all hit the same `Proxy` handler. **Zero bytes per tag** added to the bundle.
 - **CI-gated perf** — every PR runs the [bench workflow](https://github.com/vitus-labs/ui-system/blob/main/.github/workflows/bench.yml) which fails on >10% regression vs main on the same runner.

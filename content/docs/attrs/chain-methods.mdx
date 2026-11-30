@@ -127,7 +127,7 @@ const Button = attrs({ name: 'Button', component: Element })
 
 ## .config(options)
 
-Update the component's configuration — name, base component, or debug mode.
+Update the component's configuration — name or base component.
 
 ```tsx
 .config({
@@ -141,7 +141,7 @@ Update the component's configuration — name, base component, or debug mode.
 |-----------|------|-------------|
 | `name` | `string` | Updates `displayName`. If omitted, keeps existing name. |
 | `component` | `ElementType` | Replaces the wrapped component. Props type (OA) re-extracted from new component. |
-| `DEBUG` | `boolean` | Debug flag (reserved for future use). |
+| `DEBUG` | `boolean` | No runtime effect in attrs: `data-attrs` is added in every non-production build regardless. Accepted for config-shape parity with rocketstyle, where `DEBUG: true` enables per-render console logging. |
 
 ### Rename
 
@@ -176,7 +176,7 @@ The component name is derived in priority order:
 
 ## .compose(hocMap)
 
-Attach named Higher-Order Components. HOCs wrap the component in reverse declaration order (last-declared is outermost).
+Attach named Higher-Order Components. The last-declared HOC wraps outermost (renders first); the first-declared sits closest to the base component. The internal attrs HOC always stays outside every user HOC, so your HOCs see the fully resolved props.
 
 ```tsx
 .compose({

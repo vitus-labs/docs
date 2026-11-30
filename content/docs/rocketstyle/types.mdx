@@ -104,14 +104,12 @@ type AttrsCb<Props, Theme> = (
     mode?: 'light' | 'dark'
     isDark?: boolean
     isLight?: boolean
-    createElement: typeof render
+    render: typeof render
   },
 ) => Partial<Props>
 ```
 
-<Callout type="warn">
-At runtime the helpers object is `{ render, mode, isDark, isLight }` — the `render()` utility is passed under the key **`render`**, not `createElement` as the type declares. Read it as `helpers.render` (cast if needed) until the type is corrected.
-</Callout>
+`helpers.render` is `render()` from `@vitus-labs/core`. Before 2.9.1 the type named it `createElement` while the runtime passed `render`; the type now matches.
 
 ## Dimension Types
 

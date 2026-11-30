@@ -131,7 +131,7 @@ export const GlobalStyles = createGlobalStyle`
 
 ### Do I need `createSheet()`?
 
-Not with the default path. Component and global CSS travel inside React's `<style precedence>` tags, not through a shared buffer, so nothing leaks between requests. `createSheet()` and `sheet.reset()` are only needed for the [manual SSR mode](/docs/styler/api#manual-ssr-mode-legacy--streaming), for renderers that cannot process `<style precedence>`.
+No. Component and global CSS travel inside React's `<style precedence>` tags, not through a shared buffer, so nothing leaks between requests. Styled components never write to a sheet `createSheet()` creates; it and `reset()` are only for rules you insert by hand ([manual mode](/docs/styler/api#manual-mode)).
 
 ## Hydration-safe hooks
 

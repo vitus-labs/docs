@@ -148,9 +148,10 @@
   ],
   "faq": [
     { "q": "Do I need a CSS engine?", "a": "Yes. Elements style through `@vitus-labs/core`, so call `init()` with a connector (styler, styled-components, Emotion or React Native) before rendering, and wrap the app in unistyle's `Provider` for breakpoints." },
+    { "q": "Why doesn't `direction` change a children-only Element?", "a": "With no `beforeContent` or `afterContent` there is no inner wrapper: the outer element is the content wrapper, so its layout comes from `contentDirection`, `contentAlignX` and `contentAlignY` (defaults `rows`, `left`, `center`), which take precedence. Use `contentDirection=\"inline\"` there. `direction`, `alignX` and `alignY` lay out the slots once one is present." },
     { "q": "Which content prop wins?", "a": "`children`, then `content`, then `label`. The last two exist for inline use and for components that pass content through attrs." },
     { "q": "Why is my Element rendering a span inside a button?", "a": "Slot wrappers inside inline tags (`button`, `a`, `span`, `label` and others) render as `span` so the HTML stays valid. A `button` also gets a second flex layer, because flexbox on a button element isn't reliable across browsers." },
-    { "q": "What does Overlay default to?", "a": "A `dropdown` that opens and closes on click, positioned `fixed` below the trigger and left-aligned, closing on ESC, with repositioning throttled to 200 ms. The README table leaves the type and align defaults blank; these are the values in the code." },
+    { "q": "What does Overlay default to?", "a": "A `dropdown` that opens and closes on click, positioned `fixed` below the trigger and left-aligned, closing on ESC, with repositioning throttled to 200 ms." },
     { "q": "Is this site built with it?", "a": "Yes. The buttons, cards and headings on this page are rocketstyle components on `Element`." }
   ],
   "related": ["rocketstyle", "coolgrid", "unistyle", "attrs"],
@@ -192,10 +193,12 @@
     { "claim": "Render props receive showContent / hideContent for manual or clickOutsideContent", "path": "ui-system:packages/elements/src/Overlay/component.tsx", "match": "closeOn === 'clickOutsideContent'" },
     { "claim": "Portal appends a new node to DOMLocation or document.body, removed on unmount", "path": "ui-system:packages/elements/src/Portal/component.ts", "match": "const position = DOMLocation ?? document.body" },
     { "claim": "Util adds className / style without its own DOM node", "path": "ui-system:packages/elements/src/Util/component.tsx", "match": "without adding any DOM nodes of its own" },
+    { "claim": "Children-only Element: layout comes from contentDirection / contentAlignX / contentAlignY (rows / left / center), which take precedence over direction", "path": "npm:@vitus-labs/elements/README.md", "match": "In that case the outer element **is** the content wrapper, so its layout comes from `contentDirection` / `contentAlignX` / `contentAlignY` (defaults `'rows'` / `'left'` / `'center'`), which take precedence over `direction` / `alignX` / `alignY`." },
+    { "claim": "direction only applies when beforeContent or afterContent is present", "path": "ui-system:packages/elements/src/Element/types.ts", "match": "Only applies when `beforeContent` or `afterContent` is present." },
     { "claim": "Native entry exports Element, List, Text, Util (no Overlay / Portal)", "path": "ui-system:packages/elements/src/index.native.ts", "match": "export { Element, List, Provider, Text, Util }" },
     { "claim": "Styles go through core's configured engine", "path": "ui-system:packages/elements/src/helpers/Wrapper/styled.ts", "match": "const { styled, css, component } = config" },
     { "claim": "Peer dependencies: react, react-dom (optional), core, unistyle", "path": "npm:@vitus-labs/elements/package.json", "match": "\"react-dom\": \">= 19\"" },
-    { "claim": "README Overlay table leaves type / align defaults blank", "path": "npm:@vitus-labs/elements/README.md", "match": "| type | `'dropdown' \\| 'tooltip' \\| 'popover' \\| 'modal' \\| 'custom'` | — | Positioning preset |" },
+    { "claim": "README Overlay table: type defaults to dropdown", "path": "npm:@vitus-labs/elements/README.md", "match": "| `'dropdown'` | Positioning preset |" },
     { "claim": "This site's buttons are rocketstyle components on Element", "path": "site:src/ui/Button.tsx", "match": "rs({ name: 'Button', component: Element })" },
     { "claim": "Demo reads the rendered DOM and the inserted rule", "path": "site:src/components/products/demos/ElementsDemo.tsx" }
   ]

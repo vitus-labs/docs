@@ -24,9 +24,10 @@ export const themeToCss = (css: CssFn) => css`
 `
 
 /**
- * unistyle's theme types only accept literal CSS values (no `var(--x)`,
- * `clamp()`, `14ch`), but every colour here is a brand CSS variable. Theme
- * objects pass through this to opt out of that check — runtime is unaffected.
+ * Theme objects pass through this to opt out of theme type checks — runtime
+ * is unaffected. Written when unistyle's theme types rejected `var(--x)`,
+ * `clamp()` and `14ch` (accepted since 2.9.1); every colour here is a brand
+ * CSS variable.
  */
 export const css$ = <T extends object>(theme: T) => theme as any
 
