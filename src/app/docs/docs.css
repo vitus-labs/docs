@@ -1,0 +1,738 @@
+/* ==========================================================================
+   DOCS BRAND LAYER
+   Loaded only by src/app/docs/layout.tsx. Every rule is scoped either to
+   `html:has(#nd-docs-layout)` (so portals like the search dialog are themed
+   too, but the landing / products pages are not, even after a client-side
+   navigation keeps this sheet around) or to docs-only `vl-docs-*` classes.
+   Tokens come from the `--vl-*` set in global.css.
+   ========================================================================== */
+
+/* ---------- 1. fumadocs color mapping ---------- */
+html:has(#nd-docs-layout) {
+  --color-fd-background: var(--vl-paper-0);
+  --color-fd-foreground: var(--vl-ink-0);
+  --color-fd-muted: #eeebe2;
+  --color-fd-muted-foreground: #5f5b51;
+  --color-fd-popover: var(--vl-paper-1);
+  --color-fd-popover-foreground: var(--vl-ink-0);
+  --color-fd-card: #fbf9f3;
+  --color-fd-card-foreground: var(--vl-ink-0);
+  --color-fd-border: #e0dccf;
+  --color-fd-primary: var(--vl-ink-0);
+  --color-fd-primary-foreground: var(--vl-paper-0);
+  --color-fd-secondary: #f0ede5;
+  --color-fd-secondary-foreground: var(--vl-ink-0);
+  --color-fd-accent: rgb(10 11 13 / 0.055);
+  --color-fd-accent-foreground: var(--vl-ink-0);
+  --color-fd-ring: var(--vl-acid-d);
+  --color-fd-info: var(--vl-cobalt);
+  --color-fd-warning: #c77a12;
+  --color-fd-error: #e5401c;
+  --color-fd-success: #5f8a00;
+  --color-fd-idea: var(--vl-acid-d);
+
+  /* docs-only helpers */
+  --vl-docs-accent: var(--vl-acid-d); /* rules, markers, underlines */
+  --vl-docs-accent-ink: #4b6800; /* small accent text on paper (AA) */
+  --vl-docs-active-bg: color-mix(in srgb, var(--vl-acid) 30%, transparent);
+  --vl-docs-code-bg: #fcfbf6;
+  --vl-docs-code-head: #f3f1ea;
+  --vl-docs-glow: 0.5;
+}
+
+html.dark:has(#nd-docs-layout) {
+  --color-fd-background: var(--vl-ink-0);
+  --color-fd-foreground: #f1efe7;
+  --color-fd-muted: #15171b;
+  --color-fd-muted-foreground: #a19f95;
+  --color-fd-popover: #121418;
+  --color-fd-popover-foreground: #f1efe7;
+  --color-fd-card: #0e1013;
+  --color-fd-card-foreground: #f1efe7;
+  --color-fd-border: #23262c;
+  --color-fd-primary: var(--vl-acid);
+  --color-fd-primary-foreground: var(--vl-ink-0);
+  --color-fd-secondary: #15171b;
+  --color-fd-secondary-foreground: #f1efe7;
+  --color-fd-accent: rgb(241 239 231 / 0.06);
+  --color-fd-accent-foreground: #f1efe7;
+  --color-fd-ring: var(--vl-acid);
+  --color-fd-info: #7aa2ff;
+  --color-fd-warning: #f3b05b;
+  --color-fd-error: #ff6a48;
+  --color-fd-success: var(--vl-acid);
+  --color-fd-idea: var(--vl-acid-2);
+
+  --vl-docs-accent: var(--vl-acid);
+  --vl-docs-accent-ink: var(--vl-acid);
+  --vl-docs-active-bg: rgb(200 255 58 / 0.09);
+  --vl-docs-code-bg: #0e1013;
+  --vl-docs-code-head: #121418;
+  --vl-docs-glow: 0.28;
+}
+/* neutral.css re-tints the sidebar in dark mode; keep it on-brand */
+html.dark:has(#nd-docs-layout) #nd-sidebar {
+  --color-fd-muted: #15171b;
+  --color-fd-secondary: #15171b;
+  --color-fd-muted-foreground: #a19f95;
+}
+
+/* ---------- 2. typography ---------- */
+html:has(#nd-docs-layout) body {
+  font-family: var(--vl-font-display);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  font-feature-settings: 'ss01', 'cv11';
+}
+html:has(#nd-docs-layout) :is(code, pre, kbd, samp) {
+  font-family: var(--vl-font-mono);
+}
+html:has(#nd-docs-layout) ::selection {
+  background: color-mix(in srgb, var(--vl-acid) 55%, transparent);
+  color: var(--vl-ink-0);
+}
+
+/* ---------- 3. sidebar ---------- */
+/* section separators ("UI System", "Build & Bundle") → mono eyebrow + rule */
+#nd-docs-layout [data-radix-scroll-area-viewport] p,
+[data-sidebar-panel] [data-radix-scroll-area-viewport] p {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 22px;
+  margin-bottom: 4px;
+  font-family: var(--vl-font-mono);
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-fd-muted-foreground);
+}
+#nd-docs-layout [data-radix-scroll-area-viewport] p::after,
+[data-sidebar-panel] [data-radix-scroll-area-viewport] p::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--color-fd-border);
+}
+/* links: slightly tighter, active = acid wash + marker */
+html:has(#nd-docs-layout) [data-radix-scroll-area-viewport] a {
+  padding-block: 6px;
+  letter-spacing: -0.005em;
+}
+html:has(#nd-docs-layout) [data-radix-scroll-area-viewport] a[data-active='true'] {
+  background: var(--vl-docs-active-bg);
+  color: var(--color-fd-foreground);
+  font-weight: 500;
+}
+html.dark:has(#nd-docs-layout) [data-radix-scroll-area-viewport] a[data-active='true'] {
+  color: var(--vl-acid);
+}
+html:has(#nd-docs-layout) [data-radix-scroll-area-viewport] a[data-active='true']::before {
+  background: var(--vl-docs-accent);
+  width: 2px;
+}
+/* folder triggers read as a group label */
+html:has(#nd-docs-layout) [data-radix-scroll-area-viewport] button[data-state] {
+  padding-block: 6px;
+}
+
+/* ---------- 4. TOC ---------- */
+#nd-toc #toc-title {
+  font-family: var(--vl-font-mono);
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+#nd-toc a {
+  font-size: 13px;
+  line-height: 1.45;
+}
+#nd-toc a[data-active='true'] {
+  color: var(--color-fd-foreground);
+}
+html.dark #nd-toc a[data-active='true'] {
+  color: var(--vl-acid);
+}
+
+/* ---------- 5. page header ---------- */
+.vl-docs-header {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding-bottom: 28px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid var(--color-fd-border);
+}
+.vl-docs-eyebrow {
+  margin: 0;
+  font-family: var(--vl-font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--vl-docs-accent-ink);
+}
+.vl-docs-header .vl-docs-title {
+  margin: 0;
+  font-size: clamp(2rem, 1.5rem + 1.6vw, 2.75rem);
+  font-weight: 600;
+  line-height: 1.06;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+.vl-docs-header .vl-docs-lede {
+  margin: 0;
+  max-width: 64ch;
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  color: var(--color-fd-muted-foreground);
+  text-wrap: pretty;
+}
+.vl-docs-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+}
+.vl-docs-actions > button {
+  border-radius: 999px;
+  padding-inline: 12px;
+  background: transparent;
+  font-family: var(--vl-font-mono);
+  font-size: 11.5px;
+  letter-spacing: 0.02em;
+}
+.vl-docs-actions > button:hover {
+  border-color: var(--vl-docs-accent);
+}
+
+/* Home hero */
+.vl-docs-home-hero {
+  gap: 18px;
+  padding-top: 12px;
+  padding-bottom: 36px;
+  isolation: isolate;
+}
+.vl-docs-home-hero::before {
+  /* static acid/cobalt bloom + masked grid, echoing the landing hero */
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: -64px -48px 0 -48px;
+  pointer-events: none;
+  background:
+    radial-gradient(42% 60% at 88% 10%, color-mix(in srgb, var(--vl-acid) 55%, transparent), transparent 70%),
+    radial-gradient(30% 50% at 100% 70%, color-mix(in srgb, var(--vl-cobalt) 30%, transparent), transparent 70%);
+  opacity: var(--vl-docs-glow);
+  filter: blur(24px);
+}
+.vl-docs-home-hero::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: -64px -48px 0 -48px;
+  pointer-events: none;
+  background-image:
+    linear-gradient(to right, var(--color-fd-border) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--color-fd-border) 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask-image: radial-gradient(ellipse 60% 70% at 85% 20%, #000 0%, transparent 75%);
+  -webkit-mask-image: radial-gradient(ellipse 60% 70% at 85% 20%, #000 0%, transparent 75%);
+  opacity: 0.7;
+}
+.vl-docs-header .vl-docs-home-title {
+  font-size: clamp(2.5rem, 1.5rem + 3.6vw, 4.25rem);
+  font-weight: 600;
+  line-height: 0.98;
+  letter-spacing: -0.045em;
+}
+.vl-docs-home-title em {
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.04em;
+  color: var(--vl-docs-accent);
+}
+.vl-docs-home-hero .vl-docs-lede {
+  font-size: 1.15rem;
+  max-width: 56ch;
+}
+.vl-docs-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 6px 0 4px;
+  border-block: 1px solid var(--color-fd-border);
+}
+.vl-docs-stats > div {
+  padding: 14px 16px 14px 0;
+}
+.vl-docs-stats > div + div {
+  padding-left: 16px;
+  border-left: 1px solid var(--color-fd-border);
+}
+.vl-docs-stats dt {
+  font-family: var(--vl-font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-fd-muted-foreground);
+}
+.vl-docs-stats dd {
+  margin: 4px 0 0;
+  font-size: 1.6rem;
+  font-weight: 500;
+  letter-spacing: -0.035em;
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 640px) {
+  .vl-docs-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .vl-docs-stats > div:nth-child(3) {
+    padding-left: 0;
+    border-left: 0;
+  }
+  .vl-docs-stats > div:nth-child(n + 3) {
+    border-top: 1px solid var(--color-fd-border);
+  }
+}
+
+/* ---------- 6. prose ---------- */
+.vl-docs-body {
+  font-size: 15.5px;
+  line-height: 1.7;
+}
+.vl-docs-body :is(h2, h3, h4) {
+  font-weight: 600;
+  text-wrap: balance;
+}
+.vl-docs-body h2 {
+  font-size: 1.55em;
+  letter-spacing: -0.03em;
+  margin-top: 2.4em;
+}
+.vl-docs-body h3 {
+  font-size: 1.2em;
+  letter-spacing: -0.02em;
+}
+.vl-docs-body h4 {
+  letter-spacing: -0.01em;
+}
+.vl-docs-body a:not([data-card]) {
+  font-weight: 500;
+  text-decoration-color: color-mix(in srgb, var(--vl-docs-accent) 70%, transparent);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3.5px;
+  transition: text-decoration-color 0.15s ease, color 0.15s ease;
+}
+.vl-docs-body a:not([data-card]):hover {
+  opacity: 1;
+  text-decoration-color: var(--vl-docs-accent);
+  text-decoration-thickness: 2px;
+}
+.vl-docs-body :not(pre) > code {
+  padding: 0.12em 0.38em;
+  font-size: 0.84em;
+  border-radius: 6px;
+  border-color: var(--color-fd-border);
+  background: var(--color-fd-muted);
+}
+.vl-docs-body blockquote {
+  border-inline-start: 2px solid var(--vl-docs-accent);
+  font-style: normal;
+  color: var(--color-fd-muted-foreground);
+}
+.vl-docs-body ul > li::marker {
+  color: var(--vl-docs-accent);
+}
+html:not(.dark) .vl-docs-body ul > li::marker {
+  color: var(--color-fd-muted-foreground);
+}
+
+/* tables */
+.vl-docs-body table {
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 14px;
+}
+.vl-docs-body thead th {
+  font-family: var(--vl-font-mono);
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-fd-muted-foreground);
+  background: var(--color-fd-muted);
+}
+.vl-docs-body tbody tr {
+  transition: background-color 0.12s ease;
+}
+.vl-docs-body tbody tr:hover {
+  background: var(--color-fd-accent);
+}
+.vl-docs-body td code {
+  white-space: nowrap;
+}
+
+/* ---------- 7. code blocks ---------- */
+#nd-page figure.shiki {
+  border-radius: 12px;
+  border-color: var(--color-fd-border);
+  background: var(--vl-docs-code-bg);
+  box-shadow: none;
+}
+#nd-page figure.shiki pre {
+  font-size: 13px;
+  line-height: 1.7;
+}
+/* title bar (```tsx title="…") */
+#nd-page figure.shiki > div:first-child:has(> figcaption) {
+  background: var(--vl-docs-code-head);
+  font-family: var(--vl-font-mono);
+  font-size: 12px;
+  letter-spacing: 0.01em;
+}
+#nd-page figure.shiki figcaption {
+  color: var(--color-fd-foreground);
+}
+/* tabs (package-install etc.) */
+#nd-page [role='tablist'] {
+  background: var(--vl-docs-code-head);
+  border-radius: 12px 12px 0 0;
+}
+#nd-page [role='tab'] {
+  font-family: var(--vl-font-mono);
+  font-size: 12px;
+  font-weight: 400;
+}
+#nd-page [role='tab'][data-state='active'] {
+  color: var(--color-fd-foreground);
+}
+#nd-page [role='tab'] > div:last-child {
+  height: 2px;
+}
+html:not(.dark) #nd-page [role='tab'][data-state='active'] > div:last-child {
+  background: var(--vl-docs-accent);
+}
+#nd-page div:has(> [role='tablist']) {
+  border-radius: 12px;
+  background: var(--vl-docs-code-bg);
+  box-shadow: none;
+}
+
+/* ---------- 8. callouts ---------- */
+#nd-page div[style*='--callout-color'] {
+  gap: 10px;
+  padding: 14px 16px 14px 6px;
+  border-radius: 12px;
+  border-color: color-mix(in srgb, var(--callout-color) 28%, var(--color-fd-border));
+  background: color-mix(in srgb, var(--callout-color) 6%, var(--color-fd-card));
+  box-shadow: none;
+  font-size: 14.5px;
+}
+#nd-page div[style*='--callout-color'] > [role='none'] {
+  width: 3px;
+  background: var(--callout-color);
+  opacity: 0.85;
+}
+#nd-page div[style*='--callout-color'] p.font-medium {
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+#nd-page div[style*='--callout-color'] .text-fd-muted-foreground {
+  color: color-mix(in srgb, var(--color-fd-foreground) 78%, transparent);
+}
+
+/* ---------- 9. footer: feedback + pager ---------- */
+.vl-docs-footer {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: 56px;
+  padding-top: 28px;
+  border-top: 1px solid var(--color-fd-border);
+}
+.vl-docs-feedback {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px 24px;
+  padding: 18px 20px;
+  border: 1px dashed var(--color-fd-border);
+  border-radius: 14px;
+}
+.vl-docs-feedback-q {
+  margin: 0;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.vl-docs-feedback-a {
+  margin: 4px 0 0;
+  max-width: 48ch;
+  font-size: 13.5px;
+  color: var(--color-fd-muted-foreground);
+}
+.vl-docs-feedback-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.vl-docs-feedback-links a,
+.vl-docs-updated {
+  font-family: var(--vl-font-mono);
+  font-size: 11.5px;
+  letter-spacing: 0.02em;
+}
+.vl-docs-feedback-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border: 1px solid var(--color-fd-border);
+  border-radius: 999px;
+  color: var(--color-fd-foreground);
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+.vl-docs-feedback-links a:hover {
+  border-color: var(--vl-docs-accent);
+  background: var(--color-fd-accent);
+}
+.vl-docs-pager {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.vl-docs-pager-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  padding: 18px 20px;
+  border: 1px solid var(--color-fd-border);
+  border-radius: 14px;
+  background: var(--color-fd-card);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.vl-docs-pager-card[data-dir='next'] {
+  grid-column: 2;
+  align-items: flex-end;
+  text-align: end;
+}
+.vl-docs-pager-card:hover {
+  border-color: var(--vl-docs-accent);
+  box-shadow: inset 0 -2px 0 var(--vl-docs-accent);
+}
+.vl-docs-pager-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--vl-font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-fd-muted-foreground);
+}
+.vl-docs-pager-card:hover .vl-docs-pager-label {
+  color: var(--vl-docs-accent-ink);
+}
+.vl-docs-pager-title {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 1.05rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.vl-docs-pager-trail {
+  font-family: var(--vl-font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-fd-muted-foreground);
+}
+.vl-docs-updated {
+  margin: 4px 0 0;
+  color: var(--color-fd-muted-foreground);
+}
+@media (max-width: 640px) {
+  .vl-docs-pager {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .vl-docs-pager-card[data-dir='next'] {
+    grid-column: 1;
+  }
+  .vl-docs-pager > span:empty {
+    display: none;
+  }
+}
+
+/* ---------- 10. docs home blocks ---------- */
+.vl-docs-paths {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1px;
+  margin: 20px 0 8px;
+  border: 1px solid var(--color-fd-border);
+  border-radius: 18px;
+  overflow: hidden;
+  background: var(--color-fd-border);
+}
+.vl-docs-path {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 24px 24px 22px;
+  background: var(--color-fd-card);
+  transition: background-color 0.15s ease;
+}
+.vl-docs-path:hover {
+  background: color-mix(in srgb, var(--color-fd-card) 92%, var(--vl-docs-accent));
+}
+.vl-docs-path-index {
+  margin: 0;
+  font-family: var(--vl-font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--vl-docs-accent-ink);
+}
+.vl-docs-path-title {
+  margin: 0;
+  font-size: 1.35rem;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+}
+.vl-docs-path-title a span {
+  display: inline-block;
+  margin-left: 0.3em;
+  color: var(--vl-docs-accent);
+  transition: transform 0.15s ease;
+}
+.vl-docs-path-title a:hover span {
+  transform: translateX(3px);
+}
+.vl-docs-path-desc {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--color-fd-muted-foreground);
+}
+.vl-docs-path-links ul {
+  display: flex;
+  flex-direction: column;
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--color-fd-border);
+}
+.vl-docs-path-links li {
+  margin: 0;
+  border-bottom: 1px solid var(--color-fd-border);
+}
+.vl-docs-path-links li:last-child {
+  border-bottom: 0;
+}
+.vl-docs-path-links a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 0;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--color-fd-foreground);
+}
+.vl-docs-path-links a::after {
+  content: '→';
+  color: var(--color-fd-muted-foreground);
+  transition: transform 0.15s ease, color 0.15s ease;
+}
+.vl-docs-path-links a:hover::after {
+  color: var(--vl-docs-accent);
+  transform: translateX(3px);
+}
+
+.vl-docs-pkgs {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
+  gap: 10px;
+  margin: 18px 0 8px;
+}
+.vl-docs-pkg {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px 16px 16px;
+  border: 1px solid var(--color-fd-border);
+  border-radius: 12px;
+  background: var(--color-fd-card);
+  transition: border-color 0.15s ease, transform 0.15s ease;
+}
+.vl-docs-pkg:hover {
+  border-color: var(--vl-docs-accent);
+}
+.vl-docs-pkg-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+.vl-docs-pkg-name {
+  min-width: 0;
+  font-family: var(--vl-font-mono);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--color-fd-foreground);
+}
+.vl-docs-pkg-scope,
+.vl-docs-pkg-name {
+  white-space: nowrap;
+}
+.vl-docs-pkg-scope {
+  color: var(--color-fd-muted-foreground);
+  font-weight: 400;
+}
+.vl-docs-pkg-tag {
+  flex: none;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-family: var(--vl-font-mono);
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--vl-docs-accent-ink);
+  background: color-mix(in srgb, var(--vl-docs-accent) 14%, transparent);
+}
+.vl-docs-pkg-desc {
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--color-fd-muted-foreground);
+}
+
+@media (max-width: 720px) {
+  .vl-docs-paths {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .vl-docs-path {
+    padding: 20px 18px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vl-docs-path-title a span,
+  .vl-docs-path-links a::after,
+  .vl-docs-pkg {
+    transition: none;
+  }
+}
+
+/* the header already closes with a rule; don't double the gap */
+.vl-docs-body > h2:first-child {
+  margin-top: 0.75em;
+}

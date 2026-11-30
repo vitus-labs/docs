@@ -13,6 +13,11 @@ export function baseOptions(): BaseLayoutProps {
         active: 'nested-url',
       },
       {
+        text: 'Products',
+        url: '/products',
+        active: 'nested-url',
+      },
+      {
         text: 'Releases',
         url: '/releases',
         active: 'url',

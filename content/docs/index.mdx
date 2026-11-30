@@ -1,48 +1,92 @@
 ---
-title: Vitus Labs
-description: A modular ecosystem for building, styling, testing, and shipping React applications.
+title: Overview
+description: A modular ecosystem for building, styling, testing, and shipping React applications — a UI system for the interface, and developer tools for everything around it.
 ---
 
-Vitus Labs is a collection of packages spanning two areas: a **UI system** for building React interfaces, and **developer tools** for building, testing, linting, and shipping packages.
+## Start here
 
-## UI System
+<PathCards>
+  <PathCard
+    index="01 / Start here"
+    title="Get set up"
+    href="/docs/getting-started"
+    description="Install the core packages, initialise the CSS engine once, and render your first styled component."
+  >
+    - [Why Vitus Labs](/docs/why)
+    - [Getting Started](/docs/getting-started)
+  </PathCard>
+  <PathCard
+    index="02 / Guides"
+    title="Learn the patterns"
+    href="/docs/guides/ssr-and-static-export"
+    description="Task-first walkthroughs: server rendering, theming and dark mode, design systems, responsive layouts."
+  >
+    - [SSR & Static Export](/docs/guides/ssr-and-static-export)
+    - [Theming & Dark Mode](/docs/guides/theming-and-dark-mode)
+    - [Building a Design System](/docs/guides/building-a-design-system)
+    - [Migrating from styled-components](/docs/migrate/from-styled-components)
+  </PathCard>
+  <PathCard
+    index="03 / UI system"
+    title="Explore the packages"
+    href="/docs/core"
+    description="Twelve composable packages — CSS-in-JS engine, primitives, multi-state styling, grid, hooks and motion."
+  >
+    - [Styler — the CSS-in-JS engine](/docs/styler)
+    - [Rocketstyle — dimensions & themes](/docs/rocketstyle)
+    - [Elements — base primitives](/docs/elements)
+  </PathCard>
+  <PathCard
+    index="04 / Tools"
+    title="Ship with the toolchain"
+    href="/docs/tools-rolldown"
+    description="Shared build, test, lint and framework configs — the same tooling that builds and ships this ecosystem."
+  >
+    - [Rolldown — library bundler](/docs/tools-rolldown)
+    - [Vitest — test config](/docs/tools-vitest)
+    - [MCP — AI & automation](/docs/tools-mcp)
+  </PathCard>
+</PathCards>
 
-Components, styling, layout, hooks, and theming for React applications.
+## UI system
 
-| Package | Description |
-|---------|-------------|
-| [@vitus-labs/core](/docs/core) | Configuration, initialization, and shared utilities |
-| [@vitus-labs/styler](/docs/styler) | CSS-in-JS engine — ~7.0 KB min+gz (React external), React 19 SSR via `<style precedence>`, CI-gated perf bench |
-| [@vitus-labs/attrs](/docs/attrs) | Composable attribute factory for component configuration |
-| [@vitus-labs/elements](/docs/elements) | Base UI primitives: Element, List, Text, Overlay, Portal |
-| [@vitus-labs/rocketstyle](/docs/rocketstyle) | Advanced component styling with themes, pseudo-states, and dimensions |
-| [@vitus-labs/unistyle](/docs/unistyle) | Universal responsive styling utilities (250+ CSS properties) |
-| [@vitus-labs/coolgrid](/docs/coolgrid) | Responsive grid system with Container, Row, and Col |
-| [@vitus-labs/hooks](/docs/hooks) | Collection of 36 React hooks for common patterns (hydration-safe) |
-| [@vitus-labs/connectors](/docs/connectors) | CSS-in-JS engine adapters (styler, emotion, styled-components, native) |
-| [@vitus-labs/kinetic](/docs/kinetic) | Declarative enter/leave animations and transitions |
-| [@vitus-labs/kinetic-presets](/docs/kinetic-presets) | 122 ready-made animation presets plus factories and composition utilities |
-| [@vitus-labs/rocketstories](/docs/rocketstories) | Auto-generated Storybook stories from rocketstyle components |
+Components, styling, layout, hooks, and theming for React applications — each package works on its own, and they interlock.
 
-## Developer Tools
+<PackageGrid>
+  <PackageCard name="core" href="/docs/core" tag="engine">Configuration, initialisation, and shared utilities.</PackageCard>
+  <PackageCard name="styler" href="/docs/styler" tag="~7 KB">CSS-in-JS engine with React 19 SSR via `<style precedence>` and a CI-gated perf bench.</PackageCard>
+  <PackageCard name="attrs" href="/docs/attrs">Chainable component factory for default props and composition.</PackageCard>
+  <PackageCard name="elements" href="/docs/elements" tag="5 primitives">Element, Text, List, Overlay and Portal.</PackageCard>
+  <PackageCard name="rocketstyle" href="/docs/rocketstyle">Multi-state styling: dimensions, themes, pseudo-states, dark mode.</PackageCard>
+  <PackageCard name="unistyle" href="/docs/unistyle" tag="250+ props">Universal responsive styling utilities and unit conversion.</PackageCard>
+  <PackageCard name="coolgrid" href="/docs/coolgrid">Responsive grid system: Container, Row and Col.</PackageCard>
+  <PackageCard name="hooks" href="/docs/hooks" tag="36 hooks">Hydration-safe React hooks for DOM, state, a11y and timing.</PackageCard>
+  <PackageCard name="connectors" href="/docs/connectors">Engine adapters: styler, Emotion, styled-components, React Native.</PackageCard>
+  <PackageCard name="kinetic" href="/docs/kinetic">Declarative enter/leave transitions, stagger and collapse.</PackageCard>
+  <PackageCard name="kinetic-presets" href="/docs/kinetic-presets" tag="122 presets">Ready-made animation presets, factories and composition utilities.</PackageCard>
+  <PackageCard name="rocketstories" href="/docs/rocketstories">Auto-generated Storybook stories from rocketstyle components.</PackageCard>
+</PackageGrid>
 
-Shared configurations and build tooling for the full development lifecycle.
+## Developer tools
 
-| Package | Description |
-|---------|-------------|
-| [@vitus-labs/tools-core](/docs/tools-core) | Cascading config loader, file discovery, and package metadata |
-| [@vitus-labs/tools-rolldown](/docs/tools-rolldown) | Rust-based bundler for library packages with DTS generation |
-| [@vitus-labs/tools-rollup](/docs/tools-rollup) | Rollup-based build tool (legacy alternative to Rolldown) |
-| [@vitus-labs/tools-vitest](/docs/tools-vitest) | Shared Vitest config factory with sensible defaults |
-| [@vitus-labs/tools-storybook](/docs/tools-storybook) | Preconfigured Storybook 10 with auto-discovery |
-| [@vitus-labs/tools-typescript](/docs/tools-typescript) | Shared tsconfig presets for libraries and Next.js apps |
-| [@vitus-labs/tools-lint](/docs/tools-lint) | Shared Biome config for formatting and linting |
-| [@vitus-labs/tools-nextjs](/docs/tools-nextjs) | Next.js config wrapper with security headers |
-| [@vitus-labs/tools-nextjs-images](/docs/tools-nextjs-images) | Image optimization plugin — WebP, LQIP, responsive, SVG sprites |
-| [@vitus-labs/tools-atlas](/docs/tools-atlas) | Dependency graph visualizer and monorepo health analyzer |
-| [@vitus-labs/tools-favicon](/docs/tools-favicon) | Multi-platform favicon and PWA manifest generator |
+Shared configuration and build tooling for the full development lifecycle.
 
-## Quick Start
+<PackageGrid>
+  <PackageCard name="tools-core" href="/docs/tools-core">Cascading config loader, file discovery and package metadata.</PackageCard>
+  <PackageCard name="tools-rolldown" href="/docs/tools-rolldown" tag="build">Rust-based library bundler with DTS generation.</PackageCard>
+  <PackageCard name="tools-rollup" href="/docs/tools-rollup" tag="legacy">Rollup-based build tool, the predecessor of tools-rolldown.</PackageCard>
+  <PackageCard name="tools-vitest" href="/docs/tools-vitest" tag="test">Shared Vitest config factory with sensible defaults.</PackageCard>
+  <PackageCard name="tools-storybook" href="/docs/tools-storybook">Preconfigured Storybook 10 with auto-discovery.</PackageCard>
+  <PackageCard name="tools-typescript" href="/docs/tools-typescript">Shared tsconfig presets for libraries and Next.js apps.</PackageCard>
+  <PackageCard name="tools-lint" href="/docs/tools-lint" tag="lint">Shared Biome config for formatting and linting.</PackageCard>
+  <PackageCard name="tools-nextjs" href="/docs/tools-nextjs">Next.js config wrapper with security headers.</PackageCard>
+  <PackageCard name="tools-nextjs-images" href="/docs/tools-nextjs-images">Image optimisation — WebP, LQIP, responsive, SVG sprites.</PackageCard>
+  <PackageCard name="tools-atlas" href="/docs/tools-atlas">Dependency graph visualiser and monorepo health analyser.</PackageCard>
+  <PackageCard name="tools-favicon" href="/docs/tools-favicon">Multi-platform favicon and PWA manifest generator.</PackageCard>
+  <PackageCard name="tools-mcp" href="/docs/tools-mcp" tag="ai">MCP server for AI assistants to scaffold, configure and diagnose tools projects.</PackageCard>
+</PackageGrid>
+
+## Quick start
 
 Install the core UI packages:
 
@@ -50,9 +94,9 @@ Install the core UI packages:
 @vitus-labs/core @vitus-labs/styler @vitus-labs/connector-styler @vitus-labs/unistyle @vitus-labs/elements @vitus-labs/rocketstyle
 ```
 
-Initialize the CSS-in-JS engine in your app entry point:
+Initialise the CSS-in-JS engine once, in your app entry point:
 
-```tsx
+```tsx title="src/init.ts"
 import { init } from '@vitus-labs/core'
 import * as connector from '@vitus-labs/connector-styler'
 
@@ -61,10 +105,10 @@ init({ ...connector, component: 'div', textComponent: 'span' })
 
 Then start building components:
 
-```tsx
+```tsx title="src/App.tsx"
 import { Element } from '@vitus-labs/elements'
 
-function App() {
+export function App() {
   return (
     <Element tag="main" css={(css) => css`padding: 24px;`}>
       Hello, Vitus Labs!
@@ -72,3 +116,5 @@ function App() {
   )
 }
 ```
+
+Next: read [Getting Started](/docs/getting-started) for the full setup, or [Why Vitus Labs](/docs/why) for the reasoning behind the design.
