@@ -3,13 +3,17 @@ title: API Reference
 description: Complete API reference for @vitus-labs/tools-core.
 ---
 
+<Callout type="info">
+Requires Node.js `>= 22`. The package is ESM-only; `PKG`, `VL_CONFIG` and `TS_CONFIG` are computed with top-level `await` when the module is first imported, relative to `process.cwd()`.
+</Callout>
+
 ## defineConfig()
 
 ```tsx
-defineConfig(config: VLToolsConfig): VLToolsConfig
+defineConfig<T extends Record<string, any>>(config: T): T
 ```
 
-Identity function providing type safety for `vl-tools.config.mjs` files. Returns the config object unchanged.
+Identity function providing type inference for `vl-tools.config.mjs` files. Returns the config object unchanged.
 
 ```tsx
 // vl-tools.config.mjs
@@ -24,65 +28,61 @@ export default defineConfig({
 ## VL_CONFIG()
 
 ```tsx
-VL_CONFIG(key: string): { config: Record<string, any>, merge: (defaults: object) => { config: object } }
+type ConfigAccessor = {
+  readonly config: Record<string, any>
+  get: (param: string, defaultValue?: any) => any
+  merge: (defaults: Record<string, any>) => ConfigAccessor
+}
+
+VL_CONFIG(key: string): ConfigAccessor
 ```
 
-Loads cascading `vl-tools.config.mjs` files, extracts the value at `key`, and returns an object with:
+Reads the value at `key` (dot-paths allowed) from the merged cascade of `vl-tools.config.mjs` files and returns an accessor:
 
-- `config` — the merged config for that key
-- `merge(defaults)` — deep-merges with base defaults, returns `{ config }`
+- `config` — the config object for that key (`{}` when missing)
+- `get(param, defaultValue?)` — dot-path read inside the section. Falsy defaults (`false`, `0`, `''`) are kept; when no default is given a missing value returns `{}`
+- `merge(defaults)` — deep-merges the section **on top of** `defaults` (user values win) and returns a new accessor
 
 ```tsx
 const vlConfig = VL_CONFIG('build')
 const CONFIG = vlConfig.merge(baseConfig).config
+const sourceDir = vlConfig.get('sourceDir', 'src')
 ```
 
 **Resolution order:**
-1. Find all `vl-tools.config.mjs` from `process.cwd()` up to root
-2. Load each via dynamic `import()`
+1. Find all `vl-tools.config.mjs` from `process.cwd()` up to the filesystem root
+2. Load each via dynamic `import()` (default export, or the module namespace)
 3. Deep-merge in order (root first, closest last)
 4. Extract `result[key]`
+
+A config file that fails to import throws `[tools-core] Failed to load config: <path>` with the original error message.
 
 ## PKG
 
 ```tsx
 const PKG: {
-  name: string
-  version: string
-  type: 'module' | 'commonjs'
-  main?: string
-  module?: string
-  exports?: Record<string, any>
-  browser?: string | Record<string, string>
+  // ...every field of the nearest package.json, plus:
   bundleName: string
-  externalDependencies: string[]
-  dependencies: Record<string, string>
-  peerDependencies: Record<string, string>
-  devDependencies: Record<string, string>
+  externalDependencies: RegExp[]
 }
 ```
 
-Pre-parsed `package.json` from `process.cwd()`.
+Pre-parsed `package.json`, found by walking up from `process.cwd()` (`{}` plus the computed fields if none is found).
 
 ### Computed Properties
 
 | Property | Derivation |
 |----------|-----------|
-| `bundleName` | Package name converted to camelCase (strips scope, hyphens) |
-| `externalDependencies` | `Object.keys(dependencies) + Object.keys(peerDependencies)` |
+| `bundleName` | Package name camel-cased into a valid JS identifier: every run of non-identifier characters is a separator (`@my-org/my-lib` → `myOrgMyLib`), a leading digit gets a `_` prefix, missing name → `'bundle'` |
+| `externalDependencies` | Keys of `dependencies`, `peerDependencies` and `optionalDependencies`, each mapped through `expandExternal()` |
 
 ## TS_CONFIG
 
 ```tsx
-const TS_CONFIG: {
-  compilerOptions: Record<string, any>
-  include?: string[]
-  exclude?: string[]
-  extends?: string
-}
+const TS_CONFIG: Record<string, any>
 ```
 
-Pre-parsed `tsconfig.json` from `process.cwd()`. Loaded via `loadFileToJSON('tsconfig.json')`.
+Pre-parsed `tsconfig.json` (nearest one walking up from `process.cwd()`). Loaded via `loadFileToJSON('tsconfig.json')`; `{}` when not found. Note that `extends` is not resolved.
 
 ## findFile()
 
@@ -103,27 +103,32 @@ findFile('.eslintrc')        // undefined (not found)
 loadFileToJSON(filename: string): Record<string, any>
 ```
 
-Reads a JSON file relative to `process.cwd()` and parses it. Throws if the file doesn't exist or contains invalid JSON.
+Finds `filename` with `findFile()` and parses it as JSON. Returns `{}` if the file doesn't exist or contains invalid JSON — it never throws.
 
 ## loadConfigParam()
 
 ```tsx
-loadConfigParam(filename: string, key: string): any
+loadConfigParam(filename: string): (key: string, defaultValue?: any) => any
 ```
 
-Loads a JSON file and returns the value at `key`. Equivalent to `loadFileToJSON(filename)[key]`.
+Curried reader. The returned function looks up a dot-path `key` in the parsed JSON file and returns `defaultValue` (default `{}`) when it is missing. The parsed file is cached per `process.cwd()` + filename.
+
+```tsx
+const readTsConfig = loadConfigParam('tsconfig.json')
+readTsConfig('compilerOptions.outDir', 'lib')
+```
 
 ## loadVLToolsConfig()
 
 ```tsx
-loadVLToolsConfig(): Promise<Record<string, any>>
+loadVLToolsConfig(): Promise<(key: string) => ConfigAccessor>
 ```
 
-Async function that discovers and merges all `vl-tools.config.mjs` files from `process.cwd()` upward. Returns the fully merged configuration object.
+Discovers and merges all `vl-tools.config.mjs` files from `process.cwd()` upward and resolves to an accessor factory — the same shape as `VL_CONFIG` (which is simply `await loadVLToolsConfig()` evaluated at import time).
 
 ```tsx
-const config = await loadVLToolsConfig()
-// { build: { ... }, next: { ... }, storybook: { ... }, favicon: { ... } }
+const getConfig = await loadVLToolsConfig()
+getConfig('favicon').config
 ```
 
 ## swapGlobals()
@@ -139,43 +144,37 @@ swapGlobals({ react: 'React' })
 // { React: 'react' }
 ```
 
-## deepMerge()
+## expandExternal()
 
 ```tsx
-deepMerge(target: object, source: object): object
+expandExternal(id: string | RegExp): string | RegExp
 ```
 
-Recursively merges `source` into `target`:
-- Objects are recursively merged
-- Arrays are replaced (not concatenated)
-- Primitives from `source` override `target`
-- `undefined` values in source are skipped
-
-## get()
+Converts a bare package name into a RegExp matching the package itself and any deep import (`^name(\/|$)`), with regex special characters escaped. RegExp inputs are returned unchanged, so you can supply your own patterns.
 
 ```tsx
-get(obj: object, path: string): any
+expandExternal('echarts').test('echarts/core') // true
+expandExternal('react').test('react-dom')      // false
 ```
 
-Deep property access using dot-notation:
+## filesize()
 
 ```tsx
-get({ a: { b: { c: 42 } } }, 'a.b.c')  // 42
-get({ a: 1 }, 'a.b.c')                  // undefined
+type FilesizeOptions = {
+  name?: (text: string) => string   // styles the file name (default: unstyled)
+  value?: (text: string) => string  // styles the size column (default: unstyled)
+  log?: (message: string) => void   // sink per line (default: console.log)
+}
+
+filesize(options?: FilesizeOptions): { name: 'vl-filesize', generateBundle(...) }
 ```
 
-## findFileUp()
+Rollup/Rolldown-compatible plugin that prints one line per emitted chunk with its raw size and gzip size (base-1000 units: `B`, `kB`, `MB`, `GB`). Assets such as sourcemaps are skipped. Sizes are measured on the bytes actually emitted — there is no separate minified column. Replaces `rollup-plugin-filesize`.
 
 ```tsx
-findFileUp(filename: string, startDir?: string): string | undefined
+import { filesize } from '@vitus-labs/tools-core'
+import chalk from 'chalk'
+
+filesize({ name: chalk.bold, value: chalk.dim })
+// "  index.js 12.34 kB · 4.21 kB gzip"
 ```
-
-Walks up the directory tree from `startDir` (defaults to `process.cwd()`) looking for `filename`. Returns the absolute path of the first match or `undefined`.
-
-## loadModuleAsync()
-
-```tsx
-loadModuleAsync(modulePath: string): Promise<any>
-```
-
-Dynamic ESM import wrapper with error handling. Returns the module's default export or the module object.

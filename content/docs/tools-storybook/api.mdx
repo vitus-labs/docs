@@ -15,10 +15,14 @@ const STORYBOOK_CONFIG: StorybookConfig = {
   stories: CONFIG.storiesDir,
   addons: [/* mapped from CONFIG.addons */],
   experimental_indexers: (existing) => [
-    manualStoryIndexer,
-    autoDiscoveryIndexer,
-    ...wrappedExisting,
+    createManualStoryIndexer(existing), // delegates non-rocketstories files
+    ...(CONFIG.autoDiscovery ? [autoDiscoveryIndexer] : []),
+    ...existing,
   ],
+  env: (existingEnv) => ({
+    ...existingEnv,
+    STORYBOOK_VL_UI_THEME: CONFIG.ui?.theme ?? 'dark',
+  }),
   viteFinal: async (config) => {
     // Platform globals, extensions, aliases, plugins
     return config
@@ -38,23 +42,23 @@ const STORYBOOK_CONFIG: StorybookConfig = {
 
 The `viteFinal` hook:
 
-1. **Defines platform globals** (`__BROWSER__`, `__WEB__`, `__NATIVE__`, `__NODE__`, `__CLIENT__`, `__VITUS_LABS_STORIES__`)
+1. **Defines platform globals** (`__BROWSER__`, `__WEB__`, `__NATIVE__`, `__NODE__`, `__CLIENT__`) and `__VITUS_LABS_STORIES__` (the resolved config, read by the preview)
 2. **Resolves platform extensions** — `.web.*` for web frameworks, `.native.*` for React Native
 3. **Aliases `react-native`** to `react-native-web` (React Native framework only)
-4. **Mocks `next/font`** via esbuild plugin (Next.js framework only)
+4. **Mocks `next/font`** (`next/font/local`, `next/font/google`, `@next/font/*`) via a plugin in `optimizeDeps.rolldownOptions.plugins` (Next.js framework only)
 5. **Adds Vite plugins** — `vite-tsconfig-paths` and `rocketstoriesVitePlugin`
 
 ### Indexers
 
-Three indexers in priority order:
+Storybook uses only the **first** indexer whose `test` matches a file, so the order matters:
 
-| Indexer | Purpose |
-|---------|---------|
-| `manualStoryIndexer` | Handles manually written `.stories.*` files |
-| `autoDiscoveryIndexer` | Auto-discovers components from `index.ts` files |
-| Wrapped CSF indexer | Default Storybook indexer, wrapped to skip rocketstories-generated files |
+| Indexer | Matches | Purpose |
+|---------|---------|---------|
+| Manual story indexer | `*.stories.(js\|jsx\|ts\|tsx\|md\|mdx)` | Indexes rocketstories files (default export `x.init`) itself; delegates every other story file to the first matching default indexer |
+| Auto-discovery indexer | `/index.(js\|jsx\|ts\|tsx)` | Only registered when `autoDiscovery: true`. Creates virtual story entries for component index files without a `__stories__/` folder |
+| Default indexers | — | Storybook's own CSF / MDX indexers |
 
-The CSF wrapper reads each `.stories.*` file and checks for rocketstories patterns (e.g. `stories.init()`). If detected, it returns an empty index to avoid parse errors.
+Rocketstories files are handled by the manual indexer because the CSF indexer cannot statically parse `export default stories.init`. Each `export const Name = ...` becomes a story; the title is taken from `.config({ name })` or derived from the file path.
 
 ### Addons Map
 
@@ -75,11 +79,27 @@ const ADDONS_MAP: Record<string, string> = {
 
 ## Storybook Preview Config
 
-The default export from `@vitus-labs/tools-storybook/storybook/preview` provides preview configuration for controls, layout, and theming.
+The default export from `@vitus-labs/tools-storybook/storybook/preview` is a `Preview` object built from the resolved config:
+
+```tsx
+const preview: Preview = {
+  tags: ['autodocs'],
+  parameters: {
+    // every object-valued `addons` entry, e.g. controls, viewport, backgrounds, darkMode
+    ...addonParameters,
+    // framework: 'next' only
+    nextjs: { appDirectory: true },
+  },
+  initialGlobals: {
+    backgrounds: { value: addons.backgrounds.default }, // if set
+    ...globals, // explicit globals win
+  },
+}
+```
 
 ## Storybook Manager Config
 
-The default export from `@vitus-labs/tools-storybook/storybook/manager` configures the Storybook manager UI (sidebar, toolbar, theme).
+`@vitus-labs/tools-storybook/storybook/manager` is a side-effect module (no exports). It calls `addons.setConfig({ theme })` with `themes.light` when `ui.theme` is `'light'` and `themes.dark` otherwise. The value reaches the manager bundle through the `STORYBOOK_VL_UI_THEME` env variable set in the main config.
 
 ## StoriesConfig Interface
 
@@ -90,6 +110,11 @@ interface StoriesConfig {
   port?: number
   storiesDir?: string[]
   monorepoStoriesDir?: string[]
+  /** Generate virtual stories from component index files. Opt-in (default: false) */
+  autoDiscovery?: boolean
+  /** Globs for component index files, used when `autoDiscovery` is on */
+  autoDiscoveryDir?: string[]
+  monorepoAutoDiscoveryDir?: string[]
   ui?: {
     theme?: 'dark' | 'light'
   }
@@ -113,7 +138,14 @@ interface StoriesConfig {
     backgrounds: {
       default: string
       options: Record<string, { name: string; value: string }>
-      grid?: { disable?: boolean; cellSize?: number; opacity?: number }
+      grid?: {
+        disable?: boolean
+        cellSize?: number
+        opacity?: number
+        cellAmount?: number
+        offsetX?: number
+        offsetY?: number
+      }
     }
   }>
   rocketstories?: {
@@ -121,23 +153,60 @@ interface StoriesConfig {
     export?: string
   }
 }
+
+interface VLToolsConfig {
+  stories?: StoriesConfig
+  [key: string]: any
+}
 ```
 
 ### Default Configuration
 
-Defaults are resolved from `@vitus-labs/tools-core`'s config loading system. The `stories` key in `vl-tools.config.mjs` is merged with:
+The `stories` key from `vl-tools.config.mjs` (loaded through `@vitus-labs/tools-core`, which cascades config files from the cwd upward) is deep-merged over these defaults — your values win:
 
 ```tsx
 {
-  framework: 'vite',
+  outDir: '/docs',
   port: 6006,
+  framework: 'vite',
+  ui: { theme: 'dark' },
   storiesDir: ['/src/**/*.stories.@(js|jsx|ts|tsx|md|mdx)'],
+  monorepoStoriesDir: ['/packages/*/src/**/*.stories.@(js|jsx|ts|tsx|md|mdx)'],
+  autoDiscoveryDir: ['/src/**/index.@(js|jsx|ts|tsx)'],
+  monorepoAutoDiscoveryDir: ['/packages/*/src/**/index.@(js|jsx|ts|tsx)'],
+  autoDiscovery: false,
+  globals: {},
   addons: {
+    controls: { expanded: true },
+    actions: true,
     a11y: true,
-    chromatic: true,
+    toolbars: true,
     docs: true,
+    viewport: { options: { ...MINIMAL_VIEWPORTS, ...INITIAL_VIEWPORTS } },
+    chromatic: true,
+    designs: true,
+    mode: true,
+    pseudoStates: true,
     themes: true,
     vitest: true,
+    measure: true,
+    outline: true,
+    darkMode: { dark: themes.dark, light: themes.light },
+    backgrounds: {
+      default: 'light',
+      options: {
+        light: { name: 'Light', value: '#fff' },
+        dark: { name: 'Dark', value: '#000' },
+      },
+      grid: {
+        disable: false,
+        cellSize: 8,
+        opacity: 0.5,
+        cellAmount: 4,
+        offsetX: 16,
+        offsetY: 16,
+      },
+    },
   },
   rocketstories: {
     module: '@vitus-labs/rocketstories',
@@ -146,28 +215,63 @@ Defaults are resolved from `@vitus-labs/tools-core`'s config loading system. The
 }
 ```
 
+### Resolved `CONFIG`
+
+The `CONFIG` export is the merged config with paths made absolute:
+
+- `outDir` → `${process.cwd()}${outDir}`
+- `storiesDir` → `storiesDir` (or `monorepoStoriesDir` when `VL_MONOREPO=1`), plus `autoDiscoveryDir` (or `monorepoAutoDiscoveryDir`) when `autoDiscovery` is on, each prefixed with `process.cwd()`
+
 ## Rocketstories Vite Plugin
 
-The `rocketstoriesVitePlugin` intercepts virtual story module requests:
+An internal Vite plugin (`vite-plugin-rocketstories`, not exported) that is added in `viteFinal` and serves the virtual story modules created by the auto-discovery indexer (`virtual:rocketstory:<path>`, resolved with a `.tsx` suffix so the generated JSX is parsed correctly). It is configured through the `rocketstories` option:
+
+| Option | Default | Description |
+|--------|---------|-------------|
+| `module` | `@vitus-labs/rocketstories` | Module the generated rocketstyle stories import from |
+| `export` | `rocketstories` | Named export used as the story factory |
+
+For a rocketstyle component it generates:
 
 ```tsx
-rocketstoriesVitePlugin(config: {
-  module: string   // e.g. '@vitus-labs/rocketstories'
-  export?: string  // e.g. 'rocketstories'
-})
+import { rocketstories } from '@vitus-labs/rocketstories'
+import Component from '/abs/path/to/Button/index.tsx'
+
+const stories = rocketstories(Component).attrs({ label: 'Button' })
+
+export default stories.init
+export const Default = stories.main()
+export const States = stories.dimension('state')   // one per detected dimension
+export const PseudoStates = stories.render(/* normal/hover/focus/active/disabled grid */)
 ```
 
-It generates story imports from the configured rocketstories module, allowing auto-discovered stories to use your project's `init()` factory with decorators.
+Plain React components get a CSF module with `title`, `component` and a `Default` story that renders `<Component {...args} />`.
+
+## CLI Runner Options
+
+`@vitus-labs/tools-storybook/storybook` exports the option objects the CLI binaries pass to Storybook's `build()`:
+
+```tsx
+import { storybookStandalone, storybookBuild } from '@vitus-labs/tools-storybook/storybook'
+
+storybookStandalone // { mode: 'dev', port: CONFIG.port, configDir }
+storybookBuild      // { mode: 'static', outputDir: CONFIG.outDir, configDir }
+```
+
+`configDir` is the package's own bundled `storybook/` directory (containing `main`, `preview` and `manager`).
 
 ## Exports Summary
 
 ```tsx
 // Config and types
-import { CONFIG } from '@vitus-labs/tools-storybook'
-import type { StoriesConfig } from '@vitus-labs/tools-storybook'
+import { CONFIG, TS_CONFIG } from '@vitus-labs/tools-storybook'
+import type { StoriesConfig, VLToolsConfig } from '@vitus-labs/tools-storybook'
 
-// Storybook configs (re-export as default in .storybook/ files)
-export { default } from '@vitus-labs/tools-storybook/storybook/main'
-export { default } from '@vitus-labs/tools-storybook/storybook/preview'
-export { default } from '@vitus-labs/tools-storybook/storybook/manager'
+// CLI runner options
+import { storybookStandalone, storybookBuild } from '@vitus-labs/tools-storybook/storybook'
+
+// Storybook configs (only needed when running the storybook CLI directly)
+export { default } from '@vitus-labs/tools-storybook/storybook/main'    // .storybook/main.ts
+export { default } from '@vitus-labs/tools-storybook/storybook/preview' // .storybook/preview.ts
+import '@vitus-labs/tools-storybook/storybook/manager'                  // .storybook/manager.ts
 ```

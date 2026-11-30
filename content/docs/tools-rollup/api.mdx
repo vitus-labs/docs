@@ -3,19 +3,27 @@ title: API Reference
 description: Complete API reference for @vitus-labs/tools-rollup.
 ---
 
+## CLI
+
+| Command | Description |
+|---------|-------------|
+| `vl_build` | Production build — runs `runBuild()` |
+| `vl_build-watch` | Watch mode — rebuilds every variant on change |
+
 ## runBuild()
 
 ```tsx
 runBuild(): Promise<void>
 ```
 
-Orchestrates the complete Rollup build pipeline. Same behavior as `tools-rolldown`'s `runBuild()` but uses Rollup instead of Rolldown.
+Orchestrates the complete Rollup build pipeline.
 
 **Steps:**
-1. Clean output directory (`rimraf`)
+1. Clean `outputDir`
 2. Create build pipeline from `package.json` fields
-3. Execute each build sequentially with Rollup
-4. Report file sizes and generate visualization
+3. Execute each build sequentially with Rollup (the first one also rolls up declarations)
+
+File sizes and visualization reports are produced by plugins during each build.
 
 ```tsx
 import { runBuild } from '@vitus-labs/tools-rollup'
@@ -25,29 +33,30 @@ await runBuild()
 
 ## Configuration Shape
 
-Identical to `tools-rolldown`:
+Read from the `build` key of `vl-tools.config.mjs` and deep-merged over the defaults below (nested objects merge, arrays replace).
 
 ```tsx
 interface BuildConfig {
-  sourceDir: string
-  outputDir: string
-  typesDir: string
-  typescript: boolean
-  esModulesOnly: boolean
-  replaceGlobals: boolean
-  filesize: boolean
+  sourceDir: string              // Entry: <sourceDir>/index (default: 'src')
+  outputDir: string              // Directory cleaned before the build (default: 'lib')
+  typesDir: string               // Intermediate declaration output for API Extractor
+  typescript: boolean            // TypeScript compile + .d.ts rollup
+  replaceGlobals: boolean        // Inject platform globals
+  filesize: boolean              // Console size report
   visualise: {
-    template: string
+    template: string             // rollup-plugin-visualizer template
     gzipSize: boolean
-    outputDir: string
+    outputDir: string            // Report dir next to each output
   } | false
-  extensions: string[]
-  include: string[]
-  external: string[]
-  exclude: string[]
-  globals: Record<string, string>
+  extensions: string[]           // Resolved extensions (platform variants are prepended)
+  include: string[]              // tsconfig `include` default for rollup-plugin-typescript2
+  external: (string | RegExp)[]  // Additional externals
+  exclude: string[]              // tsconfig `exclude` default for rollup-plugin-typescript2
+  globals: Record<string, string>  // UMD globals as { GlobalName: 'module-id' }
 }
 ```
+
+`esModulesOnly` is still present in the defaults but is not read anywhere — module format follows `"type"` in `package.json`. Sourcemaps are always emitted and are not configurable.
 
 ### Default Configuration
 
@@ -88,44 +97,52 @@ interface BuildConfig {
 }
 ```
 
-## Rollup Output Configuration
+`globals` is inverted before it reaches Rollup's `output.globals`, so each entry is written as `GlobalName: 'module-id'`.
 
-### ESM
+## Rollup Configuration
 
-```tsx
-{
-  format: 'es',
-  sourcemap: true,
-  esModule: true,
-  generatedCode: { reservedNamesAsProps: false },
-  interop: 'compat',
-  systemNullSetters: false,
-}
-```
-
-### CJS
+Every build uses the same base options:
 
 ```tsx
 {
-  format: 'cjs',
-  exports: 'named',
-  sourcemap: true,
-  esModule: true,
-  interop: 'compat',
+  input: CONFIG.sourceDir,
+  makeAbsoluteExternalsRelative: true,
+  preserveEntrySignatures: 'strict',
+  external: [...dependencies, ...peerDependencies, ...optionalDependencies, ...CONFIG.external],
+  treeshake: { moduleSideEffects: false, propertyReadSideEffects: false },
+  output: {
+    file,
+    format,                        // 'es' | 'cjs' | 'umd'
+    globals: swapGlobals(CONFIG.globals),
+    sourcemap: true,
+    exports: 'named',              // cjs and umd only
+    name: PKG.bundleName,          // umd only — camelCase package name
+    esModule: true,
+    generatedCode: { reservedNamesAsProps: false },
+    interop: 'compat',
+    systemNullSetters: false,
+  },
 }
 ```
 
-### UMD
+Externals match deep imports too (`echarts` also matches `echarts/core`).
 
-```tsx
-{
-  format: 'umd',
-  exports: 'named',
-  name: PKG.bundleName,
-  globals: swapGlobals(CONFIG.globals),
-  sourcemap: true,
-}
-```
+## Build Pipeline Generation
+
+| Source | Format | Env | Platform |
+|--------|--------|-----|----------|
+| `exports` `import` | `'es'` | development | `'universal'` |
+| `exports` `require` | `'cjs'` | development | `'universal'` |
+| `exports` `node` | `'es'` | development | `'node'` |
+| `exports` `default` | `'es'` | development | `'universal'` |
+| `main` | `'es'` with `type: "module"`, otherwise `'cjs'` | development | `'universal'` |
+| `module` | `'es'` | development | `'universal'` |
+| `react-native` | `'es'` (only if different from `module`) | development | `'native'` |
+| `umd:main` | `'umd'` | development | — |
+| `unpkg` | `'umd'` | production | — |
+| `browser` (object map) | same as mapped field | — | `'browser'` |
+
+`exports` is only read when `"type": "module"`; for a subpath map, only `exports["."]` is used. The types path comes from `exports["."].types` (or nested under `import`/`require`/`default`), then `types`, then `typings`, and is attached to the first variant. If a types path is set but no variants are found, a warning is logged and typings are skipped.
 
 ## Global Type Definitions
 
@@ -163,6 +180,11 @@ Reference these in your `tsconfig.json`:
 ```
 
 ## Exports
+
+| Entry | Exports |
+|-------|---------|
+| `@vitus-labs/tools-rollup` | `runBuild` |
+| `@vitus-labs/tools-rollup/global` | Type declarations only |
 
 ```tsx
 import { runBuild } from '@vitus-labs/tools-rollup'

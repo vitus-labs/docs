@@ -11,26 +11,46 @@ description: Image optimization plugin for Next.js — WebP conversion, LQIP pla
 @vitus-labs/tools-nextjs-images
 ```
 
-**Peer dependency:** `next >= 14`
+### Requirements
 
-**Optional optimizer packages** (install what you need):
+- Node.js `>= 22.12` — imagemin plugins are ESM-only and are loaded synchronously via `require(esm)`
+- Peer dependency: `next >= 14`
+- **webpack only** — see below
+
+<Callout type="warn">
+**Turbopack is not supported.** Next.js 16 uses Turbopack by default for `next dev` and `next build`, and Turbopack ignores the `webpack` config function this plugin relies on — images would be silently left unprocessed. Run Next with webpack:
+
+```json
+{
+  "scripts": {
+    "dev": "next dev --webpack",
+    "build": "next build --webpack"
+  }
+}
+```
+
+When Turbopack is detected (`TURBOPACK` is set by Next.js), the plugin prints a one-time warning.
+</Callout>
+
+### Optional packages
+
+All optimizers are optional. Install the ones for the features you use **in your own project** — they are detected from the project root (or from the directory given by `overwriteImageLoaderPaths` in your Next.js config), with a fallback to this package's own resolution.
+
+| Feature | Packages |
+|---------|----------|
+| Compression of JPEG / PNG / GIF / SVG | `imagemin-mozjpeg`, `imagemin-optipng` or `imagemin-pngquant`, `imagemin-gifsicle`, `imagemin-svgo` |
+| `?webp` and `.webp` optimization | `webp-loader` |
+| `?lqip`, `?lqip-colors` | `lqip-loader` |
+| `?resize`, `?size`, `?sizes[]` | `responsive-loader` and `sharp` (or `jimp`) |
+| `?sprite` | `svg-sprite-loader` |
+| `?trace` | `image-trace-loader` |
 
 ```bash
-# Compression
-bun add imagemin-mozjpeg imagemin-optipng imagemin-pngquant imagemin-gifsicle imagemin-svgo
-
-# WebP conversion
-bun add webp-loader
-
-# Responsive images
-bun add responsive-loader sharp  # or jimp instead of sharp
-
-# SVG sprites
-bun add svg-sprite-loader
-
-# Placeholders
-bun add lqip-loader image-trace-loader
+bun add -d imagemin-mozjpeg imagemin-optipng imagemin-pngquant imagemin-gifsicle imagemin-svgo webp-loader
+bun add -d lqip-loader responsive-loader sharp svg-sprite-loader image-trace-loader
 ```
+
+If `optimizeImages` is enabled but no optimizer package is found, a warning is printed during the server compilation. Set `optimizeImages: false` to silence it.
 
 ## Quick Start
 
@@ -54,11 +74,11 @@ import photo from './photo.jpg'
 // Convert to WebP
 import webp from './photo.jpg?webp'
 
-// Low-quality placeholder
-import { src, preSrc } from './photo.jpg?lqip'
+// Low-quality placeholder (default export is the tiny base64 `preSrc`)
+import placeholder from './photo.jpg?lqip'
 
-// Color palette extraction
-import { palette } from './photo.jpg?lqip-colors'
+// Color palette extraction (default export is the palette)
+import palette from './photo.jpg?lqip-colors'
 
 // SVG trace placeholder
 import trace from './photo.jpg?trace'
@@ -75,12 +95,17 @@ import svg from './icon.svg?include'
 // SVG sprite (React component)
 import Icon from './icon.svg?sprite'
 
-// Responsive variants
-import responsive from './photo.jpg?size=300,600,1200'
+// Responsive variants (responsive-loader syntax)
+import responsive from './photo.jpg?resize&sizes[]=300&sizes[]=600&sizes[]=1200'
 
 // Skip optimization
 import original from './photo.jpg?original'
+
+// Combine with ?original to skip optimization for url / inline / include / trace
+import rawUrl from './photo.jpg?url&original'
 ```
+
+Queries are matched on parameter boundaries — `?webp` matches `?webp`, `&webp`, `?webp=…` but not `?awebp` or `?webpage=1`. Combinations with `original` can be written in either order (`?url&original` or `?original&url`).
 
 ### Resource Query Reference
 
@@ -92,11 +117,13 @@ import original from './photo.jpg?original'
 | `?include` | Raw content | Yes | String content |
 | `?original` | Skip optimization | No | URL or data URI |
 | `?webp` | Convert to WebP | Yes | URL string |
-| `?lqip` | Low-quality placeholder | No | `{ src, preSrc }` |
-| `?lqip-colors` | Palette extraction | No | `{ palette }` |
-| `?trace` | SVG trace placeholder | Yes | URL string |
-| `?sprite` | SVG sprite component | Varies | React component |
-| `?size=N,N,N` | Responsive variants | No | Responsive image object |
+| `?lqip` | Low-quality placeholder | No | `preSrc` data URI (lqip-loader's `src` / `preSrc` attached) |
+| `?lqip-colors` | Palette extraction | No | Palette (lqip-loader output attached) |
+| `?trace` | SVG trace placeholder | Yes | image-trace-loader output |
+| `?sprite` | SVG sprite component | If `imagemin-svgo` is installed | React component |
+| `?resize` / `?size` / `?sizes[]` | Responsive variants | No | responsive-loader output |
+
+`?url`, `?inline`, `?include` and `?trace` can be combined with `&original` to skip optimization. `?webp` on JPEG/PNG/SVG/GIF files is only available when `'webp'` is in `handleImages`, and `?sprite` only when `svg-sprite-loader` is installed.
 
 ## Configuration
 
@@ -107,7 +134,7 @@ export default withOptimizedImages({
   // Core options
   optimizeImages: true,          // Optimize in production (default: true)
   optimizeImagesInDev: false,    // Optimize in development (default: false)
-  handleImages: ['jpeg', 'png', 'svg', 'webp', 'gif'],  // Formats to process
+  handleImages: ['jpeg', 'png', 'svg', 'webp', 'gif'],  // Formats to process ('jpg' and 'ico' also accepted)
   inlineImageLimit: 8192,        // Bytes threshold for data URI inlining
   defaultImageLoader: 'img-loader',  // 'img-loader' or 'responsive-loader'
 
@@ -124,11 +151,12 @@ export default withOptimizedImages({
   svgo: { plugins: [{ name: 'removeViewBox', active: false }] },
   webp: { quality: 80 },
   svgSpriteLoader: { symbolId: '[name]-[hash:8]' },
-  responsive: { adapter: require('responsive-loader/sharp') },
+  responsive: {},                // adapter auto-detected (sharp, else jimp) unless `adapter` is set
   lqip: {},
   imageTrace: {},
 })({
   // Standard Next.js config
+  // overwriteImageLoaderPaths: '/path/to/project', // where to resolve optimizer packages from
 })
 ```
 
@@ -138,14 +166,16 @@ export default withOptimizedImages({
 |--------|------|---------|-------------|
 | `optimizeImages` | `boolean` | `true` | Enable optimization in production |
 | `optimizeImagesInDev` | `boolean` | `false` | Enable optimization in development |
-| `handleImages` | `string[]` | `['jpeg', 'png', 'svg', 'webp', 'gif']` | Image formats to process |
+| `handleImages` | `string[]` | `['jpeg', 'png', 'svg', 'webp', 'gif']` | Image formats to process. Also accepts `'jpg'` (same as `'jpeg'`) and `'ico'` (copied via file-loader, never optimized) |
 | `inlineImageLimit` | `number` | `8192` | Bytes threshold for data URI inlining |
-| `defaultImageLoader` | `string` | `'img-loader'` | Default loader: `'img-loader'` or `'responsive-loader'` |
-| `imagesFolder` | `string` | `'images'` | Output folder name within `_next/static/` |
+| `defaultImageLoader` | `string` | `'img-loader'` | Default loader: `'img-loader'` or `'responsive-loader'` (JPEG/PNG are then handled by responsive-loader instead of img-loader) |
+| `imagesFolder` | `string` | `'images'` | Output folder name within `static/` |
 | `imagesName` | `string` | `'[name]-[hash].[ext]'` | Output filename pattern |
 | `removeOriginalExtension` | `boolean` | `false` | Strip original extension when converting |
-| `imagesPublicPath` | `string` | — | Override public path |
+| `imagesPublicPath` | `string` | — | Override public path (takes precedence over `assetPrefix`) |
 | `imagesOutputPath` | `string` | — | Override output directory |
+
+`overwriteImageLoaderPaths` is read from the **Next.js config** (second call), not from `OptimizedImagesConfig`: it is the directory optimizer packages are resolved from.
 
 ### Optimizer Options
 
@@ -158,7 +188,7 @@ export default withOptimizedImages({
 | `svgo` | imagemin-svgo | SVG |
 | `webp` | webp-loader | WebP conversion |
 | `svgSpriteLoader` | svg-sprite-loader | SVG sprites |
-| `responsive` | responsive-loader | JPEG, PNG responsive |
+| `responsive` | responsive-loader | JPEG, PNG responsive (`adapter` optional) |
 | `lqip` | lqip-loader | JPEG, PNG placeholders |
 | `imageTrace` | image-trace-loader | JPEG, PNG, GIF traces |
 
@@ -166,15 +196,15 @@ export default withOptimizedImages({
 
 | Format | Compress | WebP Convert | Responsive | Sprite | LQIP | Trace |
 |--------|----------|-------------|-----------|--------|------|-------|
-| JPEG | mozjpeg | `?webp` | `?size=` | — | `?lqip` | `?trace` |
-| PNG | optipng/pngquant | `?webp` | `?size=` | — | `?lqip` | `?trace` |
+| JPEG | mozjpeg | `?webp` | `?resize` | — | `?lqip` | `?trace` |
+| PNG | optipng/pngquant | `?webp` | `?resize` | — | `?lqip` | `?trace` |
 | SVG | svgo | — | — | `?sprite` | — | — |
 | GIF | gifsicle | — | — | — | — | `?trace` |
 | WebP | webp-loader | Direct | — | — | — | — |
 
 ## Detected Loaders
 
-The plugin auto-detects which optimizer packages are installed:
+The plugin auto-detects which optimizer packages are installed. Detection runs once per project root and is memoized (webpack calls the config function once per compiler):
 
 ```tsx
 interface DetectedLoaders {
@@ -197,6 +227,9 @@ interface DetectedLoaders {
 | Production build | `optimizeImages` setting (default: `true`) |
 | Static export | `optimizeImages` setting (default: `true`) |
 | Development server | `optimizeImagesInDev` setting (default: `false`) |
+| Any other phase | Not optimized |
+
+The phase comes from the second argument of the returned function (the `next-compose-plugins` style `{ phase }`). Without a phase, `optimizeImages` applies to non-dev builds and `optimizeImagesInDev` to dev builds.
 
 When optimization is disabled, images are still processed (file-loader/url-loader) but no compression or conversion is applied.
 
@@ -214,7 +247,10 @@ import Icon from './icon.svg?sprite'
 Icon.viewBox  // '0 0 24 24'
 Icon.id       // 'icon-a1b2c3d4'
 Icon.url      // '#icon-a1b2c3d4'
+Icon.content  // symbol markup
 ```
+
+Props passed to the component are spread onto the `<svg>` element. The `svgSpriteLoader` options are forwarded to svg-sprite-loader.
 
 ## Exports
 
@@ -223,6 +259,7 @@ import withOptimizedImages from '@vitus-labs/tools-nextjs-images'
 
 import type {
   DetectedLoaders,
+  NextConfig,
   OptimizedImagesConfig,
 } from '@vitus-labs/tools-nextjs-images'
 ```

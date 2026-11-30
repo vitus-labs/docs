@@ -11,7 +11,14 @@ description: Shared TypeScript configuration presets for libraries, Node package
 @vitus-labs/tools-typescript
 ```
 
-**Peer dependency:** TypeScript >= 6
+## Requirements
+
+- Node.js `>= 22`
+- Peer dependency: `typescript` `^6.0.3 || ^7.0.0` — the presets work unchanged with the native TypeScript 7 compiler.
+
+<Callout type="warn">
+The presets deliberately do **not** set `include` / `exclude`. TypeScript resolves those paths relative to the config file that declares them, so a preset's `include` would point inside `node_modules`. Always set them in your own `tsconfig.json`.
+</Callout>
 
 ## Presets
 
@@ -22,7 +29,9 @@ For packages bundled by Rolldown/Rollup/Vite/etc. before consumers see them. Use
 ```json
 // tsconfig.json
 {
-  "extends": "@vitus-labs/tools-typescript/lib"
+  "extends": "@vitus-labs/tools-typescript/lib",
+  "include": ["src"],
+  "exclude": ["node_modules", "lib"]
 }
 ```
 
@@ -33,7 +42,9 @@ For server/CLI packages that emit raw `.js` directly via `tsc` and are consumed 
 ```json
 // tsconfig.json
 {
-  "extends": "@vitus-labs/tools-typescript/node"
+  "extends": "@vitus-labs/tools-typescript/node",
+  "include": ["src"],
+  "exclude": ["node_modules", "lib"]
 }
 ```
 
@@ -49,7 +60,9 @@ For Next.js apps with SSR/SSG. Uses `jsx: preserve` (Next.js handles JSX transfo
 ```json
 // tsconfig.json
 {
-  "extends": "@vitus-labs/tools-typescript/nextjs"
+  "extends": "@vitus-labs/tools-typescript/nextjs",
+  "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx"],
+  "exclude": ["node_modules"]
 }
 ```
 
@@ -72,12 +85,11 @@ For Next.js apps with SSR/SSG. Uses `jsx: preserve` (Next.js handles JSX transfo
 | `sourceMap` | true | true | — |
 | `inlineSources` | true | true | — |
 | `incremental` | — | — | true |
-| `include` | `src` | `src` | `next-env.d.ts`, `**/*.ts`, `**/*.tsx` |
-| `exclude` | node_modules, `__stories__`, lib | node_modules, lib | node_modules |
+| `noEmit` | true | true | true |
 
 ## Shared Principles
 
-Both presets enforce:
+All three presets enforce:
 
 - **`strict: true`** — all strict type-checking flags enabled
 - **`noUncheckedIndexedAccess: true`** — indexed access returns `T | undefined`
@@ -86,8 +98,7 @@ Both presets enforce:
 - **`forceConsistentCasingInFileNames: true`** — prevents cross-platform file casing issues
 - **`skipLibCheck: true`** — skips `.d.ts` checking for faster builds
 - **`resolveJsonModule: true`** — JSON imports supported
-- **`allowJs: true`** — JavaScript files allowed in TypeScript projects
-- **`noEmit: true`** — no JS output (bundler or Next.js handles compilation)
+- **`noEmit: true`** — no JS output by default (bundler or Next.js handles compilation); set `"noEmit": false` plus an `outDir` when `tsc` itself should emit
 - **`esModuleInterop: true`** — CommonJS/ESM interop compatibility
 
 ## lib Preset Details
@@ -102,6 +113,7 @@ Both presets enforce:
     "verbatimModuleSyntax": true,
     "jsx": "react-jsx",
     "lib": ["ES2024", "dom"],
+    "types": ["node"],
     "esModuleInterop": true,
     "forceConsistentCasingInFileNames": true,
     "skipLibCheck": true,
@@ -114,9 +126,7 @@ Both presets enforce:
     "sourceMap": true,
     "inlineSources": true,
     "noEmit": true
-  },
-  "include": ["src"],
-  "exclude": ["node_modules", "__stories__", "lib"]
+  }
 }
 ```
 
@@ -129,7 +139,8 @@ Both presets enforce:
 - `declaration: true` + `declarationMap: true` — generates `.d.ts` files with source maps for IDE "Go to Definition"
 - `inlineSources: true` — embeds original source in source maps for debugging
 - `lib: [ES2024, dom]` — for browser/SSR libraries
-- Excludes `__stories__` and `lib` directories
+- `allowJs: true` — JavaScript sources may be mixed in
+- `types: ["node"]` — requires `@types/node`; override with `"types": []` (or your own list) for browser-only libraries that don't install it
 
 ## node Preset Details
 
@@ -155,9 +166,7 @@ Both presets enforce:
     "sourceMap": true,
     "inlineSources": true,
     "noEmit": true
-  },
-  "include": ["src"],
-  "exclude": ["node_modules", "lib"]
+  }
 }
 ```
 
@@ -170,6 +179,7 @@ Both presets enforce:
 - No `jsx` (server code shouldn't render React)
 - No `allowJs` (TS-only — server code shouldn't need to interop with JS sources)
 - `types: ["node"]` — Node typings included by default
+- `noEmit: true` is inherited — set `"noEmit": false` and an `outDir` in your own tsconfig so `tsc` emits
 
 The strictness catches missing-extension bugs at build time instead of consumer runtime — you can't ship a package whose imports won't resolve under Node ESM.
 
@@ -194,9 +204,7 @@ The strictness catches missing-extension bugs at build time instead of consumer 
     "noUncheckedIndexedAccess": true,
     "noEmit": true,
     "incremental": true
-  },
-  "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx"],
-  "exclude": ["node_modules"]
+  }
 }
 ```
 
@@ -207,7 +215,8 @@ The strictness catches missing-extension bugs at build time instead of consumer 
 - `jsx: preserve` — JSX left as-is for Next.js SWC/Babel to transform
 - `incremental: true` — speeds up repeated `tsc` runs during development
 - `dom.iterable` in `lib` — includes DOM iteration APIs (e.g., `NodeList.forEach`)
-- Includes `next-env.d.ts` for Next.js generated types
+- `allowJs: true` — JavaScript files allowed alongside TypeScript
+- Add `next-env.d.ts` to your own `include` for Next.js generated types
 
 ## Extending Presets
 

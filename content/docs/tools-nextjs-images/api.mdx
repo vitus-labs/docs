@@ -7,8 +7,8 @@ description: Complete API reference for @vitus-labs/tools-nextjs-images.
 
 ```tsx
 withOptimizedImages(config?: Partial<OptimizedImagesConfig>):
-  (nextConfig?: NextConfig, nextComposePlugins?: NextComposePlugins) =>
-    NextConfig & { webpack: Function }
+  (nextConfig?: NextConfig, nextComposePlugins?: { phase?: string }) =>
+    NextConfig & { webpack: (config, options) => Configuration }
 ```
 
 Curried factory function. First call configures image optimization, second call wraps Next.js config.
@@ -26,12 +26,28 @@ export default withImages({ reactStrictMode: true })
 
 The returned config includes a `webpack` function that:
 
-1. Detects build phase (production, export, development)
-2. Removes Next.js built-in image processing rules
-3. Detects installed optimizer packages
-4. Registers file/url/img loaders for each handled image format
-5. Adds resource query handlers (`?webp`, `?lqip`, `?sprite`, etc.)
-6. Chains with user's existing `webpack` function if present
+1. Throws if Next.js doesn't pass `defaultLoaders` (Next.js < 5)
+2. Detects installed optimizer packages (memoized per project root)
+3. Detects build phase (production, export, development)
+4. Prints a warning on the server compilation if `optimizeImages` is on but no optimizer is installed
+5. Excludes image types from Next.js' built-in CSS-issued `static/media/` image rule
+6. Registers responsive/img/webp/file loaders for each handled image format
+7. Adds resource query handlers (`?webp`, `?lqip`, `?sprite`, etc.)
+8. Chains with user's existing `webpack` function if present
+
+Creating the config while `process.env.TURBOPACK` is set prints a one-time warning — Turbopack never calls this `webpack` function, so run Next with `--webpack`.
+
+### NextConfig
+
+```tsx
+interface NextConfig {
+  assetPrefix?: string
+  /** Directory optimizer packages are resolved from (defaults to process.cwd()) */
+  overwriteImageLoaderPaths?: string
+  webpack?: (config: Configuration, options: WebpackOptions) => Configuration
+  [key: string]: unknown
+}
+```
 
 ## OptimizedImagesConfig
 
@@ -59,6 +75,7 @@ interface OptimizedImagesConfig {
   responsive?: Record<string, unknown> & { adapter?: unknown }
   lqip?: Record<string, unknown>
   imageTrace?: Record<string, unknown>
+  [key: string]: unknown
 }
 ```
 
@@ -100,16 +117,16 @@ interface DetectedLoaders {
 }
 ```
 
-Detection uses `import.meta.resolve()` for ESM-compatible module resolution. PNG prefers `imagemin-optipng`, falls back to `imagemin-pngquant`. Responsive adapter prefers `sharp`, falls back to `jimp`.
+Detection resolves each package the way the project would (`createRequire` rooted at `overwriteImageLoaderPaths` or `process.cwd()`), which works with isolated installs (pnpm/bun), and falls back to this package's own resolution. Results are memoized per root. PNG prefers `imagemin-optipng`, falls back to `imagemin-pngquant`. Responsive adapter prefers `sharp`, falls back to `jimp`.
 
 ## Resource Query Handlers
 
-Each query registers a webpack rule with specific loaders:
+Each query becomes a `resourceQuery` rule inside every handled file type's `oneOf`. Queries are matched on parameter boundaries (`[?&]name` followed by `&`, `=`, `[`, `%5B` or the end), so `?webp` does not match `?webpage`. Queries marked `optimize: true` get the active optimizer loader (img-loader or webp-loader) appended. `?url`, `?inline`, `?include` and `?trace` also have a `&original` combination (either order) that skips optimization. The package's own loaders (`url-loader`, `file-loader`, `raw-loader`, `img-loader`) are resolved to absolute paths so they work with isolated installs.
 
 ### ?url
 
 ```tsx
-{ test: /\?url/, loaders: ['file-loader'], optimize: true }
+{ test: 'url', loaders: ['file-loader'], optimize: true }
 ```
 
 Forces file URL output regardless of `inlineImageLimit`.
@@ -117,7 +134,7 @@ Forces file URL output regardless of `inlineImageLimit`.
 ### ?inline
 
 ```tsx
-{ test: /\?inline/, loaders: ['url-loader'], optimize: true }
+{ test: 'inline', loaders: ['url-loader'], optimize: true }
 ```
 
 Forces data URI inlining regardless of file size.
@@ -125,7 +142,7 @@ Forces data URI inlining regardless of file size.
 ### ?include
 
 ```tsx
-{ test: /\?include/, loaders: ['raw-loader'], optimize: true }
+{ test: 'include', loaders: ['raw-loader'], optimize: true }
 ```
 
 Returns raw file contents as a string.
@@ -133,7 +150,7 @@ Returns raw file contents as a string.
 ### ?original
 
 ```tsx
-{ test: /\?original/, loaders: ['url-loader'], optimize: false }
+{ test: 'original', loaders: ['url-loader'], optimize: false }
 ```
 
 Skips all optimization — returns file as-is.
@@ -141,67 +158,63 @@ Skips all optimization — returns file as-is.
 ### ?lqip
 
 ```tsx
-{ test: /\?lqip/, loaders: ['lqip-export-loader', 'lqip-loader', 'url-loader'], optimize: false }
+{ test: 'lqip', loaders: ['lqip-export-loader', 'lqip-loader', 'url-loader'], optimize: false }
 ```
 
-Returns `{ src, preSrc }` where `preSrc` is a tiny base64 placeholder.
+The default export is `preSrc` (a tiny base64 placeholder), with lqip-loader's output properties (`src`, `preSrc`, …) attached. The `lqip` options are merged into lqip-loader's options.
 
 ### ?lqip-colors
 
 ```tsx
-{ test: /\?lqip-colors/, loaders: ['lqip-export-loader', 'lqip-loader', 'url-loader'], optimize: false }
+{ test: 'lqip-colors', loaders: ['lqip-export-loader', 'lqip-loader', 'url-loader'], optimize: false }
 ```
 
-Returns `{ palette }` with extracted color data.
+The default export is the extracted `palette` (lqip-loader runs with `{ base64: false, palette: true }`).
 
 ### ?trace
 
 ```tsx
-{ test: /\?trace/, loaders: ['image-trace-loader', 'url-loader'], optimize: true }
+{ test: 'trace', loaders: ['image-trace-loader', 'url-loader'], optimize: true }
 ```
 
-Returns an SVG trace outline as a data URI.
+Generates an SVG trace outline via image-trace-loader (options from `imageTrace`).
 
 ### ?webp
 
 ```tsx
-{ test: /\?webp/, loaders: ['url-loader', 'webp-loader'], optimize: true }
+{ resourceQuery: 'webp', use: ['url-loader' /* mimetype image/webp */, 'webp-loader'] }
 ```
 
-Converts JPEG/PNG to WebP format.
+Converts an image to WebP. Registered on the JPEG/PNG/SVG/GIF rule only when `'webp'` is in `handleImages`. The output name gets a `.webp` suffix (`[ext].webp`, or `webp` when `removeOriginalExtension` is `true`).
 
 ### ?sprite
 
 ```tsx
-{ test: /\?sprite/, loaders: ['svg-sprite-loader'], optimize: varies }
+{ resourceQuery: 'sprite', use: ['svg-sprite-loader', /* + img-loader when imagemin-svgo is installed and optimizing */] }
 ```
 
-Generates SVG sprite symbol. If optimization is enabled, chains with img-loader.
+Generates an SVG sprite symbol exported as a React component (custom runtime generator). Only registered when `svg-sprite-loader` is installed; `svgSpriteLoader` options are forwarded.
 
-### ?size=N,N,N
+### ?resize / ?size / ?sizes[]
 
 ```tsx
-{ test: /\?size/, loaders: ['responsive-loader'], optimize: false }
+{ test: '(?:resize|sizes?)', loaders: ['responsive-loader'], optimize: false }
 ```
 
-Generates multiple image sizes for responsive `<img srcset>`.
+Generates multiple image sizes for responsive `<img srcset>` (e.g. `?resize&sizes[]=300&sizes[]=600`). Output name defaults to `[name]-[width]-[hash].[ext]`; the `responsive` options are merged in, and the `adapter` is auto-detected (`sharp`) when not set.
 
 ## Output Path Logic
 
-### Client Bundles
-
 ```
-publicPath: `${assetPrefix}/_next/static/${imagesFolder}/`
-outputPath: `static/${imagesFolder}/`
-```
-
-### Server Bundles
-
-```
-outputPath: `../static/${imagesFolder}/`
+publicPath: imagesPublicPath
+         ?? `${assetPrefix}/_next/static/${imagesFolder}/`   // when assetPrefix is set
+         ?? `/_next/static/${imagesFolder}/`
+outputPath: imagesOutputPath
+         ?? `static/${imagesFolder}/`      // client bundles
+         ?? `../static/${imagesFolder}/`   // server bundles
 ```
 
-The `assetPrefix` is read from Next.js config and prepended to public paths.
+The `assetPrefix` is read from the Next.js config (a trailing `/` is handled). url-loader uses the same paths with `limit: inlineImageLimit` and file-loader as the fallback.
 
 ## Exports
 
@@ -210,6 +223,7 @@ import withOptimizedImages from '@vitus-labs/tools-nextjs-images'
 
 import type {
   DetectedLoaders,
+  NextConfig,
   OptimizedImagesConfig,
 } from '@vitus-labs/tools-nextjs-images'
 ```

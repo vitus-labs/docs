@@ -11,12 +11,22 @@ description: Rollup-based build tool for library packages — the predecessor to
 @vitus-labs/tools-rollup
 ```
 
+## Requirements
+
+- **Node.js** `>= 22` (declared in `engines`).
+- **Peer dependency:** `typescript` `^5.0.0 || ^6.0.0`.
+
+<Callout type="warn">
+TypeScript 7 is not supported. The TypeScript plugins this package uses (`rollup-plugin-typescript2`, `ts-patch`) rely on the TypeScript JavaScript API, which TypeScript 7 no longer ships. Use [`tools-rolldown`](/docs/tools-rolldown) with TypeScript 7.
+</Callout>
+
 ## Quick Start
 
 ```json
 {
   "scripts": {
-    "build": "vl_build"
+    "build": "vl_build",
+    "dev": "vl_build-watch"
   }
 }
 ```
@@ -30,13 +40,17 @@ bun run build
 | Feature | tools-rollup | tools-rolldown |
 |---------|-------------|----------------|
 | Bundler | Rollup v4 | Rolldown v1 (Rust) |
-| CLI command | `vl_build` | `vl_rolldown_build` |
+| CLI commands | `vl_build`, `vl_build-watch` | `vl_rolldown_build`, `vl_rolldown_build-watch` |
 | TypeScript | rollup-plugin-typescript2 + ts-patch | Built-in Rolldown TS |
+| TypeScript peer | `^5.0.0 \|\| ^6.0.0` (no TS 7) | none — works with TS 7 |
 | Type generation | @microsoft/api-extractor | rolldown-plugin-dts |
-| Dependencies | ~15 | ~6 |
+| Runtime dependencies | 13 | 5 |
 | Path transforms | typescript-transform-paths | Rolldown native |
+| Subpath exports (`./sub`) | Root `"."` entry only | Every subpath, with shared chunks |
+| Configurable `sourcemap` | No (always on) | Yes |
+| `entries`, `bundleAll`, `copyFiles`, `banner`, `footer`, `alias`, `plugins` | No | Yes |
 
-Both tools share the same configuration format (`build` key in `vl-tools.config.mjs`) and produce identical output formats.
+Both tools read the `build` key of `vl-tools.config.mjs` and derive their outputs from `package.json` the same way, but the option sets differ — see [Configuration](#configuration).
 
 ## CLI Commands
 
@@ -50,7 +64,7 @@ vl_build
 
 ### vl_build-watch
 
-Watch mode (development):
+Watch mode (development) — rebuilds every variant on change using Rollup's watcher. Stop with `Ctrl+C`.
 
 ```bash
 vl_build-watch
@@ -58,39 +72,63 @@ vl_build-watch
 
 ## Configuration
 
-Same config shape as `tools-rolldown` — uses the `build` key in `vl-tools.config.mjs`:
+Uses the `build` key in `vl-tools.config.mjs`. Config files cascade from the current directory upward and are deep-merged (closest file wins; arrays replace defaults):
 
 ```js
 // vl-tools.config.mjs
 export default {
   build: {
-    sourceDir: 'src',
-    outputDir: 'lib',
-    typescript: true,
-    replaceGlobals: true,
-    filesize: true,
-    visualise: {
+    sourceDir: 'src',           // Source directory (default: 'src')
+    outputDir: 'lib',           // Directory cleaned before each build (default: 'lib')
+    typesDir: 'lib/types',      // Where tsc emits intermediate declarations (default: 'lib/types')
+    typescript: true,           // Compile with TypeScript + roll up .d.ts (default: true)
+    replaceGlobals: true,       // Inject platform globals (default: true)
+    filesize: true,             // Show file sizes in console (default: true)
+    visualise: {                // Bundle visualization, or `false` to disable
       template: 'network',
       gzipSize: true,
       outputDir: 'analysis',
     },
+    external: ['react/jsx-runtime'],  // Extra externals (replaces the default list)
   },
 }
 ```
 
-## Plugin Pipeline
+See the [API reference](/docs/tools-rollup/api) for every option and its default.
 
-The Rollup build uses a 7-plugin pipeline:
+## Output Format Detection
+
+| `package.json` field | Format | Platform |
+|---|---|---|
+| `exports` (`import`) | ESM | universal |
+| `exports` (`require`) | CJS | universal |
+| `exports` (`node`) | ESM | node |
+| `exports` (`default`) | ESM | universal |
+| `main` | CJS, or ESM with `"type": "module"` | universal |
+| `module` | ESM | universal |
+| `react-native` | ESM (only if different from `module`) | native |
+| `browser` (object map) | same as mapped field | browser |
+| `umd:main` | UMD | — |
+| `unpkg` | UMD, minified | — |
+
+- `exports` is read only when `"type": "module"`. It may be a string, a conditions object, or a subpath map — in which case only the root `exports["."]` entry is built. Nested conditions such as `import: { types, default }` resolve to their `default`.
+- The `require` condition always produces CommonJS, even in ESM-only packages.
+- Variants writing the same file in the same format are built once.
+- `browser` only produces builds for its object form with `"./…": "./…"` string values; `false` values and the string form are ignored.
+
+## Plugin Pipeline
 
 | Order | Plugin | Condition | Purpose |
 |-------|--------|-----------|---------|
-| 1 | `@rollup/plugin-node-resolve` | Always | Resolve npm modules |
+| 1 | `@rollup/plugin-node-resolve` | Always | Resolve modules with platform-specific extensions |
 | 2 | `rollup-plugin-typescript2` | `typescript: true` | TypeScript compilation with ts-patch |
-| 3 | `rollup-plugin-api-extractor` | When types needed | Consolidate `.d.ts` files |
+| 3 | `rollup-plugin-api-extractor` | `typescript: true` and a types path in `package.json` (first build only) | Roll up `.d.ts` files |
 | 4 | `@rollup/plugin-replace` | `replaceGlobals: true` | Inject platform constants |
-| 5 | `rollup-plugin-visualizer` | When `visualise` set | Bundle visualization |
+| 5 | `rollup-plugin-visualizer` | `visualise` not `false` | Bundle visualization |
 | 6 | `@rollup/plugin-terser` | Production env | Minification |
-| 7 | `rollup-plugin-filesize` | `filesize: true` | Console size reporting |
+| 7 | `filesize` (from `@vitus-labs/tools-core`) | `filesize: true` | Console size reporting |
+
+The TypeScript, replace and terser plugins are loaded lazily, only when a build needs them.
 
 ### TypeScript Compilation
 
@@ -101,7 +139,7 @@ Uses `ts-patch` compiler with two transforms:
 
 ### Type Generation
 
-Uses `@microsoft/api-extractor` to consolidate all `.d.ts` files into a single rolled-up declaration file. Only the first build variant generates types.
+Uses `@microsoft/api-extractor` to consolidate the declarations emitted into `typesDir` (entry `typesDir/index.d.ts`) into a single rolled-up file at the path from `package.json` — `exports["."].types` (also nested under `import`/`require`/`default`), `types` or `typings`. Only the first build variant generates types.
 
 ## Output Formats
 
@@ -113,12 +151,24 @@ Uses `@microsoft/api-extractor` to consolidate all `.d.ts` files into a single r
 
 ## Platform Globals
 
-Same as `tools-rolldown` — injects `__VERSION__`, `__WEB__`, `__NATIVE__`, `__BROWSER__`, `__NODE__`, `__CLIENT__` based on platform.
+Same as [`tools-rolldown`](/docs/tools-rolldown#platform-globals) — injects `__VERSION__`, `__WEB__`, `__NATIVE__`, `__BROWSER__`, `__NODE__`, `__CLIENT__` based on platform, plus `process.env.NODE_ENV` for production builds. Type declarations:
+
+```json
+{
+  "compilerOptions": {
+    "types": ["@vitus-labs/tools-rollup/global"]
+  }
+}
+```
+
+## External Dependencies
+
+`dependencies`, `peerDependencies` and `optionalDependencies` are external, including their deep imports, plus anything in `external`.
 
 ## Build Pipeline
 
-Builds execute sequentially (not in parallel). The pipeline is determined from `package.json` fields following the same logic as `tools-rolldown`:
+Builds execute sequentially (not in parallel):
 
-1. `exports` field (preferred) → determines format and platform per condition
-2. `main`/`module`/`react-native` fields (fallback)
-3. `browser` field → separate build variant if differs from `main`
+1. Clean `outputDir`
+2. Build each variant from `package.json` with Rollup
+3. The first variant also rolls up the declarations

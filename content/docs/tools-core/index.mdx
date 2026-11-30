@@ -11,6 +11,10 @@ description: Shared configuration loader, file discovery, and package metadata f
 @vitus-labs/tools-core
 ```
 
+### Requirements
+
+- Node.js `>= 22` (the package is ESM-only and uses top-level `await`)
+
 ## How It Works
 
 Every tool in the ecosystem (`tools-rolldown`, `tools-storybook`, `tools-nextjs`, etc.) calls `VL_CONFIG(key)` to load its configuration. The system:
@@ -18,7 +22,7 @@ Every tool in the ecosystem (`tools-rolldown`, `tools-storybook`, `tools-nextjs`
 1. Searches upward from `process.cwd()` for `vl-tools.config.mjs` files
 2. Deep-merges all found configs (root-level first, closest wins)
 3. Returns a config object scoped to the requested key
-4. Each tool merges the result with its own base defaults
+4. Each tool merges its own base defaults underneath the result (your values win)
 
 ```
 monorepo/
@@ -49,9 +53,13 @@ export default {
     headers: true,
     transpilePackages: ['@my-org/ui'],
   },
-  storybook: {
+  stories: {
     // tools-storybook config
-    stories: ['src/**/*.stories.tsx'],
+    port: 6006,
+  },
+  atlas: {
+    // tools-atlas config
+    workspaces: ['packages/*'],
   },
   favicon: {
     // tools-favicon config
@@ -64,10 +72,11 @@ Each key corresponds to a tool's `CONFIG_KEY`:
 
 | Key | Tool Package |
 |-----|-------------|
-| `build` | `tools-rolldown`, `tools-rollup` |
+| `build` | `tools-rolldown`, `tools-rollup` (also read by `tools-mcp`) |
 | `next` | `tools-nextjs` |
-| `storybook` | `tools-storybook` |
+| `stories` | `tools-storybook` |
 | `favicon` | `tools-favicon` |
+| `atlas` | `tools-atlas` |
 
 ## Pre-Resolved Constants
 
@@ -87,11 +96,13 @@ PKG.main            // 'lib/index.cjs'
 PKG.module          // 'lib/index.js'
 PKG.exports         // { import, require, types }
 PKG.browser         // browser field (string | object)
-PKG.bundleName      // UMD global name (camelCase of package name)
-PKG.externalDependencies  // [...dependencies, ...peerDependencies]
+PKG.bundleName      // UMD global name, e.g. '@my-org/my-lib' → 'myOrgMyLib'
+PKG.externalDependencies  // RegExp[] built from dependency names
 ```
 
-`externalDependencies` is the union of all `dependencies` and `peerDependencies` keys — used by bundlers to mark packages as external.
+`externalDependencies` covers every key of `dependencies`, `peerDependencies` and `optionalDependencies`. Each name is converted with [`expandExternal()`](#expandexternal) into a RegExp that matches the package **and its deep imports** (`echarts` also matches `echarts/core`) — used by bundlers to mark packages as external.
+
+`bundleName` is always a valid JS identifier: any run of non-identifier characters (`@`, `/`, `-`, `.`) acts as a separator, a leading digit is prefixed with `_`, and a missing `name` falls back to `'bundle'`.
 
 ### TS_CONFIG
 
@@ -114,10 +125,12 @@ Factory function that loads and merges cascading `vl-tools.config.mjs` files:
 import { VL_CONFIG } from '@vitus-labs/tools-core'
 
 const buildConfig = VL_CONFIG('build')
-// Returns: { config: { ...merged config for 'build' key }, merge: fn }
+// Returns: { config, get, merge } for the 'build' key
+
+buildConfig.get('sourceDir', 'src') // read a dot-path with a default
 
 const merged = buildConfig.merge(baseDefaults)
-// Returns: { config: { ...deep merged result } }
+// Returns: { config, get, merge } — user values override baseDefaults
 ```
 
 ## Utility Functions
@@ -148,7 +161,7 @@ const tsconfigPath = findFile('tsconfig.json')
 
 ### loadFileToJSON()
 
-Reads and parses a JSON file:
+Finds a JSON file by walking up from `process.cwd()` and parses it. Returns `{}` when the file is missing or invalid:
 
 ```tsx
 import { loadFileToJSON } from '@vitus-labs/tools-core'
@@ -158,23 +171,24 @@ const pkg = loadFileToJSON('package.json')
 
 ### loadConfigParam()
 
-Loads a specific key from a JSON config file:
+Curried reader for dot-path keys in a JSON config file. The parsed file is cached per working directory:
 
 ```tsx
 import { loadConfigParam } from '@vitus-labs/tools-core'
 
-const compilerOptions = loadConfigParam('tsconfig.json', 'compilerOptions')
+const readTsConfig = loadConfigParam('tsconfig.json')
+const target = readTsConfig('compilerOptions.target', 'ES2022')
 ```
 
 ### loadVLToolsConfig()
 
-Loads and merges all `vl-tools.config.mjs` files from `process.cwd()` upward:
+Loads and merges all `vl-tools.config.mjs` files from `process.cwd()` upward and resolves to a fresh accessor with the same shape as `VL_CONFIG` (useful when the cwd changed after import):
 
 ```tsx
 import { loadVLToolsConfig } from '@vitus-labs/tools-core'
 
-const fullConfig = await loadVLToolsConfig()
-// { build: { ... }, next: { ... }, storybook: { ... } }
+const getConfig = await loadVLToolsConfig()
+const build = getConfig('build').config
 ```
 
 ### swapGlobals()
@@ -188,16 +202,27 @@ swapGlobals({ react: 'React', 'react-dom': 'ReactDOM' })
 // { React: 'react', ReactDOM: 'react-dom' }
 ```
 
-## Internal Utilities
+### expandExternal()
 
-These are used internally but available for advanced use:
+Turns a bare package name into a RegExp that matches the package and its subpaths. RegExp inputs pass through unchanged:
 
-| Function | Description |
-|----------|-------------|
-| `get(obj, path)` | Deep property access by dot-notation path |
-| `deepMerge(target, source)` | Recursive object merge (arrays replaced, objects merged) |
-| `findFileUp(name, dir?)` | Walk up directories looking for a file |
-| `loadModuleAsync(path)` | Dynamic ESM import with error handling |
+```tsx
+import { expandExternal } from '@vitus-labs/tools-core'
+
+expandExternal('echarts') // /^echarts(\/|$)/ — matches 'echarts' and 'echarts/core'
+expandExternal(/^lodash/) // returned as-is
+```
+
+### filesize()
+
+Dependency-free Rollup/Rolldown plugin that logs the raw and gzip size of every emitted chunk (used by `tools-rolldown` and `tools-rollup` when `filesize: true`). Sizes are measured on the bytes actually emitted:
+
+```tsx
+import { filesize } from '@vitus-labs/tools-core'
+
+plugins: [filesize({ name: chalk.bold, value: chalk.dim })]
+// logs:  index.js 12.34 kB · 4.21 kB gzip
+```
 
 ## Cascading Config Resolution
 
@@ -207,10 +232,10 @@ The config system walks from `process.cwd()` toward the filesystem root:
 /Users/me/monorepo/packages/my-lib/  ← cwd
 /Users/me/monorepo/packages/         ← checked
 /Users/me/monorepo/                  ← checked (root config found)
-/Users/me/                           ← stops at git root or filesystem root
+/Users/me/                           ← keeps walking up to the filesystem root
 ```
 
-All found `vl-tools.config.mjs` files are loaded and deep-merged. Root-level values are applied first, then closer configs override:
+All found `vl-tools.config.mjs` files are loaded and deep-merged. Root-level values are applied first, then closer configs override (an explicit `undefined` never overrides an inherited value):
 
 ```js
 // monorepo/vl-tools.config.mjs (root)
@@ -230,6 +255,8 @@ export default {
 ```tsx
 import {
   defineConfig,
+  expandExternal,
+  filesize,
   findFile,
   loadFileToJSON,
   loadConfigParam,
@@ -239,4 +266,9 @@ import {
   VL_CONFIG,
   TS_CONFIG,
 } from '@vitus-labs/tools-core'
+import type { FilesizeOptions } from '@vitus-labs/tools-core'
 ```
+
+<Callout type="warn">
+`PKG`, `VL_CONFIG` and `TS_CONFIG` are computed at module load time using top-level `await`. Importing this package has side effects: it reads `package.json`, `tsconfig.json` and every `vl-tools.config.mjs` relative to `process.cwd()`.
+</Callout>

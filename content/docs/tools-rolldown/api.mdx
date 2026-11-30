@@ -3,19 +3,29 @@ title: API Reference
 description: Complete API reference for @vitus-labs/tools-rolldown.
 ---
 
+## CLI
+
+| Command | Description |
+|---------|-------------|
+| `vl_rolldown_build` | Production build — runs `runBuild()` |
+| `vl_rolldown_build-watch` | Watch mode — rebuilds the JS bundles on change (no declarations, no `copyFiles`) |
+
 ## runBuild()
 
 ```tsx
 runBuild(): Promise<void>
 ```
 
-Orchestrates the complete build pipeline. Reads configuration, generates build variants, and executes each sequentially.
+Orchestrates the complete build pipeline. Reads configuration, generates build variants, and executes them sequentially.
 
 **Steps:**
-1. Clean output directory (`rimraf`)
-2. Create build pipeline from `package.json` fields
-3. Execute each build with Rolldown
-4. Report file sizes and generate visualization
+1. Clean `outputDir`
+2. Create build pipeline from `package.json` fields (or `entries`)
+3. Build JS bundles with Rolldown — variants sharing format/env/platform/extension are built together with shared `_chunks/`
+4. Copy `copyFiles`
+5. Generate declarations with `rolldown-plugin-dts`
+
+File sizes and visualization reports are produced by plugins during step 3.
 
 ```tsx
 import { runBuild } from '@vitus-labs/tools-rolldown'
@@ -27,22 +37,20 @@ await runBuild()
 
 ```tsx
 interface BuildConfig {
-  sourceDir: string              // Input directory (default: 'src')
-  outputDir: string              // Output directory (default: 'lib')
-  typesDir: string               // Types output directory (default: 'lib/types')
+  sourceDir: string              // Source directory (default: 'src')
+  outputDir: string              // Directory cleaned before the build (default: 'lib')
   typescript: boolean            // Generate .d.ts files (default: true)
   replaceGlobals: boolean        // Inject platform globals (default: true)
   filesize: boolean              // Show file size stats (default: true)
+  sourcemap: boolean | 'inline' | 'hidden'  // JS sourcemaps (default: true)
   visualise: {
-    template: string             // 'network' | 'treemap' | 'sunburst'
+    template: string             // rollup-plugin-visualizer template (default: 'network')
     gzipSize: boolean            // Show gzip sizes
-    outputDir: string            // Analysis output dir (default: 'analysis')
+    outputDir: string            // Report dir next to each output (default: 'analysis')
   } | false
   extensions: string[]           // File extensions to resolve
-  include: string[]              // Include patterns
-  external: string[]             // Additional external packages
-  exclude: string[]              // Exclude patterns
-  globals: Record<string, string>  // UMD global variable mappings
+  external: (string | RegExp)[]  // Additional externals (replaces the default list)
+  globals: Record<string, string>  // UMD/IIFE globals as { GlobalName: 'module-id' }
 
   // Advanced build options
   entries?: Array<{              // Explicit entries (bypasses package.json)
@@ -53,7 +61,7 @@ interface BuildConfig {
     platform?: 'universal' | 'browser' | 'node' | 'native'
   }>
   bundleAll?: boolean            // Bundle all deps, no externals (default: false)
-  copyFiles?: Array<{            // Copy static files post-build
+  copyFiles?: Array<{            // Copy static files post-build (recursive)
     from: string
     to: string
   }>
@@ -70,33 +78,21 @@ interface BuildConfig {
 {
   sourceDir: 'src',
   outputDir: 'lib',
-  typesDir: 'lib/types',
   typescript: true,
   replaceGlobals: true,
-  filesize: true,
   visualise: {
     template: 'network',
     gzipSize: true,
     outputDir: 'analysis',
   },
+  filesize: true,
+  sourcemap: true,
   extensions: ['.json', '.js', '.jsx', '.ts', '.tsx', '.es6', '.es', '.mjs'],
-  include: ['src'],
   external: ['react/jsx-runtime'],
-  exclude: [
-    'lib',
-    'node_modules/**',
-    '**/__tests__/**',
-    '**/__specs__/**',
-    '**/__stories__/**',
-    '*.test.*',
-    '*.spec.*',
-    '*.stories.*',
-    'stories.*',
-    '*.story.*',
-  ],
   globals: {
     react: 'React',
     ReactDOM: 'react-dom',
+    styled: 'styled-components',
   },
   entries: undefined,
   bundleAll: false,
@@ -108,26 +104,39 @@ interface BuildConfig {
 }
 ```
 
+Your `vl-tools.config.mjs` `build` object is deep-merged over these defaults: nested objects (`visualise`, `globals`) merge key by key, arrays (`external`, `extensions`, `plugins`) replace the default.
+
+`globals` is inverted before it is passed to Rolldown's `output.globals`, so each entry is written as `GlobalName: 'module-id'`.
+
 ## Build Pipeline Generation
 
-The pipeline is generated from `package.json` fields:
+The pipeline is generated from `package.json` fields (unless `entries` is set):
 
 ### exports Field Processing
+
+Read only when `"type": "module"`. Supports a string, a conditions object, or a subpath map (`"."`, `"./sub"`).
 
 | Condition Key | Output Format | Platform |
 |---------------|--------------|----------|
 | `import` | `'es'` | `'universal'` |
 | `require` | `'cjs'` | `'universal'` |
 | `node` | `'es'` | `'node'` |
-| `default` | `'es'` | `'universal'` |
+| `default` | `'es'` (only without `import`) | `'universal'` |
 
-### Fallback Fields
+Nested conditions are flattened (`default` → `import` → `require`). Wildcard subpaths are skipped with a warning.
 
-| Field | Output Format | Platform |
-|-------|--------------|----------|
-| `main` | Inferred from extension (`.cjs` → CJS, `.js` with `type: "module"` → ESM) | `'universal'` |
-| `module` | `'es'` | `'universal'` |
-| `react-native` | `'es'` | `'native'` |
+### Other Fields
+
+| Field | Output Format | Env | Platform |
+|-------|--------------|-----|----------|
+| `main` | `'es'` with `type: "module"`, otherwise `'cjs'` | development | `'universal'` |
+| `module` | `'es'` | development | `'universal'` |
+| `react-native` | `'es'` (only if different from `module`) | development | `'native'` |
+| `umd:main` | `'umd'` | development | — |
+| `unpkg` | `'umd'` | production | — |
+| `browser` (object map) | same as the mapped field | — | `'browser'` |
+
+Variants that resolve to the same file, format, platform and env are de-duplicated.
 
 ### Build Variant Shape
 
@@ -137,22 +146,21 @@ interface BuildVariant {
   format: 'es' | 'cjs' | 'umd' | 'iife'
   env: 'development' | 'production'
   platform: 'universal' | 'browser' | 'node' | 'web' | 'native'
-  input?: string         // Per-entry input (overrides sourceDir)
-  typesFilePath?: string // Only first build gets DTS
+  input?: string         // Per-entry input (otherwise sourceDir)
 }
 ```
 
 ## Plugin Pipeline
 
-Each build uses these plugins (in order):
+Rolldown handles TypeScript, module resolution and global replacement natively (`resolve.extensions`, `transform.define`). Plugins added per build:
 
 | Plugin | Condition | Purpose |
 |--------|-----------|---------|
-| `nodeResolve` | Always | Resolves npm modules with platform-specific extensions |
-| `rolldown-plugin-dts` | When `typesFilePath` set | Generates rolled-up `.d.ts` file |
-| `replace` | When `replaceGlobals: true` | Injects platform constants |
-| `visualizer` | When `visualise` configured | Bundle composition HTML |
-| `filesize` | When `filesize: true` | Console file size reporting |
+| `rollup-plugin-visualizer` | `visualise` not `false` | Bundle composition HTML |
+| `filesize` (from `@vitus-labs/tools-core`) | `filesize: true` | Console file size reporting (gzip of emitted bytes) |
+| your `plugins` | always | Appended after the built-ins |
+
+Declarations are built in separate Rolldown calls with `rolldown-plugin-dts` (`emitDtsOnly`, no sourcemaps).
 
 ## Platform-Specific Extensions
 
@@ -164,57 +172,46 @@ For platform `"browser"`, the resolver checks (in order):
 .json, .js, .jsx, .ts, .tsx, .es6, .es, .mjs
 ```
 
-Same pattern applies to `node`, `web`, and `native` platforms.
+Same pattern applies to `node`, `web`, and `native` platforms. `universal` uses only the base extensions.
 
 ## Output Configuration
 
-### ESM Output
+Common to every build:
 
 ```tsx
 {
-  format: 'es',
-  sourcemap: true,
-  esModule: true,
-}
-```
-
-### CJS Output
-
-```tsx
-{
-  format: 'cjs',
-  exports: 'named',
-  sourcemap: true,
-  esModule: true,
-  interop: 'compat',
-}
-```
-
-### UMD Output
-
-```tsx
-{
-  format: 'umd',
-  exports: 'named',
-  name: PKG.bundleName,   // camelCase package name
+  format,                          // 'es' | 'cjs' | 'umd' | 'iife'
   globals: swapGlobals(CONFIG.globals),
-  sourcemap: true,
-}
-```
-
-### IIFE Output
-
-```tsx
-{
-  format: 'iife',
-  exports: 'named',
-  name: PKG.bundleName,
-  sourcemap: true,
+  sourcemap: CONFIG.sourcemap,     // node_modules sources are ignore-listed
+  exports: 'named',                // cjs, umd, iife only
+  name: PKG.bundleName,            // umd, iife only — camelCase package name
   esModule: true,
+  minify: env === 'production',
+  banner: CONFIG.banner,
+  footer: CONFIG.footer,
 }
 ```
+
+Input side: `platform` maps to Rolldown's `'node'`, `'browser'` or `'neutral'`; `tsconfig: 'tsconfig.json'` when `typescript` is on; `treeshake.moduleSideEffects: false`.
+
+## Global Type Definitions
+
+```json
+{
+  "compilerOptions": {
+    "types": ["@vitus-labs/tools-rolldown/global"]
+  }
+}
+```
+
+Declares `__BROWSER__`, `__WEB__`, `__NATIVE__`, `__NODE__` and `__CLIENT__` as globals (and on `Window`).
 
 ## Exports
+
+| Entry | Exports |
+|-------|---------|
+| `@vitus-labs/tools-rolldown` | `runBuild` |
+| `@vitus-labs/tools-rolldown/global` | Type declarations only |
 
 ```tsx
 import { runBuild } from '@vitus-labs/tools-rolldown'

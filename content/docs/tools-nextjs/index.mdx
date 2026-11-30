@@ -11,7 +11,10 @@ description: Next.js configuration wrapper with security headers, monorepo trans
 @vitus-labs/tools-nextjs
 ```
 
-**Peer dependency:** `next >= 14`
+### Requirements
+
+- Node.js `>= 22` (ESM-only)
+- Peer dependency: `next >= 14`
 
 ## Quick Start
 
@@ -21,7 +24,7 @@ import { withVitusLabs } from '@vitus-labs/tools-nextjs'
 
 export default withVitusLabs({
   // Your standard Next.js config
-  experimental: { ppr: true },
+  cacheComponents: true,
 })
 ```
 
@@ -34,9 +37,20 @@ This wraps your config with:
 
 ```tsx
 withVitusLabs(nextConfig?: NextConfig): NextConfig
+withVitusLabs(
+  nextConfig: (phase: string, ctx: { defaultConfig: NextConfig }) => NextConfig | Promise<NextConfig>,
+): (phase: string, ctx: { defaultConfig: NextConfig }) => Promise<NextConfig>
 ```
 
 Wraps a Next.js configuration with vitus-labs defaults. All standard Next.js properties are preserved.
+
+A [config function](https://nextjs.org/docs/app/api-reference/config/next-config-js) (sync or async) is also accepted — `withVitusLabs` then returns an async function that applies the defaults to whatever your function returns:
+
+```tsx
+export default withVitusLabs((phase) => ({
+  // phase-dependent options
+}))
+```
 
 ### Merge Strategy
 
@@ -89,10 +103,13 @@ export default {
     // Disable all security headers
     headers: false,
 
-    // Override specific headers
+    // Override specific headers (others keep their defaults).
+    // Keys match case-insensitively; unknown keys are appended as new
+    // headers; `false`/`null` removes a default header.
     headers: {
       'Permissions-Policy': 'camera=(self), microphone=()',
-      'X-Frame-Options': 'DENY',
+      'Cross-Origin-Opener-Policy': 'same-origin',
+      'X-Frame-Options': false,
     },
 
     // Full control via callback
@@ -109,12 +126,15 @@ Also exported for standalone use:
 import { securityHeaders } from '@vitus-labs/tools-nextjs'
 
 // Returns Next.js headers format: [{ source: '/(.*)', headers: [...] }]
+const headers = securityHeaders()       // All defaults (config defaults to true)
 const headers = securityHeaders(true)   // All defaults
 const headers = securityHeaders(false)  // Empty array
 const headers = securityHeaders({       // Override specific
   'X-Frame-Options': 'DENY',
 })
 ```
+
+If the resolved header list is empty (e.g. every default removed), `securityHeaders()` returns `[]` rather than an entry with no headers.
 
 ## Configuration
 
@@ -139,7 +159,7 @@ export default {
 
 | Option | Type | Default | Description |
 |--------|------|---------|-------------|
-| `headers` | `boolean \| Record<string, string> \| (defaults) => SecurityHeader[]` | `true` | Security header configuration |
+| `headers` | `boolean \| Record<string, string \| false \| null> \| (defaults) => SecurityHeader[]` | `true` | Security header configuration |
 | `images` | `NextConfig['images']` | `{}` | Next.js image optimization |
 | `transpilePackages` | `string[]` | `[]` | Packages to transpile in monorepo |
 | `typescript` | `NextConfig['typescript']` | `{ ignoreBuildErrors: false }` | TypeScript build settings |
@@ -154,7 +174,7 @@ interface SecurityHeader {
 
 type HeadersConfig =
   | boolean
-  | Record<string, string>
+  | Record<string, string | false | null>
   | ((defaults: SecurityHeader[]) => SecurityHeader[])
 
 interface NextjsToolsConfig {
