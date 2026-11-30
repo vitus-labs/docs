@@ -5,11 +5,11 @@
  * Next.js parses route-segment config statically per file, so the
  * declarations have to be inlined here (not re-exported).
  */
+import { facts } from '@/lib/facts'
 import OpenGraphImage from './opengraph-image'
 
 export const dynamic = 'force-static'
-export const alt =
-  'Vitus Labs — Composable React engine. 15 packages, 4.82 KB CSS-in-JS engine, 170+ CSS props, 123 motion presets.'
+export const alt = `Vitus Labs — Composable React engine. ${facts.packages} packages, ${facts.stylerKb} KB CSS-in-JS engine, ${facts.hooks} hooks, ${facts.presets} motion presets.`
 export const size = { width: 1200, height: 630 }
 export const contentType = 'image/png'
 

@@ -1,35 +1,22 @@
-const PKGS = [
-  'core',
-  'styler',
-  'attrs',
-  'elements',
-  'rocketstyle',
-  'unistyle',
-  'coolgrid',
-  'hooks',
-  'connector-styler',
-  'connector-emotion',
-  'connector-styled-components',
-  'connector-native',
-  'kinetic',
-  'kinetic-presets',
-  'rocketstories',
-]
+import { UI_PACKAGES } from '@/lib/facts'
 
-export function Ticker() {
-  const items = PKGS.flatMap((p, i) => [
-    <span key={`p-${p}-${i}`} className="pkg">
+const run = (pass: string) =>
+  UI_PACKAGES.flatMap((p) => [
+    <span key={`${pass}-p-${p}`} className="pkg">
       @vitus-labs/{p}
     </span>,
-    <span key={`s-${p}-${i}`} className="acc">
+    <span key={`${pass}-s-${p}`} className="acc">
       ▽
     </span>,
   ])
+
+// Pure-CSS marquee (server component, zero JS). Duplicated run for a seamless loop.
+export function Ticker() {
   return (
-    <div className="vl-ticker">
+    <div className="vl-ticker" aria-hidden>
       <div className="vl-ticker-track">
-        {items}
-        {items}
+        {run('a')}
+        {run('b')}
       </div>
     </div>
   )
