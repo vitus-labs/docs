@@ -1,6 +1,6 @@
 ---
 title: State Hooks
-description: useControllableState, useToggle, usePrevious, useLatest.
+description: useControllableState, useToggle, usePrevious, useLatest, useLocalStorage.
 ---
 
 ## useControllableState
@@ -39,7 +39,7 @@ function Input({ value, defaultValue = '', onChange }) {
 
 `[T, (next: T | ((prev: T) => T)) => void]` — state value and setter function.
 
-The setter accepts either a direct value or an updater function (like `useState`).
+The setter accepts either a direct value or an updater function (like `useState`). Consecutive functional updates in the same event (`setValue(p => p + 1)` twice) compute from the latest value, in both controlled and uncontrolled mode. `onChange` fires in both modes.
 
 ---
 
@@ -148,3 +148,51 @@ function SearchInput({ onSearch }) {
 ### Returns
 
 `{ readonly current: T }` — ref object with latest value.
+
+---
+
+## useLocalStorage
+
+State synced with `localStorage`. SSR-safe, hydration-safe, and tolerant of private-mode / quota-exceeded errors.
+
+```tsx
+import { useLocalStorage } from '@vitus-labs/hooks'
+
+function ThemeSwitcher() {
+  const [theme, setTheme, clearTheme] = useLocalStorage('theme', 'light')
+
+  return (
+    <>
+      <button onClick={() => setTheme((t) => (t === 'light' ? 'dark' : 'light'))}>
+        Theme: {theme}
+      </button>
+      <button onClick={clearTheme}>Reset</button>
+    </>
+  )
+}
+```
+
+### Parameters
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| `key` | `string` | Storage key |
+| `initialValue` | `T` | Value used when the key is missing, on the server, and during hydration |
+
+### Returns
+
+`[T, (value: T | ((prev: T) => T)) => void, () => void]`
+
+| Index | Name | Description |
+|-------|------|-------------|
+| 0 | `value` | Current value (parsed from JSON) |
+| 1 | `setValue` | Write a new value or an updater function; serialized with `JSON.stringify` |
+| 2 | `remove` | Remove the entry and reset the value to `initialValue` |
+
+### Behavior
+
+- **Hydration-safe (2.9)** — built on `useSyncExternalStore`. The server and the hydrating client render `initialValue`, then React re-renders with the stored value straight after hydration, so there is no hydration mismatch. Client-only renders read storage on the first render.
+- **Synced** — every instance using the same key stays in sync, within the tab and across tabs (via the `storage` event).
+- **Fault-tolerant** — if a write fails (private mode, quota exceeded), the value is kept in memory and still shared between same-key instances. A malformed stored entry falls back to the last good value (or `initialValue`).
+- `setValue` and `remove` are no-ops on the server. Callback identities are stable; an inline-object `initialValue` does not cause re-subscription.
+- Web only — not exported on React Native.

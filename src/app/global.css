@@ -1,5 +1,3 @@
-/* Brand fonts — must precede tailwind/fumadocs to satisfy CSS @import ordering */
-@import url('https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap');
 @import 'tailwindcss';
 @import 'fumadocs-ui/css/neutral.css';
 @import 'fumadocs-ui/css/preset.css';
@@ -35,9 +33,9 @@
   --vl-accent: var(--vl-acid-d);
 
   /* Type */
-  --vl-font-display: 'Geist', ui-sans-serif, system-ui, -apple-system,
+  --vl-font-display: var(--font-geist), 'Geist', ui-sans-serif, system-ui, -apple-system,
     'Helvetica Neue', sans-serif;
-  --vl-font-mono: 'Geist Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+  --vl-font-mono: var(--font-geist-mono), 'Geist Mono', ui-monospace, 'SF Mono', Menlo, monospace;
 
   /* Radii */
   --vl-r-sm: 4px;
@@ -91,14 +89,6 @@
 .vl-landing .vl-mono {
   font-family: var(--vl-font-mono);
 }
-.vl-landing .vl-uppercase-tag {
-  font-family: var(--vl-font-mono);
-  font-size: 11px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--vl-fg-muted);
-}
-
 .vl-landing .vl-wordmark {
   font-family: var(--vl-font-mono);
   font-weight: 500;
@@ -109,66 +99,13 @@
 }
 
 /* ============= BUTTON ============= */
-.vl-landing .vl-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 14px 22px;
-  border-radius: 999px;
-  font-family: var(--vl-font-display);
-  font-weight: 500;
-  font-size: 15px;
-  border: 1px solid var(--vl-border);
-  background: transparent;
-  color: var(--vl-fg);
-  cursor: pointer;
-  text-decoration: none;
-  transition: all 0.18s ease;
-}
-.vl-landing .vl-btn:hover {
-  background: var(--vl-surface-2);
-  transform: translateY(-1px);
-}
-.vl-landing .vl-btn--primary {
-  background: var(--vl-accent);
-  color: var(--vl-ink-0);
-  border-color: var(--vl-accent);
-}
-.vl-landing .vl-btn--primary:hover {
-  background: var(--vl-acid-2);
-}
-.dark .vl-landing .vl-btn--primary:hover {
-  background: var(--vl-acid-2);
-}
-.vl-landing .vl-btn--ghost {
-  border-color: transparent;
-}
-.vl-landing .vl-btn--ghost:hover {
-  background: var(--vl-surface);
-}
-
-/* ============= CONTAINER (post-hero sections) ============= */
-.vl-landing .vl-container {
-  max-width: 1440px;
-  margin: 0 auto;
-  padding: 0 clamp(24px, 4vw, 64px);
-}
-
-/* ============= HERO — full-bleed ============= */
 .vl-landing .vl-hero {
   position: relative;
-  padding: 100px clamp(24px, 4vw, 64px) 80px;
+  padding: 100px clamp(16px, 4vw, 64px) 80px;
   min-height: calc(100vh - 64px);
   display: flex;
   align-items: center;
   overflow: hidden;
-}
-.vl-landing .vl-hero-content {
-  max-width: 1640px;
-  width: 100%;
-  margin: 0 auto;
-  position: relative;
-  z-index: 1;
 }
 .vl-landing .vl-hero-bg {
   position: absolute;
@@ -307,23 +244,6 @@
   mix-blend-mode: overlay;
 }
 
-.vl-landing .vl-hero-inner {
-  display: grid;
-  grid-template-columns: 1.1fr 0.9fr;
-  gap: 80px;
-  align-items: center;
-  position: relative;
-  width: 100%;
-  max-width: 1640px;
-  margin: 0 auto;
-}
-@media (max-width: 1100px) {
-  .vl-landing .vl-hero-inner {
-    grid-template-columns: 1fr;
-  }
-}
-
-/* ===== Verb slot — rotating word in headline ===== */
 .vl-landing .vl-verb-slot {
   display: inline-block;
   color: var(--vl-accent);
@@ -403,31 +323,6 @@
   }
 }
 
-.vl-landing .vl-hero-title {
-  font-size: clamp(48px, 6.5vw, 96px);
-  font-weight: 500;
-  letter-spacing: -0.04em;
-  line-height: 0.94;
-  margin: 0 0 32px;
-}
-.vl-landing .vl-hero-title em {
-  font-style: italic;
-  font-weight: 300;
-  color: var(--vl-accent);
-}
-
-.vl-landing .vl-hero-sub {
-  font-size: 20px;
-  line-height: 1.5;
-  color: var(--vl-fg-muted);
-  max-width: 580px;
-  margin: 0 0 40px;
-}
-.vl-landing .vl-hero-sub strong {
-  color: var(--vl-fg);
-  font-weight: 500;
-}
-
 .vl-landing .vl-hero-ctas {
   display: flex;
   gap: 12px;
@@ -435,35 +330,6 @@
   flex-wrap: wrap;
 }
 
-.vl-landing .vl-hero-stats {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 32px;
-  margin-top: 64px;
-  padding-top: 32px;
-  border-top: 1px solid var(--vl-border);
-}
-.vl-landing .vl-hero-stat .n {
-  font-family: var(--vl-font-display);
-  font-size: 40px;
-  font-weight: 500;
-  letter-spacing: -0.025em;
-  line-height: 1;
-}
-.vl-landing .vl-hero-stat .n em {
-  font-style: normal;
-  color: var(--vl-accent);
-}
-.vl-landing .vl-hero-stat .lbl {
-  margin-top: 8px;
-  font-family: var(--vl-font-mono);
-  font-size: 11px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--vl-fg-muted);
-}
-
-/* Hero visual — orbit */
 .vl-landing .vl-hero-visual {
   position: relative;
   aspect-ratio: 1 / 1;
@@ -994,333 +860,144 @@
 }
 
 /* ============= SECTION ============= */
-.vl-landing .vl-section {
-  padding: 80px 0;
-  position: relative;
-}
-.vl-landing .vl-section-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: end;
-  margin-bottom: 56px;
-  gap: 48px;
-}
-@media (max-width: 800px) {
-  .vl-landing .vl-section-head {
-    flex-direction: column;
-    align-items: start;
-  }
-}
-.vl-landing .vl-section-head .eyebrow {
-  font-family: var(--vl-font-mono);
-  font-size: 12px;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--vl-accent);
-  margin-bottom: 16px;
-}
-.vl-landing .vl-section-head h2 {
-  font-size: clamp(36px, 4.5vw, 64px);
-  font-weight: 500;
-  letter-spacing: -0.035em;
-  line-height: 1;
-  margin: 0;
-  max-width: 14ch;
-}
-.vl-landing .vl-section-head h2 em {
-  font-style: italic;
-  font-weight: 300;
-  color: var(--vl-accent);
-}
-.vl-landing .vl-section-head .right {
-  text-align: right;
-  color: var(--vl-fg-muted);
-  font-size: 16px;
-  line-height: 1.5;
-  max-width: 360px;
-}
-@media (max-width: 800px) {
-  .vl-landing .vl-section-head .right {
-    text-align: left;
-  }
-}
 
-/* ============= FEATURES ============= */
-.vl-landing .vl-features {
-  display: grid;
-  grid-template-columns: repeat(12, 1fr);
-  gap: 1px;
-  background: var(--vl-border);
-  border: 1px solid var(--vl-border);
-  border-radius: var(--vl-r-xl);
-  overflow: hidden;
-}
-.vl-landing .vl-feature {
-  background: var(--vl-bg);
-  padding: 40px;
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  position: relative;
-  overflow: hidden;
-  transition: background 0.3s;
-}
-.vl-landing .vl-feature:hover {
-  background: var(--vl-surface);
-}
-.vl-landing .vl-feature .glyph {
-  font-family: var(--vl-font-mono);
-  font-size: 24px;
-  color: var(--vl-accent);
-  line-height: 1;
-}
-.vl-landing .vl-feature h3 {
-  font-size: 22px;
-  font-weight: 500;
-  letter-spacing: -0.015em;
-  margin: 8px 0 0;
-}
-.vl-landing .vl-feature p {
-  color: var(--vl-fg-muted);
-  font-size: 15px;
-  line-height: 1.55;
-  margin: 0;
-}
-.vl-landing .vl-feature .meta {
+/* ============= UI-SYSTEM COMPANIONS =============
+   Layout, type, buttons and cards come from src/ui (rocketstyle + elements +
+   coolgrid, styled by styler). These are only the bits that are plain markup.
+*/
+.vl-landing :where(h1, h2, h3, h4, p, figure, figcaption) { margin: 0; }
+.vl-landing .vl-hero-tag { margin: 0 0 32px; align-self: flex-start; }
+
+/* Stagger reveal: armed only after hydration, below the fold. */
+.vl-stagger-armed [data-stagger-item] { opacity: 0; }
+
+/* Proof strip */
+.vl-landing .vl-size-row { display: flex; flex-direction: column; gap: 8px; width: 100%; }
+.vl-landing .vl-size-meta { display: flex; justify-content: space-between; gap: 12px; }
+
+/* Card bits */
+.vl-landing .vl-card-meta {
   margin-top: auto;
   padding-top: 24px;
-  font-family: var(--vl-font-mono);
-  font-size: 11px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--vl-fg-muted);
   display: flex;
   justify-content: space-between;
+  width: 100%;
 }
-.vl-landing .vl-f-span-4 {
-  grid-column: span 4;
-}
-@media (max-width: 900px) {
-  .vl-landing .vl-f-span-4 {
-    grid-column: span 12;
-  }
-}
-
-/* ============= DEMO ============= */
-.vl-landing .vl-demo {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 48px;
-  align-items: center;
-}
-@media (max-width: 1000px) {
-  .vl-landing .vl-demo {
-    grid-template-columns: 1fr;
-  }
-}
-.vl-landing .vl-demo-copy h2 {
-  font-size: clamp(32px, 4vw, 48px);
-  font-weight: 500;
-  letter-spacing: -0.03em;
-  line-height: 1.05;
-  margin: 16px 0 24px;
-}
-.vl-landing .vl-demo-copy p {
-  font-size: 17px;
-  line-height: 1.6;
-  color: var(--vl-fg-muted);
-  margin: 0 0 24px;
-}
-.vl-landing .vl-demo-copy ul {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-  font-family: var(--vl-font-mono);
-  font-size: 14px;
-}
-.vl-landing .vl-demo-copy ul li {
-  padding: 12px 0;
-  border-bottom: 1px solid var(--vl-border);
-  display: flex;
-  gap: 14px;
-  align-items: baseline;
-}
-.vl-landing .vl-demo-copy ul li::before {
-  content: '▽';
-  color: var(--vl-accent);
-  font-size: 10px;
-}
-.vl-landing .vl-demo-copy ul li b {
-  color: var(--vl-fg);
-  font-weight: 600;
-}
-.vl-landing .vl-demo-copy ul li .dim {
-  color: var(--vl-fg-muted);
-}
-
-.vl-landing .vl-demo-code {
-  background: var(--vl-surface);
-  border: 1px solid var(--vl-border);
-  border-radius: var(--vl-r-lg);
-  overflow: hidden;
-  position: relative;
-}
-.vl-landing .vl-demo-code-head {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 14px 18px;
-  border-bottom: 1px solid var(--vl-border);
-  font-family: var(--vl-font-mono);
-  font-size: 12px;
-  color: var(--vl-fg-muted);
-  background: var(--vl-surface-2);
-}
-.vl-landing .vl-demo-code-head .dots {
-  display: flex;
-  gap: 6px;
-}
-.vl-landing .vl-demo-code-head .dots span {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: var(--vl-border);
-}
-.vl-landing .vl-demo-code-head .file::before {
-  content: '';
-  display: inline-block;
-  width: 12px;
-  height: 12px;
-  background: var(--vl-accent);
-  margin-right: 8px;
-  vertical-align: -1px;
-  border-radius: 2px;
-}
-.vl-landing .vl-demo-code-head .blink {
-  margin-left: auto;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-.vl-landing .vl-demo-code-head .blink::before {
-  content: '';
-  width: 6px;
-  height: 6px;
-  background: var(--vl-accent);
-  border-radius: 50%;
-  animation: vl-blink 1.6s ease-in-out infinite;
-}
-.vl-landing .vl-demo-code pre {
-  margin: 0;
-  padding: 24px;
-  font-family: var(--vl-font-mono);
-  font-size: 13px;
-  line-height: 1.7;
-  color: var(--vl-code-fg);
-  overflow: auto;
-}
-.vl-landing .vl-demo-code .kw {
-  color: var(--vl-code-kw);
-  font-weight: 500;
-}
-.vl-landing .vl-demo-code .str {
-  color: var(--vl-code-str);
-}
-.vl-landing .vl-demo-code .fn {
-  color: var(--vl-code-fn);
-}
-.vl-landing .vl-demo-code .num {
-  color: var(--vl-code-num);
-}
-.vl-landing .vl-demo-code .cm {
-  color: var(--vl-code-cm);
-  font-style: italic;
-}
-.vl-landing .vl-demo-code .ty {
-  color: var(--vl-code-ty);
-}
-
-/* ============= ECOSYSTEM ============= */
-.vl-landing .vl-eco {
-  margin-top: 16px;
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 12px;
-}
-@media (max-width: 900px) {
-  .vl-landing .vl-eco {
-    grid-template-columns: repeat(2, 1fr);
-  }
-}
-@media (max-width: 540px) {
-  .vl-landing .vl-eco {
-    grid-template-columns: 1fr;
-  }
-}
-.vl-landing .vl-pkg {
-  background: var(--vl-surface);
-  border: 1px solid var(--vl-border);
-  border-radius: var(--vl-r-md);
-  padding: 20px;
-  transition: all 0.2s;
-  cursor: pointer;
-  text-decoration: none;
-  color: inherit;
-  display: block;
-  position: relative;
-  overflow: hidden;
-}
-.vl-landing .vl-pkg:hover {
-  border-color: var(--vl-accent);
-  transform: translateY(-2px);
-  background: var(--vl-surface-2);
-}
-.vl-landing .vl-pkg::after {
+.vl-landing .vl-card-link::after {
   content: '↗';
   position: absolute;
   top: 14px;
   right: 14px;
   font-size: 12px;
   color: var(--vl-fg-muted);
-  transition: all 0.2s;
+  transition: color 0.2s, transform 0.2s;
 }
-.vl-landing .vl-pkg:hover::after {
+.vl-landing .vl-card-link:hover::after {
   color: var(--vl-accent);
   transform: translate(2px, -2px);
 }
-.vl-landing .vl-pkg .nm {
+
+/* Window chrome + code */
+.vl-landing .vl-window-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--vl-border);
   font-family: var(--vl-font-mono);
-  font-size: 14px;
-  color: var(--vl-accent);
-  margin-bottom: 6px;
-}
-.vl-landing .vl-pkg .ttl {
-  font-size: 15px;
-  font-weight: 500;
-  margin: 0 0 6px;
-}
-.vl-landing .vl-pkg .desc {
-  font-size: 13px;
+  font-size: 12px;
   color: var(--vl-fg-muted);
-  line-height: 1.45;
+  background: var(--vl-surface);
+}
+.vl-landing .vl-window-head .dots { display: flex; gap: 6px; }
+.vl-landing .vl-window-head .dots span {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--vl-border);
+}
+.vl-landing .vl-window-head .live {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.vl-landing .vl-window-head .live::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--vl-accent);
+  animation: vl-blink 1.6s ease-in-out infinite;
+}
+.vl-landing .vl-code {
   margin: 0;
+  padding: 20px 0;
+  width: 100%;
+  font-family: var(--vl-font-mono);
+  font-size: 13px;
+  line-height: 1.7;
+  color: var(--vl-code-fg);
+  overflow: auto;
+}
+.vl-landing .vl-shell { padding: 18px 20px; white-space: pre; }
+.vl-landing .vl-code-line {
+  display: block;
+  padding: 0 20px;
+  white-space: pre;
+  border-left: 2px solid transparent;
+  transition: background-color 0.2s, border-color 0.2s;
+}
+.vl-landing .vl-code-line.on {
+  background: color-mix(in srgb, var(--vl-accent) 12%, transparent);
+  border-left-color: var(--vl-accent);
+}
+.vl-landing .vl-code .kw { color: var(--vl-code-kw); font-weight: 500; }
+.vl-landing .vl-code .str { color: var(--vl-code-str); }
+.vl-landing .vl-code .fn { color: var(--vl-code-fn); }
+.vl-landing .vl-code .ty { color: var(--vl-code-ty); }
+.vl-landing .vl-code .cm { color: var(--vl-code-cm); font-style: italic; }
+.vl-landing .vl-shell .prompt { color: var(--vl-accent); }
+.vl-landing .vl-shell .cursor {
+  display: inline-block;
+  width: 8px;
+  height: 16px;
+  margin-left: 6px;
+  background: var(--vl-accent);
+  vertical-align: -3px;
+  animation: vl-blink 1s steps(2) infinite;
 }
 
-/* ============= INSTALL ============= */
-.vl-landing .vl-install {
-  margin: 80px 0 0;
-  padding: 64px;
-  background: var(--vl-surface);
-  border: 1px solid var(--vl-border);
-  border-radius: var(--vl-r-xl);
-  position: relative;
-  overflow: hidden;
+/* Live demo */
+.vl-landing .vl-demo {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 24px;
 }
-@media (max-width: 800px) {
-  .vl-landing .vl-install {
-    padding: 40px;
-  }
+@media (min-width: 1000px) {
+  .vl-landing .vl-demo { grid-template-columns: 1fr 1.15fr; }
 }
+.vl-landing .vl-demo-stage {
+  flex: 1;
+  width: 100%;
+  min-height: 220px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--vl-r-lg);
+  background-image: radial-gradient(var(--vl-border) 1px, transparent 1px);
+  background-size: 16px 16px;
+}
+.vl-landing .vl-demo-controls { display: flex; flex-direction: column; gap: 12px; }
+.vl-landing .vl-demo-toggle {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.vl-landing .vl-demo-toggle > :first-child { width: 48px; }
+
+/* Install panel glow */
 .vl-landing .vl-install::before {
   content: '';
   position: absolute;
@@ -1333,119 +1010,19 @@
   filter: blur(40px);
   pointer-events: none;
 }
-.vl-landing .vl-install-grid {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  gap: 64px;
-  align-items: center;
-  position: relative;
-}
-@media (max-width: 900px) {
-  .vl-landing .vl-install-grid {
-    grid-template-columns: 1fr;
-  }
-}
-.vl-landing .vl-install h2 {
-  font-size: clamp(32px, 3.5vw, 48px);
-  font-weight: 500;
-  letter-spacing: -0.03em;
-  line-height: 1.05;
-  margin: 8px 0 16px;
-}
-.vl-landing .vl-install p {
-  color: var(--vl-fg-muted);
-  margin: 0;
-  max-width: 480px;
-  line-height: 1.55;
-  font-size: 17px;
-}
 
-.vl-landing .vl-terminal {
-  background: var(--vl-bg);
-  border: 1px solid var(--vl-border);
-  border-radius: var(--vl-r-md);
-  min-width: 380px;
-  max-width: 100%;
-  overflow: hidden;
-}
-@media (max-width: 900px) {
-  .vl-landing .vl-terminal {
-    min-width: 0;
-  }
-}
-.vl-landing .vl-terminal-head {
-  padding: 10px 14px;
-  border-bottom: 1px solid var(--vl-border);
-  font-family: var(--vl-font-mono);
-  font-size: 11px;
-  color: var(--vl-fg-muted);
+/* Footer */
+.vl-landing .vl-footer {
   display: flex;
-  gap: 8px;
+  flex-wrap: wrap;
+  gap: 16px 24px;
   align-items: center;
+  justify-content: space-between;
+  margin-top: 40px;
+  padding: 40px 0;
+  border-top: 1px solid var(--vl-border);
 }
-.vl-landing .vl-terminal-head .dots {
-  display: flex;
-  gap: 5px;
-}
-.vl-landing .vl-terminal-head .dots span {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--vl-border);
-}
-.vl-landing .vl-terminal pre {
-  margin: 0;
-  padding: 18px;
-  font-family: var(--vl-font-mono);
-  font-size: 13px;
-  line-height: 1.7;
-  overflow: auto;
-}
-.vl-landing .vl-terminal pre .prompt {
-  color: var(--vl-accent);
-}
-.vl-landing .vl-terminal pre .cmd {
-  color: var(--vl-fg);
-}
-.vl-landing .vl-terminal pre .ok {
-  color: var(--vl-accent);
-}
-.vl-landing .vl-terminal pre .info {
-  color: var(--vl-fg-muted);
-}
-.vl-landing .vl-terminal pre .cursor {
-  display: inline-block;
-  width: 8px;
-  height: 16px;
-  background: var(--vl-accent);
-  vertical-align: -3px;
-  animation: vl-blink 1s steps(2) infinite;
-}
-
-/* ============= REVEAL =============
-   Default visible — SSR + no-JS works. Only hide once .vl-reveal--armed
-   is added by the client effect, then bring it back via .in.
-*/
-.vl-landing .vl-reveal {
-  transition:
-    opacity 0.8s cubic-bezier(0.2, 0.7, 0.2, 1),
-    transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1);
-}
-.vl-landing .vl-reveal--armed {
-  opacity: 0;
-  transform: translateY(20px);
-}
-.vl-landing .vl-reveal--armed.in {
-  opacity: 1;
-  transform: translateY(0);
-}
-@media (prefers-reduced-motion: reduce) {
-  .vl-landing .vl-reveal--armed {
-    opacity: 1;
-    transform: none;
-    transition: none;
-  }
-}
+.vl-landing .vl-footer-links { display: flex; flex-wrap: wrap; gap: 4px; }
 
 /* ============= LEGACY (kept for any /docs pages that still use these) ============= */
 .hero-glow {

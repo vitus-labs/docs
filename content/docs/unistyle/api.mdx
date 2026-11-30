@@ -10,7 +10,8 @@ The unit conversion system automatically converts unitless numbers to CSS rem va
 **Conversion rules:**
 - Unitless numbers → divided by `rootSize` and output as rem (web) or px (native)
 - Zero → always unitless `0`
-- Strings with units (e.g. `'16px'`, `'2em'`) → passed through unchanged
+- `px` strings (e.g. `'16px'`) → converted to rem on web (`'1rem'`), unchanged on native
+- Strings with other units (e.g. `'2em'`, `'50%'`) → passed through unchanged
 - Keywords (e.g. `'auto'`, `'inherit'`) → passed through unchanged
 - `null` / `undefined` → skipped (no CSS output)
 
@@ -117,6 +118,8 @@ alignContent({
 //   align-items: flex-start;
 ```
 
+Returns `null` if any of `direction`, `alignX` or `alignY` is missing.
+
 **Parameters:**
 
 | Parameter | Type | Description |
@@ -172,7 +175,7 @@ This means you always think in terms of horizontal (X) and vertical (Y), regardl
 
 ## extendCss()
 
-Evaluates custom CSS — accepts a callback or string:
+Evaluates custom CSS. It accepts a callback (called with `config.css`) or a string:
 
 ```tsx
 import { extendCss } from '@vitus-labs/unistyle'
@@ -200,7 +203,7 @@ styles({
 }): ReturnType<typeof css>         // CSS result (class name + rules)
 ```
 
-Core CSS processor — iterates the full property map and produces a single CSS result. Each property is processed according to its descriptor type (simple, convert, edge, border-radius, or special).
+Core CSS processor. It runs only the property-map descriptors that read a key present in `theme` (a key-indexed lookup), keeps them in property-map order, and produces a single CSS result. Each property is processed according to its descriptor type (simple, convert, convert_fallback, edge, border-radius, or special). In development, unknown theme keys log a one-time warning. Its signature matches the `makeItResponsive` styles callback, so you can pass `styles` directly.
 
 ```tsx
 import { styles } from '@vitus-labs/unistyle'
@@ -254,7 +257,7 @@ sortBreakpoints({ lg: 992, xs: 0, md: 768, sm: 576 })
 
 ### createMediaQueries()
 
-Builds breakpoint name → media query template functions:
+Builds breakpoint name → media query template functions. `rootSize` is optional and defaults to `16` (before 2.9 a missing `rootSize` produced `NaNem`). The unistyle `Provider` uses `config.createMediaQueries` instead when a platform connector supplies one (connector-native does):
 
 ```tsx
 import { createMediaQueries } from '@vitus-labs/unistyle'
@@ -269,6 +272,31 @@ media.xs`font-size: 12px;`  // No @media wrapper (applied at all widths)
 media.sm`font-size: 14px;`  // @media only screen and (min-width: 36em) { ... }
 media.md`font-size: 16px;`  // @media only screen and (min-width: 48em) { ... }
 ```
+
+### between()
+
+```tsx
+between(breakpoints: Record<string, number | string>, minKey, maxKey): string
+```
+
+Builds a closed-range media query string between two breakpoints. Numbers render as `px`; strings pass through as-is. The upper bound is reduced by `0.02px` so adjacent ranges don't overlap (Safari rounds sub-pixel widths):
+
+```tsx
+import { between } from '@vitus-labs/unistyle'
+
+between({ xs: 0, sm: 576, md: 768 }, 'sm', 'md')
+// '@media (min-width: 576px) and (max-width: 767.98px)'
+
+const Sidebar = styled.aside`
+  ${between({ xs: 0, md: 768 }, 'xs', 'md')} {
+    display: none;
+  }
+`
+```
+
+### breakpoints
+
+The default configuration object: `{ rootSize: 16, breakpoints: { xs: 0, sm: 576, md: 768, lg: 992, xl: 1200, xxl: 1440 } }`.
 
 ### Color
 
@@ -293,28 +321,31 @@ normalizeTheme({
 
 Ensures every responsive theme property has a value for every breakpoint, preventing gaps in responsive rendering.
 
-**Fast path:** If no property is an array or object (all scalars), returns theme as-is.
+**Fast path:** If no property is an array or object (all scalars), returns theme as-is. Otherwise every property is expanded, scalars included. `null` / `undefined` properties are dropped.
 
-**Array values** — filled by index, last value carries forward:
+**Array values** — filled by index; holes and positions past the end inherit the previous breakpoint:
 
 ```tsx
-normalizeTheme(
-  { fontSize: [12, 14], color: 'red' },
-  ['xs', 'sm', 'md', 'lg']
-)
+normalizeTheme({
+  theme: { fontSize: [12, 14], padding: [8, null, 16], color: 'red' },
+  breakpoints: ['xs', 'sm', 'md', 'lg'],
+})
 // {
 //   fontSize: { xs: 12, sm: 14, md: 14, lg: 14 },  ← 14 carries forward
-//   color: 'red'                                      ← scalars untouched
+//   padding:  { xs: 8,  sm: 8,  md: 16, lg: 16 },  ← hole inherits xs (2.9)
+//   color:    { xs: 'red', sm: 'red', md: 'red', lg: 'red' },  ← scalar repeated
 // }
 ```
 
 **Object values** — null/undefined breakpoints carry forward the most recently seen value (same propagation rule as arrays):
 
+Only plain objects are treated as breakpoint maps. CSS results, keyframes and class instances are treated as scalars.
+
 ```tsx
-normalizeTheme(
-  { fontSize: { sm: 14, lg: 18 } },
-  ['xs', 'sm', 'md', 'lg']
-)
+normalizeTheme({
+  theme: { fontSize: { sm: 14, lg: 18 } },
+  breakpoints: ['xs', 'sm', 'md', 'lg'],
+})
 // { fontSize: { xs: undefined, sm: 14, md: 14, lg: 18 } }
 //                                     ↑ md inherits from sm
 ```
@@ -328,10 +359,10 @@ Pivots from property-centric to breakpoint-centric. Pure pivot — every breakpo
 ```tsx
 import { transformTheme } from '@vitus-labs/unistyle'
 
-transformTheme(
-  { fontSize: { xs: 12, sm: 12, md: 16 }, color: 'red' },
-  ['xs', 'sm', 'md']
-)
+transformTheme({
+  theme: { fontSize: { xs: 12, sm: 12, md: 16 }, color: 'red' },
+  breakpoints: ['xs', 'sm', 'md'],
+})
 // {
 //   xs: { fontSize: 12, color: 'red' },
 //   sm: { fontSize: 12 },

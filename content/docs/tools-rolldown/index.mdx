@@ -29,16 +29,24 @@ Run it:
 bun run build
 ```
 
-The tool reads your `package.json` fields (`main`, `module`, `exports`) and generates the appropriate output files in `lib/`.
+The tool reads your `package.json` fields (`exports`, `main`, `module`, …) and writes each output to the path those fields declare.
+
+## Requirements
+
+- **Node.js** `>= 22` (declared in `engines`).
+- No peer dependencies — `rolldown`, `rolldown-plugin-dts` and `@vitus-labs/tools-core` are regular dependencies.
+- Works with TypeScript 6 and TypeScript 7: `rolldown-plugin-dts` switches to its `tsgo` generator automatically under TypeScript 7. With `typescript: true` (default) a `tsconfig.json` is expected in the package root.
 
 ## How It Works
 
-1. Reads `package.json` to determine output formats and entry points
-2. Loads config from `vl-tools.config.mjs` (via `tools-core`)
-3. Generates a build pipeline based on `exports`/`main`/`module` fields
-4. Bundles with Rolldown, generates DTS with `rolldown-plugin-dts`
-5. Injects platform globals (`__WEB__`, `__NATIVE__`, etc.)
-6. Outputs source maps, file size stats, and bundle visualization
+1. Loads config from `vl-tools.config.mjs` (via `tools-core`)
+2. Cleans `outputDir`
+3. Generates a build pipeline from `package.json` (`exports`/`main`/`module`/`react-native`/`browser`/`umd:main`/`unpkg`) — or from `entries` when configured
+4. Bundles each variant with Rolldown, injecting platform globals (`__WEB__`, `__NATIVE__`, etc.)
+5. Copies `copyFiles` assets
+6. Generates `.d.ts` files with `rolldown-plugin-dts`
+
+Every JS build emits source maps (configurable), a file size report and a bundle visualization.
 
 ## CLI Commands
 
@@ -50,12 +58,21 @@ Production build — generates all output formats defined in `package.json`.
 vl_rolldown_build
 ```
 
-### vl_rolldown_watch
+### vl_rolldown_build-watch
 
-Watch mode — rebuilds on file changes (development).
+Watch mode — rebuilds the JS bundles on file changes (development). Uses the same build pipeline and config as `vl_rolldown_build`; declarations are not regenerated in watch mode and `copyFiles` is not run. Stop with `Ctrl+C`.
 
 ```bash
-vl_rolldown_watch
+vl_rolldown_build-watch
+```
+
+```json
+{
+  "scripts": {
+    "build": "vl_rolldown_build",
+    "dev": "vl_rolldown_build-watch"
+  }
+}
 ```
 
 ## Configuration
@@ -66,26 +83,31 @@ Configure via `vl-tools.config.mjs` under the `build` key:
 // vl-tools.config.mjs
 export default {
   build: {
-    sourceDir: 'src',           // Input directory (default: 'src')
-    outputDir: 'lib',           // Output directory (default: 'lib')
+    sourceDir: 'src',           // Source directory; entry is <sourceDir>/index.* (default: 'src')
+    outputDir: 'lib',           // Directory cleaned before each build (default: 'lib')
     replaceGlobals: true,       // Inject platform globals (default: true)
     typescript: true,           // Generate .d.ts files (default: true)
     filesize: true,             // Show file sizes in console (default: true)
     sourcemap: true,            // true | false | 'hidden' | 'inline' (default: true)
-    visualise: {                // Bundle visualization
-      template: 'network',     // 'network' | 'treemap' | 'sunburst'
+    visualise: {                // Bundle visualization, or `false` to disable
+      template: 'network',      // any rollup-plugin-visualizer template, e.g. 'treemap'
       gzipSize: true,
       outputDir: 'analysis',
     },
-    external: ['react/jsx-runtime'],  // Additional external packages
-    exclude: [                  // Patterns to exclude from bundle
-      'lib', 'node_modules/**',
-      '**/__tests__/**', '**/__stories__/**',
-      '*.test.*', '*.stories.*',
-    ],
+    extensions: ['.json', '.js', '.jsx', '.ts', '.tsx', '.es6', '.es', '.mjs'],
+    external: ['react/jsx-runtime'],  // Extra externals (replaces the default list)
+    globals: {                  // UMD/IIFE globals as { GlobalName: 'module-id' }
+      React: 'react',
+    },
   },
 }
 ```
+
+Config files cascade: every `vl-tools.config.mjs` from the current directory upward is loaded and deep-merged (root first, the closest file wins). Objects merge key by key; arrays (e.g. `external`, `extensions`) replace the default wholesale.
+
+<Callout type="info">
+The `exclude`, `include`, `typesDir` and `esModulesOnly` options were removed from tools-rolldown in 2.8.0 — they were documented but never read. Declarations are written to the path in `package.json` (`types`), not to a configurable directory.
+</Callout>
 
 ## Output Format Detection
 
@@ -110,7 +132,13 @@ The tool reads your `package.json` to determine what to build:
 | `import` | ESM | universal |
 | `require` | CJS | universal |
 | `node` | ESM | node |
-| `default` | ESM | universal |
+| `default` | ESM | universal (only when there is no `import`) |
+
+Nested condition objects such as `"import": { "types": "...", "default": "..." }` are flattened (`default`, then `import`, then `require`). A plain string `exports` builds a single ESM output.
+
+<Callout type="warn">
+The `exports` field is only read when the package has `"type": "module"`. In a CommonJS package, use `main`/`module` instead.
+</Callout>
 
 ### Subpath Exports
 
@@ -135,14 +163,18 @@ Packages with multiple entry points are automatically detected and built:
 }
 ```
 
-Each subpath is resolved to a source file by convention:
-- `"."` → `src/index.ts`
+Each subpath is resolved to a source file by convention (`<sourceDir>` is `src` by default):
+- `"."` → `src/index` (`.ts`, `.tsx`, `.js` or `.jsx`)
 - `"./devtools"` → `src/devtools` (resolves to `src/devtools.ts` or `src/devtools/index.ts`)
 - `"./validation/zod"` → `src/validation/zod`
 
-Separate `.d.ts` declarations are generated for each subpath with a `types` field.
+Separate `.d.ts` declarations are generated for each subpath with a `types` field (top-level or nested inside `import`).
 
-Passthrough exports like `"./package.json": "./package.json"` are automatically skipped (not built).
+Subpaths that share format, env, platform and output extension are built in a single Rolldown invocation, so code shared between entries is emitted once into `_chunks/` (with the `.js`/`.mjs`/`.cjs` extension from `package.json`).
+
+- Passthrough string exports like `"./package.json": "./package.json"` are skipped (only string targets ending in `.js`/`.mjs` are built).
+- Wildcard subpaths (`"./features/*"`) are skipped with a warning — list the subpaths explicitly.
+- A file referenced by several fields (e.g. `exports.import` and `module`) is built only once.
 
 ### main / module Fields (Fallback)
 
@@ -155,11 +187,13 @@ Passthrough exports like `"./package.json": "./package.json"` are automatically 
 
 - `main` → CJS (or ESM if `type: "module"`)
 - `module` → ESM
-- `react-native` → ESM with native platform
+- `react-native` → ESM with native platform (only when it differs from `module`)
+- `umd:main` → UMD
+- `unpkg` → UMD, production (minified)
 
 ### Browser Field
 
-If `browser` differs from `main`, separate builds are generated:
+When the object form of `browser` maps a built file to a different file, a separate browser build is generated (and the original variant is built for the `node` platform):
 
 ```json
 {
@@ -169,6 +203,8 @@ If `browser` differs from `main`, separate builds are generated:
   }
 }
 ```
+
+Only `"./…": "./…"` string mappings produce builds; the string form of `browser` and `false` values (e.g. `{ "fs": false }`) are ignored.
 
 ## Platform Globals
 
@@ -187,15 +223,28 @@ Platform assignment depends on the build variant:
 
 | Platform | `__WEB__` | `__NATIVE__` | `__BROWSER__` | `__NODE__` | `__CLIENT__` |
 |----------|-----------|-------------|---------------|-----------|-------------|
-| universal | — | — | — | — | — |
+| universal | true | false | false | false | false |
 | browser | true | false | true | false | true |
 | node | true | false | false | true | false |
 | native | false | true | false | false | true |
-| web | true | false | false | false | false |
+
+Production builds (`env: 'production'`, e.g. `unpkg`) are minified and additionally replace `process.env.NODE_ENV` with `"production"`.
+
+Add the type declarations for these constants to your `tsconfig.json`:
+
+```json
+{
+  "compilerOptions": {
+    "types": ["@vitus-labs/tools-rolldown/global"]
+  }
+}
+```
+
+The shipped `global` types declare `__BROWSER__`, `__WEB__`, `__NATIVE__`, `__NODE__` and `__CLIENT__` (not `__VERSION__`).
 
 ## Type Generation
 
-When `typescript: true`, the first build in the pipeline generates a rolled-up `.d.ts` file using `rolldown-plugin-dts`. The output path is read from `package.json`:
+When `typescript: true`, declarations are generated with `rolldown-plugin-dts` in a separate step after the JS builds. The output path is read from `package.json` (`exports.types`, `types` or `typings`):
 
 ```json
 {
@@ -207,11 +256,11 @@ When `typescript: true`, the first build in the pipeline generates a rolled-up `
 }
 ```
 
-For packages with subpath exports, a separate `.d.ts` file is generated for each subpath that has a `types` field.
+For packages with subpath exports, a separate `.d.ts` file is generated for each subpath that has a `types` field. Declarations that share an output directory are generated in a single pass; types shared between entries go to `_dts_chunks/` (kept apart from the JS `_chunks/`, so types and JS can share a directory).
 
 ## External Dependencies
 
-All `dependencies` and `peerDependencies` from `package.json` are automatically marked as external (not bundled). Additional externals can be added via config:
+All `dependencies`, `peerDependencies` and `optionalDependencies` from `package.json` are automatically marked as external (not bundled), including their deep imports (`echarts` also matches `echarts/core`). `node:*` built-ins are always external. Additional externals can be added via config (strings get the same deep-import matching; RegExps are used as-is):
 
 ```js
 export default {
@@ -221,15 +270,17 @@ export default {
 }
 ```
 
+Setting `external` replaces the default `['react/jsx-runtime']`, so include it again if you need it. `bundleAll: true` disables externals entirely.
+
 ## Bundle Visualization
 
-When `visualise` is configured, an interactive HTML visualization is generated:
+Enabled by default. Each JS build writes an interactive HTML report from [rollup-plugin-visualizer](https://github.com/btd/rollup-plugin-visualizer) next to its output, in `visualise.outputDir`:
 
 ```
-lib/analysis/index.html
+lib/analysis/index.js.html
 ```
 
-Templates: `'network'` (default), `'treemap'`, `'sunburst'`
+`template` defaults to `'network'` and accepts any rollup-plugin-visualizer template (e.g. `'treemap'`, `'sunburst'`). Set `visualise: false` to turn it off.
 
 ## Sourcemaps
 
@@ -327,16 +378,28 @@ Each entry in the `entries` array supports:
 
 ## Build Pipeline
 
-The tool generates multiple builds sequentially. A typical library with ESM + CJS + types produces:
+Builds run sequentially. A typical library with ESM + CJS + types logs something like:
 
 ```
-[1/2] Creating build: lib/index.js (ES Module)
-[2/2] Creating build: lib/index.cjs (CommonJS)
+ rolldown  @scope/my-lib v1.0.0
+
+Cleaning lib/
+Building 2 bundles...
+
+  + ESM -> lib/index.js (40ms)
+  + CJS -> lib/index.cjs (35ms)
+
+Generating declarations...
+  + DTS -> ./lib/index.d.ts (600ms)
+
+Done in 700ms
 ```
 
 Each build:
-1. Resolves node modules with platform-specific extensions
+1. Resolves modules with platform-specific extensions first (e.g. `.native.ts` before `.ts`)
 2. Replaces platform globals
 3. Generates source maps
 4. Reports file sizes
-5. Produces visualization (first build only)
+5. Produces a visualization report
+
+Tree-shaking assumes modules have no side effects (`moduleSideEffects: false`).

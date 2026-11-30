@@ -3,225 +3,195 @@ title: API Reference
 description: Complete API reference for @vitus-labs/tools-atlas.
 ---
 
-## generateAtlas()
-
-```tsx
-generateAtlas(config: AtlasConfig): Promise<AtlasReport>
-```
-
-Main entry point. Scans the monorepo, runs analyses, and generates reports.
-
-```tsx
-import { generateAtlas } from '@vitus-labs/tools-atlas'
-
-const report = await generateAtlas({
-  rootDir: '/path/to/monorepo',
-  outputDir: 'atlas-report',
-})
-```
-
-## AtlasConfig
-
-```tsx
-interface AtlasConfig {
-  rootDir: string
-  outputDir: string
-  include?: string[]
-  exclude?: string[]
-  analyses?: AnalysisType[]
-  format?: OutputFormat[]
-}
-
-type AnalysisType =
-  | 'cycles'
-  | 'impact'
-  | 'depth'
-  | 'bundleSize'
-  | 'versionDrift'
-  | 'healthScore'
-  | 'changeFrequency'
-
-type OutputFormat = 'html' | 'json' | 'markdown'
-```
-
-| Field | Type | Default | Description |
-|-------|------|---------|-------------|
-| `rootDir` | `string` | — | Monorepo root directory (required) |
-| `outputDir` | `string` | `'atlas-report'` | Output directory for reports |
-| `include` | `string[]` | All packages | Package name glob patterns to include |
-| `exclude` | `string[]` | None | Package name glob patterns to exclude |
-| `analyses` | `AnalysisType[]` | All | Analyses to run |
-| `format` | `OutputFormat[]` | `['html', 'json', 'markdown']` | Output formats |
-
-## AtlasReport
-
-```tsx
-interface AtlasReport {
-  packages: PackageNode[]
-  edges: DependencyEdge[]
-  cycles: CycleInfo[]
-  impact: Record<string, ImpactInfo>
-  depth: Record<string, DepthInfo>
-  bundleSize: Record<string, BundleSizeInfo>
-  versionDrift: Record<string, VersionDriftInfo>
-  healthScore: HealthScore
-  changeFrequency: Record<string, ChangeFrequencyInfo>
-}
-```
-
-## PackageNode
-
-```tsx
-interface PackageNode {
-  name: string
-  version: string
-  path: string
-  dependencies: Record<string, string>
-  devDependencies: Record<string, string>
-  peerDependencies: Record<string, string>
-}
-```
-
-## DependencyEdge
-
-```tsx
-interface DependencyEdge {
-  source: string       // Package name
-  target: string       // Dependency name
-  type: 'dependency' | 'devDependency' | 'peerDependency'
-  version: string      // Version range
-}
-```
-
-## CycleInfo
-
-```tsx
-interface CycleInfo {
-  packages: string[]   // Cycle chain: [A, B, C, A]
-  length: number       // Number of packages in cycle
-}
-```
-
-Detection algorithm: depth-first traversal with visited set and recursion stack. A cycle is detected when a node in the current path is revisited.
-
-## ImpactInfo
-
-```tsx
-interface ImpactInfo {
-  directDependents: number      // Packages that directly depend on this
-  transitiveDependents: number  // All packages affected transitively
-  impactScore: number           // 0-1 normalized score
-}
-```
-
-Impact score formula: `transitiveDependents / totalPackages`
-
-## DepthInfo
-
-```tsx
-interface DepthInfo {
-  depth: number        // Longest chain length
-  chain: string[]      // Package names in the longest chain
-}
-```
-
-## BundleSizeInfo
-
-```tsx
-interface BundleSizeInfo {
-  dependencies: number     // Number of runtime dependencies
-  estimatedSize: string    // Human-readable estimate
-}
-```
-
-## VersionDriftInfo
-
-```tsx
-interface VersionDriftInfo {
-  versions: Record<string, string[]>  // version → packages using it
-  drift: boolean                       // true if multiple versions exist
-}
-```
-
-## HealthScore
-
-```tsx
-interface HealthScore {
-  score: number        // 0-100
-  grade: string        // A, B, C, D, F
-  breakdown: {
-    cycles: number     // out of 30
-    depth: number      // out of 20
-    versions: number   // out of 20
-    impact: number     // out of 15
-    unused: number     // out of 15
-  }
-}
-```
-
-### Grading Scale
-
-| Score | Grade |
-|-------|-------|
-| 90-100 | A |
-| 80-89 | B |
-| 70-79 | C |
-| 60-69 | D |
-| 0-59 | F |
-
-### Weight Distribution
-
-| Factor | Max Points | Deduction Logic |
-|--------|-----------|-----------------|
-| Circular dependencies | 30 | -10 per cycle |
-| Dependency depth | 20 | -2 per level > 5 |
-| Version consistency | 20 | -5 per drifted dependency |
-| Impact concentration | 15 | -5 if single package impacts > 50% |
-| Unused dependencies | 15 | -3 per unused dep |
-
-## ChangeFrequencyInfo
-
-```tsx
-interface ChangeFrequencyInfo {
-  commits: number
-  lastChanged: string          // ISO date
-  changeFrequency: 'high' | 'medium' | 'low'
-}
-```
-
-Frequency thresholds (based on commits in last 6 months):
-- **high:** > 50 commits
-- **medium:** 10-50 commits
-- **low:** < 10 commits
-
-## Dependency Scanning
-
-Packages are discovered by scanning for `package.json` files in the workspace. The scanner:
-
-1. Reads root `package.json` for workspace patterns
-2. Resolves glob patterns to package directories
-3. Parses each `package.json` for name, version, and dependencies
-4. Builds a directed graph of dependencies
-5. Filters by `include`/`exclude` patterns
-
 ## Exports
 
-```tsx
+```ts
 import { generateAtlas } from '@vitus-labs/tools-atlas'
 
 import type {
+  AnalysisData,
   AtlasConfig,
-  AtlasReport,
-  PackageNode,
-  DependencyEdge,
-  CycleInfo,
-  ImpactInfo,
-  DepthInfo,
-  BundleSizeInfo,
-  VersionDriftInfo,
-  HealthScore,
-  ChangeFrequencyInfo,
-  AnalysisType,
-  OutputFormat,
+  BundleSizeResult,
+  ChangeFrequencyResult,
+  CycleResult,
+  DepEdge,
+  DepGraph,
+  DepNode,
+  DepType,
+  DepthResult,
+  HealthScoreResult,
+  ImpactResult,
+  VersionDriftResult,
 } from '@vitus-labs/tools-atlas'
 ```
+
+The package also ships the `vl_atlas` binary — see [CLI Options](/docs/tools-atlas#cli-options).
+
+## generateAtlas()
+
+```ts
+generateAtlas(config: AtlasConfig): Promise<RenderResult>
+```
+
+Scans the workspace (relative to `process.cwd()`), runs every analysis, writes the HTML page and the requested reports, optionally opens the HTML, and logs a short summary to the console.
+
+```ts
+interface RenderResult {
+  htmlPath: string        // absolute path of the written HTML file
+  reportPath?: string     // primary report (markdown when both formats are written)
+  reportPaths?: string[]  // every report file written
+}
+```
+
+`RenderResult` is not exported as a type. `generateAtlas()` throws if `config.report` is not `true`, `false`, `'markdown'` or `'json'`.
+
+## AtlasConfig
+
+```ts
+type DepType = 'dependencies' | 'devDependencies' | 'peerDependencies'
+
+interface AtlasConfig {
+  workspaces: string[]
+  depTypes: DepType[]
+  include: string[]
+  exclude: string[]
+  outputPath: string
+  echartsCdn: string
+  open: boolean
+  title: string
+  report: boolean | 'json' | 'markdown'
+}
+```
+
+All fields are required when calling `generateAtlas()` directly. The defaults below are applied only by the `vl_atlas` CLI (merged with the `atlas` key of `vl-tools.config.mjs`).
+
+| Field | CLI default | Description |
+|-------|-------------|-------------|
+| `workspaces` | `['packages/*']` | Workspace globs; `!`-prefixed patterns exclude |
+| `depTypes` | `['dependencies', 'peerDependencies', 'devDependencies']` | Dependency fields that create edges |
+| `include` | `[]` | Package-name patterns to keep (`*` wildcard, otherwise exact match) |
+| `exclude` | `[]` | Package-name patterns to drop (`*` wildcard, otherwise exact match) |
+| `outputPath` | `'./atlas.html'` | HTML output path |
+| `echartsCdn` | `'https://cdn.jsdelivr.net/npm/echarts@5.6.1/dist/echarts.min.js'` | ECharts script URL; SRI `integrity` only for the default |
+| `open` | `true` | Open the HTML after writing |
+| `title` | `'Atlas — Dependency Graph'` | Page title |
+| `report` | `'markdown'` | `'markdown'`, `'json'`, `true` (both) or `false` (none) |
+
+## Graph types
+
+```ts
+interface DepNode {
+  name: string
+  version: string    // '0.0.0' when package.json has no version
+  path: string       // absolute package directory
+  private: boolean
+}
+
+interface DepEdge {
+  source: string     // dependent package name
+  target: string     // dependency package name (always a workspace package)
+  /** Strongest dep type for this edge (dependencies > peer > dev). */
+  depType: DepType
+  /** Every dep type this source -> target relation appears under. */
+  depTypes?: DepType[]
+}
+
+interface DepGraph {
+  nodes: DepNode[]
+  edges: DepEdge[]
+}
+```
+
+Packages without a `name` in `package.json` are skipped. Only dependencies on other scanned workspace packages become edges.
+
+## Analysis result types
+
+```ts
+interface CycleResult {
+  cycles: string[][]   // each cycle normalized to start at its smallest name
+  hasCycles: boolean
+}
+
+interface ImpactResult {
+  impactMap: Record<string, string[]>  // package -> sorted transitive dependents
+}
+
+interface DepthResult {
+  depthMap: Record<string, number>     // longest chain length (cycle edges ignored)
+  criticalPath: string[]               // packages along the deepest chain
+  maxDepth: number
+}
+
+interface BundleSizeResult {
+  // bytes on disk of lib/; transitive = own + reachable workspace deps
+  sizeMap: Record<string, { libSize: number; transitiveSize: number }>
+}
+
+interface VersionDriftResult {
+  // external deps declared with more than one range: range -> packages
+  drifts: { dependency: string; versions: Record<string, string[]> }[]
+  hasDrifts: boolean
+}
+
+interface HealthScoreResult {
+  scores: Record<string, { score: number; factors: string[] }>
+}
+
+interface ChangeFrequencyResult {
+  // commits in the last 90 days; lastChanged is an ISO 8601 commit date
+  frequencyMap: Record<string, { commits: number; lastChanged: string }>
+  hotspots: string[]   // >= 3 dependents and >= 10 commits
+}
+
+interface AnalysisData {
+  graph: DepGraph
+  cycles: CycleResult
+  impact: ImpactResult
+  depth: DepthResult
+  bundleSize: BundleSizeResult
+  versionDrift: VersionDriftResult
+  healthScore: HealthScoreResult
+  changeFrequency: ChangeFrequencyResult | null  // null outside a git repo
+}
+```
+
+### Health score factors
+
+| Factor string | Effect |
+|---------------|--------|
+| `in N cycle(s)` | −20 per cycle, max −40 |
+| `no dependents (orphan)` | −15 (only when there is more than one package) |
+| `deep chain (depth N)` | −10 when depth > 3 |
+| `N version drift(s)` | −5 per drifted dependency, max −20 |
+| `healthy` | No penalties applied |
+
+Bonuses (not listed as factors): +5 per transitive dependent (max +20) and +5 if the package changed in the last 90 days. The final score is clamped to 0–100.
+
+## Report JSON
+
+When `report` is `'json'` or `true`, `<output>-report.json` has this shape (the type itself is internal):
+
+```ts
+interface ReportJson {
+  summary: { packages: number; edges: number; cycles: number; maxDepth: number }
+  cycles: { cycle: string[]; suggestion: string }[]
+  highImpact: { name: string; directDeps: number; transitiveDependents: number }[]
+  deepChains: { path: string[]; depth: number; suggestion: string }[]
+  orphans: string[]
+  depTypeDistribution: Record<DepType, number>
+  versionDrift: {
+    dependency: string
+    versions: Record<string, string[]>
+    suggestion: string
+  }[]
+  bundleSize: { name: string; ownSize: number; transitiveSize: number }[]
+  healthScores: { name: string; score: number; factors: string[] }[]
+  hotspots: { name: string; commits: number; dependents: number }[]
+}
+```
+
+- `highImpact` — packages with at least one transitive dependent, most impactful first
+- `deepChains` — packages with depth > 3, deepest first
+- `bundleSize` — sorted by transitive size, largest first
+- `healthScores` — sorted by score, lowest first
+- `depTypeDistribution` — counts every dep type of every edge

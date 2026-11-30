@@ -13,6 +13,13 @@ Coolgrid is a Bootstrap-inspired grid system for React with responsive breakpoin
 - **Flexible sizing** — percentage-based widths with gap compensation
 - **Hidden columns** — responsive visibility via `size={0}`
 - **Custom components** — inject your own elements at any level
+- **React Native** — native `Row` measures its width with `onLayout` and `Col` computes pixel widths from it
+
+<Callout title="What's new in 2.9">
+- `Col` clamps `size` to `columns`, so `size > columns` no longer produces a width over 100%.
+- `colCss` / `rowCss` (and Col/Row/Container `css`) callbacks with function interpolations such as `${(p) => p.theme.colors.bg}` now resolve with the real render-time props when breakpoints are configured. Before, they could render the wrong value or drop the line. This comes from the unistyle responsive pipeline fixes, see [Unistyle](/docs/unistyle).
+- Responsive arrays with holes inherit the previous breakpoint: `size={[12, null, 6]}` gives `sm: 12` (was `6`).
+</Callout>
 
 ## Installation
 
@@ -24,61 +31,41 @@ Requires `@vitus-labs/core`, `@vitus-labs/unistyle`, and a CSS engine connector.
 
 ## Try It Live
 
-<LiveCode code={`function GridDemo() {
-  const [columns, setColumns] = React.useState(12)
-  const [gap, setGap] = React.useState(12)
-  const [colCount, setColCount] = React.useState(3)
+<LiveCode code={`const Box = styled.div\`
+  padding: 12px;
+  border-radius: 6px;
+  background: #e7f1ff;
+  color: #0d6efd;
+  text-align: center;
+  font-size: 13px;
+\`
 
-  const colSize = Math.floor(columns / colCount)
-  const colors = ['#dbeafe', '#fce7f3', '#d1fae5', '#fef3c7', '#e0e7ff', '#fde2e4']
+function GridDemo() {
+  const [main, setMain] = React.useState(8)
+  const [gap, setGap] = React.useState(16)
+  const side = 12 - main
 
   return (
-    <div style={{ fontFamily: 'system-ui' }}>
-      <div style={{ display: 'flex', gap: 16, marginBottom: 16, flexWrap: 'wrap' }}>
-        <label style={{ fontSize: 13 }}>
-          Columns: {columns}
-          <input type="range" min={4} max={16} value={columns}
-            onChange={(e) => setColumns(Number(e.target.value))}
-            style={{ marginLeft: 4 }} />
-        </label>
-        <label style={{ fontSize: 13 }}>
-          Items: {colCount}
-          <input type="range" min={1} max={6} value={colCount}
-            onChange={(e) => setColCount(Number(e.target.value))}
-            style={{ marginLeft: 4 }} />
-        </label>
-        <label style={{ fontSize: 13 }}>
-          Gap: {gap}px
-          <input type="range" min={0} max={32} value={gap}
-            onChange={(e) => setGap(Number(e.target.value))}
-            style={{ marginLeft: 4 }} />
-        </label>
-      </div>
-      <div style={{
-        display: 'flex', flexWrap: 'wrap',
-        margin: \`0 -\${gap / 2}px\`,
-      }}>
-        {Array.from({ length: colCount }, (_, i) => (
-          <div key={i} style={{
-            width: \`\${(colSize / columns) * 100}%\`,
-            padding: \`0 \${gap / 2}px\`,
-            boxSizing: 'border-box',
-            marginBottom: gap,
-          }}>
-            <div style={{
-              background: colors[i % colors.length],
-              borderRadius: 6,
-              padding: '16px 12px',
-              textAlign: 'center',
-              fontSize: 13,
-              fontWeight: 500,
-            }}>
-              Col {colSize}/{columns}
-            </div>
-          </div>
-        ))}
-      </div>
-    </div>
+    // gridTheme: rootSize + breakpoints + grid.columns (12) + container widths
+    <CoreProvider theme={gridTheme}>
+      <p>
+        main column: {main}/12{' '}
+        <input type="range" min={1} max={11} value={main}
+          onChange={(e) => setMain(Number(e.target.value))} />{' '}
+        gap: {gap}px{' '}
+        <input type="range" min={0} max={32} step={4} value={gap}
+          onChange={(e) => setGap(Number(e.target.value))} />
+      </p>
+      <Container>
+        <Row gap={gap}>
+          <Col size={main}><Box>size={main}</Box></Col>
+          <Col size={side}><Box>size={side}</Box></Col>
+          {[1, 2, 3].map((i) => (
+            <Col key={i} size={4}><Box>size=4</Box></Col>
+          ))}
+        </Row>
+      </Container>
+    </CoreProvider>
   )
 }
 
@@ -88,10 +75,10 @@ render(<GridDemo />)
 ## Quick Start
 
 ```tsx
-import { Provider } from '@vitus-labs/coolgrid'
-import { Container, Row, Col } from '@vitus-labs/coolgrid'
+import { Provider, Container, Row, Col, theme } from '@vitus-labs/coolgrid'
 
-<Provider theme={{ rootSize: 16, breakpoints: { xs: 0, sm: 576, md: 768, lg: 992, xl: 1200 } }}>
+// `theme` = rootSize + breakpoints + grid.columns (12) + grid.container widths
+<Provider theme={theme}>
   <Container>
     <Row gap={16}>
       <Col size={4}>Column 1</Col>
@@ -104,7 +91,7 @@ import { Container, Row, Col } from '@vitus-labs/coolgrid'
 
 ## Default Theme
 
-Coolgrid ships with a Bootstrap-like default theme:
+Coolgrid ships with a Bootstrap-like default theme. Coolgrid has no built-in column count: `columns` comes from a prop or from `theme.grid.columns` / `theme.coolgrid.columns`. Without one, `size` has nothing to divide by and Cols fall back to auto-width. Pass this theme (or your own with a `grid` section) to the `Provider`:
 
 ```tsx
 import { theme } from '@vitus-labs/coolgrid'
@@ -163,9 +150,9 @@ These props can be set at any level and cascade down through context:
 
 | Prop | Type | Description |
 |------|------|-------------|
-| `columns` | `ValueType` | Total columns in grid (default: 12) |
+| `columns` | `ValueType` | Total columns in grid (`12` in the default theme) |
 | `size` | `ValueType` | Column width in grid units |
-| `gap` | `ValueType` | Space between columns (margin) |
+| `gap` | `ValueType` | Space between columns (margin; numbers converted to rem) |
 | `padding` | `ValueType` | Column inner padding |
 | `gutter` | `ValueType` | Space between rows |
 | `colCss` | `ExtraStyles` | Extra CSS applied to all Cols |
@@ -202,24 +189,26 @@ Props set on a parent are inherited by children. Each level can override:
 
 ### Three-Layer Fallback
 
-Grid config is resolved by `useGridContext()` → `getGridContext()` from (highest priority first):
-1. Component props
-2. `theme.grid.*`
-3. `theme.coolgrid.*`
+`columns` and the container width are resolved by the internal `useGridContext()` → `getGridContext()` from (highest priority first):
+1. Component props (or the value cascaded from the parent)
+2. `theme.grid.columns` / `theme.grid.container`
+3. `theme.coolgrid.columns` / `theme.coolgrid.container`
 
-This is done internally via `pickThemeProps()` which extracts grid-related keys from the theme context.
+The other configuration keys (`size`, `gap`, `padding`, `gutter`, `colCss`, `rowCss`, `colComponent`, `rowComponent`, `contentAlignX`) come only from props and the parent context.
 
-### Helper Functions
+### Internal Helpers
 
-Coolgrid exports several utility functions used in the grid calculation:
+These internal helpers drive the grid calculation. They are not exported from the package:
 
 | Function | Description |
 |----------|-------------|
 | `isNumber(v)` | Type guard — `true` for finite numbers |
 | `hasValue(v)` | `true` if value is a positive number |
-| `isVisible(size)` | `true` if `size` is a positive number or `undefined` (auto); `false` for `size === 0` |
-| `hasWidth(size, columns)` | `true` if both size and columns are available for width calculation |
+| `isVisible(size)` | `true` if `size` is a non-zero number or `undefined` (auto); `false` for `size === 0` |
+| `hasWidth(size, columns)` | `true` if both size and columns are positive numbers |
 | `omitCtxKeys(props)` | Strips grid context keys from props before passing to DOM |
+
+In development, Container, Row and Col render a `data-coolgrid="container" | "row" | "col"` attribute for DevTools.
 
 ## Common Patterns
 

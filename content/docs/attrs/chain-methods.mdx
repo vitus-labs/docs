@@ -176,7 +176,7 @@ The component name is derived in priority order:
 
 ## .compose(hocMap)
 
-Attach named Higher-Order Components. HOCs wrap the component in reverse declaration order.
+Attach named Higher-Order Components. HOCs wrap the component in reverse declaration order (last-declared is outermost).
 
 ```tsx
 .compose({
@@ -226,13 +226,13 @@ const Override = Base.compose({ wrapper: withSpanWrapper })
 
 ### Application Order
 
-HOCs are applied in **reverse** declaration order. The first-declared HOC becomes the outermost wrapper:
+HOC functions are collected in declaration order and **reversed** before composition, so the **last-declared** HOC becomes the outermost user wrapper:
 
 ```
 // Declaration: { a: hocA, b: hocB, c: hocC }
-// Application: hocA(hocB(hocC(EnhancedComponent)))
-// Outermost wrapper: hocA (runs first on render)
-// Innermost wrapper: hocC (runs last, closest to component)
+// Application: attrsHoc(hocC(hocB(hocA(EnhancedComponent))))
+// Outermost user wrapper: hocC (renders first)
+// Innermost wrapper:      hocA (renders last, closest to component)
 ```
 
 The built-in `attrsHoc` (resolves attrs/priorityAttrs) is always outermost — it runs before any user-composed HOCs.
@@ -243,7 +243,8 @@ The built-in `attrsHoc` (resolves attrs/priorityAttrs) is always outermost — i
 const Button = attrs({ name: 'Button', component: Element })
   .compose({ withOuter: outerHoc })
   .compose({ withInner: innerHoc })
-// Applied as: attrsHoc → withOuter → withInner → EnhancedComponent
+// Applied as: attrsHoc → withInner → withOuter → EnhancedComponent
+// (last-declared HOC renders first)
 ```
 
 ## .statics(metadata)
@@ -315,13 +316,19 @@ Button.getDefaultAttrs({ disabled: true })
 
 Button.getDefaultAttrs({})
 // { tag: 'button', className: 'enabled' }
+
+const Input = attrs({ name: 'Input', component: Element })
+  .attrs({ tabIndex: 0 }, { priority: true })
+  .attrs({ tag: 'input' })
+
+Input.getDefaultAttrs({})
+// { tabIndex: 0, tag: 'input' } — priority attrs included (since 2.9)
 ```
 
 ### Behavior
 
-- Executes all **normal** attrs callbacks in chain order with the provided props
-- Merges results left-to-right (later callbacks override earlier ones)
-- Does **NOT** include priority attrs (only resolves the normal `.attrs()` chain)
+- Mirrors the render-time merge order: **priority** attrs (`.attrs(..., { priority: true })`) are resolved first with the provided props, then the normal `.attrs()` chain is resolved with `{ ...priorityResult, ...props }`
+- Merges results left-to-right (later callbacks override earlier ones; normal attrs override priority attrs)
 - Does **NOT** apply prop filtering
 - Does **NOT** include the provided props in the result — only returns what attrs callbacks produce
 - Returns `{}` if no attrs are defined
@@ -356,9 +363,9 @@ const ref = useRef(null)
 
 The system manages two ref sources:
 - **`$attrsRef`** — The consumer's ref (captured by `attrsHoc`)
-- **`ref`** — Intermediate HOC refs (from `compose` wrappers that use `forwardRef`)
+- **`ref`** — Intermediate HOC refs (from `compose` wrappers that pass their own `ref`)
 
-Both are bundled into a single `useRef({ $attrsRef, ref })` object inside `attrs.tsx` and forwarded to the inner render component as a single ref. There's no `useImperativeHandle` — both ref sources sit on one ref object, so they always agree on the underlying DOM node.
+Both are merged into a single **callback ref** (`useCallback`) that assigns the node to each source. React re-invokes a callback ref on every attach/detach, so both refs always track the live node — including across host remounts such as a `tag` change from `div` to `button`. There's no `useImperativeHandle` snapshot that could leave a consumer holding a detached node.
 
 ## API Reference
 

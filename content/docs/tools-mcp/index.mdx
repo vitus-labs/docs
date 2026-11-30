@@ -11,7 +11,20 @@ description: MCP server for AI assistants to scaffold, configure, and diagnose @
 @vitus-labs/tools-mcp
 ```
 
+### Requirements
+
+- Node.js `>= 22` (`engines.node`)
+- No peer dependencies — the MCP SDK and `zod` are regular dependencies of the package.
+
 ## Quick Start
+
+### CLI (stdio transport)
+
+The package ships a `vl_mcp` binary that starts the server on stdio. It logs a single status line to stderr and speaks MCP on stdin/stdout:
+
+```bash
+npx vl_mcp
+```
 
 ### Claude Desktop
 
@@ -58,49 +71,59 @@ await server.connect(transport)
 
 ### scaffold_package
 
-Scaffold a new project pre-configured with @vitus-labs/tools. Creates all config files (package.json, tsconfig, biome, vitest, vl-tools.config.mjs) for the selected preset.
+Scaffold a new project pre-configured with @vitus-labs/tools. Creates the config files for the selected preset. Existing files are never overwritten — they are listed as skipped in the result.
 
 | Parameter | Type | Description |
 |-----------|------|-------------|
-| `name` | `string` | Package name (e.g. `@my-org/my-lib`) |
-| `directory` | `string` | Absolute path to create the project in |
+| `name` | `string` | Package name (e.g. `@my-org/my-lib`) — must be a valid npm package name (max 214 chars) |
+| `directory` | `string` | **Absolute** path to create the project in (created if missing) |
 | `preset` | `'library' \| 'nextjs' \| 'storybook'` | Project type |
 
 **Presets:**
 
-| Preset | Includes | Build Command |
-|--------|----------|---------------|
-| `library` | rolldown, vitest, typescript, biome | `bun run build` |
-| `nextjs` | Next.js, typescript, biome | `bun run dev` |
-| `storybook` | Storybook, biome | `bun run stories` |
+| Preset | Files created | First command |
+|--------|---------------|---------------|
+| `library` | `package.json`, `tsconfig.json`, `biome.json`, `vitest.config.ts`, `vl-tools.config.mjs`, `src/index.ts` | `bun run build` |
+| `nextjs` | `package.json`, `tsconfig.json`, `biome.json`, `next.config.ts`, `vl-tools.config.mjs` | `bun run dev` |
+| `storybook` | `package.json`, `biome.json`, `vl-tools.config.mjs`, `.storybook/main.ts`, `.storybook/preview.ts` | `bun run stories` |
+
+- `library` — `@vitus-labs/tools-rolldown` build (`vl_rolldown_build` / `vl_rolldown_build-watch`), Vitest, TypeScript, Biome
+- `nextjs` — Next.js app wrapped with `withVitusLabs`, tsconfig extending `@vitus-labs/tools-typescript/nextjs`
+- `storybook` — `vl_stories` / `vl_stories-build` scripts, `.storybook/` files re-exporting `@vitus-labs/tools-storybook/storybook/main` and `/preview`
+
+Scaffolded dependency ranges: `@vitus-labs/tools-*` `^2.0.0`, `typescript` `^7.0.2`, `vitest` / `@vitest/coverage-v8` `^5.0.3`, `vite` `^8.3.3`, `@biomejs/biome` `^2.5.15`, `react` / `react-dom` `^19.3.0`, `next` `^16.3.8`.
+
+<Callout type="warn">
+If `directory` already contains a `package.json`, the tool returns an error and suggests `add_tooling` instead.
+</Callout>
 
 ### add_tooling
 
-Add @vitus-labs/tools packages to an existing project. Merges dependencies, scripts, and config files into the existing package.json without overwriting.
+Add @vitus-labs/tools packages to an existing project. Merges dependencies and scripts into the existing package.json and creates config files as needed. Nothing is overwritten: a dependency already declared in any section (`dependencies`, `devDependencies`, `peerDependencies`, `optionalDependencies`), an existing script, or an existing file is left untouched and reported as skipped.
 
 | Parameter | Type | Description |
 |-----------|------|-------------|
-| `directory` | `string` | Absolute path to project root (must contain package.json) |
+| `directory` | `string` | **Absolute** path to project root (must contain package.json) |
 | `tools` | `string[]` | Tools to add |
 
 **Available tools:**
 
 | Tool | Package | What it adds |
 |------|---------|-------------|
-| `typescript` | `@vitus-labs/tools-typescript` | tsconfig.json extending shared preset |
-| `lint` | `@vitus-labs/tools-lint` | biome.json + lint/format scripts |
-| `vitest` | `@vitus-labs/tools-vitest` | vitest.config.ts + test scripts |
-| `rolldown` | `@vitus-labs/tools-rolldown` | build/dev scripts |
-| `rollup` | `@vitus-labs/tools-rollup` | build/dev scripts |
-| `nextjs` | `@vitus-labs/tools-nextjs` | next.config.ts with withVitusLabs |
-| `nextjs-images` | `@vitus-labs/tools-nextjs-images` | Image optimization dependency |
-| `storybook` | `@vitus-labs/tools-storybook` | stories/stories:build scripts |
-| `favicon` | `@vitus-labs/tools-favicon` | favicon script |
-| `atlas` | `@vitus-labs/tools-atlas` | atlas script |
+| `typescript` | `@vitus-labs/tools-typescript` | `typescript` dev dep + `tsconfig.json` extending `@vitus-labs/tools-typescript/lib` |
+| `lint` | `@vitus-labs/tools-lint` | `@biomejs/biome` dev dep, `biome.json`, `lint` / `format` scripts |
+| `vitest` | `@vitus-labs/tools-vitest` | `vitest`, `@vitest/coverage-v8`, `vite` dev deps, `vitest.config.ts`, `test` / `test:watch` / `test:coverage` scripts |
+| `rolldown` | `@vitus-labs/tools-rolldown` | `build` (`vl_rolldown_build`) / `dev` (`vl_rolldown_build-watch`) scripts |
+| `rollup` | `@vitus-labs/tools-rollup` | `build` (`vl_build`) / `dev` (`vl_build-watch`) scripts |
+| `nextjs` | `@vitus-labs/tools-nextjs` | `next.config.ts` with `withVitusLabs` (added to `dependencies`) |
+| `nextjs-images` | `@vitus-labs/tools-nextjs-images` | The dependency only (added to `dependencies`) |
+| `storybook` | `@vitus-labs/tools-storybook` | `stories` / `stories:build` scripts |
+| `favicon` | `@vitus-labs/tools-favicon` | `favicon` script (`vl_favicon`) |
+| `atlas` | `@vitus-labs/tools-atlas` | `atlas` script (`vl_atlas`) |
 
 ### diagnose_config
 
-Analyze a project for @vitus-labs/tools configuration issues. Returns a report with errors, warnings, and suggestions.
+Analyze a project for @vitus-labs/tools configuration issues. Returns a report with errors, warnings, info messages and suggested fixes, followed by a summary line. Findings are a normal result; the result is flagged `isError` only when there is no readable `package.json`.
 
 | Parameter | Type | Description |
 |-----------|------|-------------|
@@ -113,16 +136,19 @@ Analyze a project for @vitus-labs/tools configuration issues. Returns a report w
 | Missing package.json | error | No package.json found |
 | Invalid JSON | error | package.json is not valid JSON |
 | Missing ESM | warning | Missing `"type": "module"` |
-| Missing tsconfig | warning | No tsconfig.json or non-standard extends |
-| Missing Biome | warning | No biome.json (also detects legacy ESLint) |
-| Missing vl-tools.config | info | No vl-tools.config.mjs |
+| Missing tsconfig | warning | No `tsconfig.json` |
+| Non-standard tsconfig preset | info | `extends` (string or array; JSONC is tolerated) doesn't reference `@vitus-labs/tools-typescript` |
+| Missing Biome | warning | No `biome.json` / `biome.jsonc` |
+| Legacy ESLint | info | No Biome config but an ESLint config (`.eslintrc*` or flat `eslint.config.*`) exists |
+| Missing vl-tools.config | info | No `vl-tools.config.mjs` (optional) |
 | Missing exports.types | warning | `exports["."].types` not set |
-| Missing .js extensions | error | Relative imports without .js extension |
-| Missing dependencies | error | Scripts reference tools not in dependencies |
+| Missing exports.import | warning | `exports["."].import` not set |
+| Missing import extensions | error | Relative imports under `src/` without an explicit file extension (`.js`, `.ts`, `.tsx`, `.json`, `.css`, …); test and `.d.ts` files are skipped, at most 20 are listed individually |
+| Missing dependencies | error | Scripts reference `vl_build`, `vl_rolldown*`, `vl_stories*`, `vl_favicon`, `vl_atlas` or `vl_mcp` but the matching package isn't in `dependencies` / `devDependencies` |
 
 ## Documentation Resources
 
-The server also exposes read-only documentation resources via the MCP resource protocol:
+The server also exposes 12 read-only documentation resources via the MCP resource protocol:
 
 | URI | Content |
 |-----|---------|
@@ -132,3 +158,5 @@ The server also exposes read-only documentation resources via the MCP resource p
 Available package docs: `core`, `rolldown`, `rollup`, `typescript`, `lint`, `vitest`, `nextjs`, `nextjs-images`, `storybook`, `favicon`, `atlas`.
 
 These resources give AI assistants instant context about the @vitus-labs/tools ecosystem without needing web access.
+
+All tools validate that `directory` is an absolute path and return an MCP `isError` result (rather than throwing) when an operation fails. The server reports its real package version to the client.

@@ -56,6 +56,7 @@ dimensions: {
   tags: {
     propName: 'tag',     // The React prop name
     multi: true,         // Allows multiple simultaneous values
+    transform: false,    // Optional — see Transform Dimensions below
   },
 }
 ```
@@ -70,14 +71,15 @@ All matching dimension values are merged together in order.
 
 ## Default Dimensions
 
-Rocketstyle ships with four default dimensions:
+Rocketstyle ships with five default dimensions:
 
-| Dimension Key | Prop Name | Multi | Purpose |
-|---------------|-----------|-------|---------|
-| `states` | `state` | `false` | Component state (primary, secondary, danger) |
-| `sizes` | `size` | `false` | Component size (sm, md, lg) |
-| `variants` | `variant` | `false` | Visual variant (outlined, filled, ghost) |
-| `multiple` | `multiple` | `true` | Multi-select dimension |
+| Dimension Key | Prop Name | Multi | Transform | Purpose |
+|---------------|-----------|-------|-----------|---------|
+| `states` | `state` | `false` | `false` | Component state (primary, secondary, danger) |
+| `sizes` | `size` | `false` | `false` | Component size (sm, md, lg) |
+| `variants` | `variant` | `false` | `false` | Visual variant (outlined, filled, ghost) |
+| `multiple` | `multiple` | `true` | `false` | Multi-select dimension |
+| `modifiers` | `modifier` | `true` | `true` | Derived overrides computed from the accumulated theme (outlined, inversed) |
 
 ## Custom Dimensions
 
@@ -173,7 +175,7 @@ For dimensions without an explicit value, scan all props in reverse order (last 
 // → decoration = ['bordered', 'striped']
 ```
 
-Only props whose values are truthy and whose names match a known dimension option are considered. Standard HTML boolean attributes (`disabled`, `checked`, `hidden`, `required`, etc.) are excluded from shorthand matching.
+Only props whose values are truthy and whose names match a defined option of that dimension are considered. Avoid naming dimension options after DOM props you also pass (e.g. `disabled`) — a truthy prop with a matching option name will activate it.
 
 ### Disabling Boolean Shorthand
 
@@ -217,6 +219,40 @@ const Component = rocketstyle({
 ```
 
 Later dimension values override earlier ones. Within multi-select dimensions, values are merged in array order.
+
+## Transform Dimensions
+
+A dimension declared with `transform: true` (like the default `modifiers`) is evaluated **last**. Its option values can be functions that receive the fully accumulated theme (base theme + all other active dimensions) and return overrides — useful for derived styles such as "outlined" or "inversed":
+
+```tsx
+const Button = rocketstyle()({ name: 'Button', component: 'button' })
+  .states((theme) => ({
+    primary: { backgroundColor: 'blue', color: 'white', borderColor: 'blue' },
+  }))
+  .modifiers((theme) => ({
+    outlined: (t, appTheme, mode, css) => ({
+      backgroundColor: 'transparent',
+      color: t.backgroundColor,
+      borderColor: mode(t.backgroundColor, 'white'),
+    }),
+  }))
+
+<Button primary outlined />
+// $rocketstyle = { backgroundColor: 'transparent', color: 'blue', borderColor: 'blue' } (light mode)
+```
+
+| Parameter | Description |
+|-----------|-------------|
+| `t` | The theme accumulated so far for this render |
+| `appTheme` | The app theme from context |
+| `mode` | `(light, dark) => value` mode selector |
+| `css` | The engine's `css` tagged template |
+
+Transform values that are plain objects are merged like any other dimension value. Multiple active transform values are applied in order.
+
+<Callout title="Fixed in 2.9">
+`mode(light, dark)` values **returned by** a transform callback are now resolved for the active mode before being merged. Previously the raw function was merged into `$rocketstyle` and emitted as CSS (e.g. `border-color: (mode) => …`).
+</Callout>
 
 ## Multi-Select Dimensions
 

@@ -40,7 +40,7 @@ function App() {
 
 | Prop | Type | Description |
 |------|------|-------------|
-| `theme` | `DefaultTheme & Record<string, unknown>` | Theme object available to all descendant styled components |
+| `theme` | `Theme \| ((outer: Theme) => Theme)` | Theme object available to all descendant styled components, or a function that derives it from the outer theme (see [Function Themes](#function-themes)). `Theme` = `DefaultTheme & Record<string, unknown>` |
 | `children` | `ReactNode` | Child elements |
 
 ### How Theme Reaches Styled Components
@@ -49,6 +49,21 @@ When a styled component has dynamic interpolations (function values), the compon
 1. Calls `useTheme()` to read the current theme from context
 2. Merges theme into the props object: `{ ...componentProps, theme }`
 3. Passes the merged object to each function interpolation
+
+Without a `ThemeProvider`, interpolations receive an empty `theme` object (`{}`), never `undefined`.
+
+The injected context `theme` is used **only for resolving styles** — it is not forwarded to the rendered DOM element, nor (since 2.9) to a wrapped custom component. An explicitly passed `theme` prop is forwarded as-is. If a component wrapped with `styled(MyComponent)` needs the theme, read it with `useTheme()`:
+
+```tsx
+function MyCard({ className, children }) {
+  const theme = useTheme() // not props.theme
+  return <div className={className} data-mode={theme.mode}>{children}</div>
+}
+
+const StyledCard = styled(MyCard)`
+  padding: ${(p) => p.theme.spacing.md}px;
+`
+```
 
 ```tsx
 const Card = styled.div`
@@ -126,15 +141,27 @@ function App() {
 }
 ```
 
-Theme providers do **not** merge — the inner theme completely replaces the outer one. If you need merged themes, do so manually:
+An object theme does **not** merge — the inner theme completely replaces the outer one. To extend the outer theme, pass a function.
+
+## Function Themes
+
+Since 2.8, `theme` can be a function that receives the outer theme and returns the new one — the same pattern styled-components supports:
 
 ```tsx
-function MergedThemeProvider({ overrides, children }) {
-  const parentTheme = useTheme()
-  const merged = { ...parentTheme, ...overrides }
-  return <ThemeProvider theme={merged}>{children}</ThemeProvider>
-}
+const withAccent = (outer) => ({
+  ...outer,
+  colors: { ...outer.colors, primary: '#d63384' },
+})
+
+<ThemeProvider theme={lightTheme}>
+  <Header />          {/* lightTheme */}
+  <ThemeProvider theme={withAccent}>
+    <PromoBanner />   {/* lightTheme with a pink primary */}
+  </ThemeProvider>
+</ThemeProvider>
 ```
+
+The result is memoized on `[theme, outer]`, so define the function outside render (or wrap it in `useCallback`) to keep descendants from re-rendering. Without an outer provider, `outer` is `{}`.
 
 ## TypeScript Support
 
@@ -183,7 +210,7 @@ This is the recommended pattern — augment once in a declaration file, and all 
 
 ## Theme in Global Styles
 
-`createGlobalStyle` also receives theme:
+`createGlobalStyle` also receives theme. A dynamic global like this replaces its rules when the theme changes (e.g. a light/dark toggle) instead of accumulating them, and removes them when the last instance unmounts:
 
 ```tsx
 const GlobalStyles = createGlobalStyle`

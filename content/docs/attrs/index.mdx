@@ -5,6 +5,10 @@ description: Immutable, chainable default-props factory for React components.
 
 `@vitus-labs/attrs` is a composable attribute factory that lets you define default props, swap base components, attach HOCs, and add metadata through an immutable chaining API. Every method returns a new component instance — the original is never mutated.
 
+<Callout title="What's new in 2.9">
+`getDefaultAttrs()` now includes `.attrs(..., { priority: true })` values, resolved in the same order as at render time (priority attrs, then attrs). See [`.getDefaultAttrs()`](/docs/attrs/chain-methods#getdefaultattrsprops).
+</Callout>
+
 ## Installation
 
 ```package-install
@@ -15,66 +19,56 @@ description: Immutable, chainable default-props factory for React components.
 
 ## Try It Live
 
-This demo shows the attrs pattern — chaining default props that merge with explicit props:
+A real `attrs()` chain: priority attrs set the defaults, a callback `.attrs()` derives props from what you pass, and explicit props win. The JSON below is `Button.getDefaultAttrs(props)`:
 
-<LiveCode code={`function AttrsDemo() {
-  const [variant, setVariant] = React.useState('primary')
-  const [disabled, setDisabled] = React.useState(false)
+<LiveCode code={`const BaseButton = styled.button\`
+  padding: 8px 16px;
+  border: 2px solid #0d6efd;
+  border-radius: 6px;
+  font: 500 14px system-ui, sans-serif;
+  cursor: pointer;
+  background: \${(p) => (p.$outline ? 'transparent' : '#0d6efd')};
+  color: \${(p) => (p.$outline ? '#0d6efd' : '#fff')};
 
-  // Simulated attrs chain:
-  // Base defaults (priority attrs)
-  const priorityAttrs = { role: 'button', tabIndex: 0 }
-  // Normal attrs
-  const normalAttrs = { type: 'button', className: 'btn' }
-  // Dynamic attrs (callback)
-  const dynamicAttrs = (props) => ({
-    'aria-disabled': props.disabled === true,
-    className: props.disabled ? 'btn btn-disabled' : \`btn btn-\${props.variant}\`,
-  })
-
-  // Merge order: priority → normal → dynamic → explicit props
-  const explicit = { variant, disabled }
-  const dynamic = dynamicAttrs(explicit)
-  const merged = { ...priorityAttrs, ...normalAttrs, ...dynamic, ...explicit }
-
-  const variantStyles = {
-    primary: { background: '#0d6efd', color: '#fff' },
-    secondary: { background: '#6c757d', color: '#fff' },
-    outline: { background: 'transparent', color: '#0d6efd', border: '2px solid #0d6efd' },
+  &:disabled {
+    opacity: 0.5;
+    cursor: wait;
   }
+\`
+
+const Button = attrs({ name: 'Button', component: BaseButton })
+  // priority attrs: lowest precedence, resolved first
+  .attrs({ type: 'button', children: 'Save' }, { priority: true })
+  // callback attrs: derived from the props you pass
+  .attrs(({ variant, saving }) => ({
+    $outline: variant === 'outline',
+    disabled: saving,
+    'aria-busy': saving,
+    ...(saving && { children: 'Saving…' }),
+  }))
+
+function AttrsDemo() {
+  const [variant, setVariant] = React.useState('solid')
+  const [saving, setLoading] = React.useState(false)
+  const [label, setLabel] = React.useState('')
+
+  // explicit props win; undefined props don't shadow the defaults
+  const props = { variant, saving, children: label || undefined }
 
   return (
-    <div style={{ fontFamily: 'system-ui' }}>
-      <div style={{ display: 'flex', gap: 12, marginBottom: 16, alignItems: 'center' }}>
-        <select value={variant} onChange={(e) => setVariant(e.target.value)}
-          style={{ padding: '6px 10px', borderRadius: 4, border: '1px solid #ccc', fontSize: 13 }}>
-          <option value="primary">primary</option>
-          <option value="secondary">secondary</option>
+    <div>
+      <p>
+        <select value={variant} onChange={(e) => setVariant(e.target.value)}>
+          <option value="solid">solid</option>
           <option value="outline">outline</option>
-        </select>
-        <label style={{ fontSize: 13, display: 'flex', gap: 4, alignItems: 'center' }}>
-          <input type="checkbox" checked={disabled} onChange={(e) => setDisabled(e.target.checked)} />
-          disabled
-        </label>
-      </div>
-      <button style={{
-        ...variantStyles[variant],
-        padding: '10px 20px',
-        borderRadius: 6,
-        border: variant === 'outline' ? undefined : 'none',
-        cursor: disabled ? 'not-allowed' : 'pointer',
-        opacity: disabled ? 0.5 : 1,
-        fontSize: 14,
-        fontWeight: 500,
-      }}>
-        Attrs Button
-      </button>
-      <pre style={{
-        marginTop: 12, padding: 12, borderRadius: 6,
-        background: '#f8f9fa', fontSize: 11, lineHeight: 1.5,
-      }}>
-        {JSON.stringify(merged, null, 2)}
-      </pre>
+        </select>{' '}
+        <label>
+          <input type="checkbox" checked={saving} onChange={(e) => setLoading(e.target.checked)} /> saving
+        </label>{' '}
+        <input value={label} onChange={(e) => setLabel(e.target.value)} placeholder="explicit children" />
+      </p>
+      <Button {...props} />
+      <pre>{JSON.stringify(Button.getDefaultAttrs(props), null, 2)}</pre>
     </div>
   )
 }
@@ -226,7 +220,7 @@ attrsHoc (resolve priority/normal attrs, merge with explicit props)
     ↓
 User-Composed HOCs (in reverse declaration order)
     ↓
-EnhancedComponent (forwardRef — merges refs, filters props)
+EnhancedComponent (memo — merges refs, filters props, adds data-attrs in dev)
     ↓
 Original Component
 ```
@@ -248,7 +242,11 @@ The system manages two ref sources internally:
 - `$attrsRef` — The consumer's ref (from the outermost `attrsHoc`)
 - `ref` — Intermediate HOC refs (from `compose` wrappers)
 
-Both are bundled into a single `useRef({ $attrsRef, ref })` object that's forwarded to the inner render component, so all ref sources point to the same DOM node without any `useImperativeHandle` indirection.
+Both are merged into a single callback ref that React re-invokes on every attach/detach, so all ref sources always point to the live DOM node (even after a host remount, e.g. a `tag` change) without any `useImperativeHandle` indirection.
+
+### Memoization
+
+The innermost `EnhancedComponent` is wrapped in `memo()`, and `attrsHoc` stabilizes its output with `useStableValue` + `useMemo`. A parent re-render with content-equal props therefore bails at the memo boundary instead of re-rendering the wrapped component. Components with no `.attrs()` configured take a fast path that skips the merge entirely.
 
 ### Debug Mode
 
@@ -275,6 +273,8 @@ import type {
   GenericHoc,
   ComposeParam,
   IsAttrsComponent,
+  ElementType,
+  TObj,
 } from '@vitus-labs/attrs'
 ```
 
@@ -290,3 +290,5 @@ import type {
 | `GenericHoc` | Type | HOC signature: `(component) => component` |
 | `ComposeParam` | Type | Parameters for `.compose()` method |
 | `IsAttrsComponent` | Type | Type guard signature |
+| `ElementType` | Type | Component type accepted as `component` |
+| `TObj` | Type | `Record<string, unknown>` helper used by generics |

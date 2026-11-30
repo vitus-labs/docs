@@ -11,7 +11,11 @@ description: Shared Vitest configuration factory with sensible defaults for Type
 @vitus-labs/tools-vitest
 ```
 
-**Peer dependencies:** `vite >= 8`, `vitest >= 4`
+### Requirements
+
+- Node.js `>= 22`
+- Peer dependencies: `vitest >= 4` (Vitest 5 supported), `vite ^6 || ^7 || ^8`
+- Optional peer: `@vitest/coverage-v8 >= 4` — install it to run with `--coverage` (the preset uses the `v8` provider)
 
 ## Quick Start
 
@@ -28,7 +32,7 @@ That's it. You get globals, V8 coverage with 90% thresholds, and `src/**/*.test.
 ## Configuration Options
 
 ```tsx
-createVitestConfig(options?: VitestConfigOptions): UserConfig
+createVitestConfig(options?: VitestConfigOptions | string[]): UserConfig
 ```
 
 ### VitestConfigOptions
@@ -36,12 +40,13 @@ createVitestConfig(options?: VitestConfigOptions): UserConfig
 | Option | Type | Default | Description |
 |--------|------|---------|-------------|
 | `environment` | `string` | `'node'` | Test environment: `'node'`, `'jsdom'`, `'happy-dom'` |
-| `css` | `boolean` | `false` | Enable full CSS processing (if `false`, CSS modules are non-scoped) |
+| `css` | `boolean` | `false` | Enable full CSS processing (if `false`, CSS files become empty strings and CSS modules are non-scoped) |
 | `setupFiles` | `string[]` | — | Files to run before each test |
-| `aliases` | `Record<string, string>` | — | Path aliases resolved to absolute paths |
+| `aliases` | `Record<string, string>` | — | Path aliases; relative targets are resolved against `root` |
+| `root` | `string` | project root | Directory relative `aliases` targets resolve against (defaults to the Vite/Vitest project root, then `process.cwd()`) |
 | `plugins` | `PluginOption[]` | — | Vite plugins for test bundling |
-| `testTimeout` | `number` | 5000 | Test timeout in milliseconds |
-| `pool` | `'threads' \| 'forks' \| 'vmThreads' \| 'vmForks'` | `'threads'` | Worker pool strategy |
+| `testTimeout` | `number` | `5000` (Vitest default) | Test timeout in milliseconds |
+| `pool` | `'threads' \| 'forks' \| 'vmThreads' \| 'vmForks'` | `'forks'` (Vitest default) | Worker pool strategy |
 | `include` | `string[]` | — | Extra test discovery patterns (appended to defaults) |
 | `exclude` | `string[]` | — | Extra exclusion patterns (appended to defaults) |
 | `coverageExclude` | `string[]` | — | Extra coverage exclusion patterns (appended to defaults) |
@@ -115,7 +120,14 @@ export default createVitestConfig({
 })
 ```
 
-Aliases are resolved to absolute paths using `process.cwd()`. The `~/` shorthand becomes `{cwd}/src`.
+A trailing `/` on the key is dropped, and relative targets are resolved lazily against the Vite/Vitest project root (or the `root` option), so `~/` becomes `{root}/src`. Absolute targets are kept as-is. Because resolution happens once the project root is known, aliases also work when Vitest runs from a monorepo root via `test.projects`.
+
+```tsx
+export default createVitestConfig({
+  aliases: { '~/': 'src/' },
+  root: new URL('.', import.meta.url).pathname, // pin the base explicitly
+})
+```
 
 ### Relaxed Coverage Thresholds
 
@@ -153,16 +165,17 @@ export default createVitestConfig(['src/storybook/**'])
 
 ## Monorepo Setup
 
-Each package defines its own `vitest.config.ts`. The root workspace file ties them together:
+Each package defines its own `vitest.config.ts`. A root `vitest.config.ts` lists them as [projects](https://vitest.dev/guide/projects) (`vitest.workspace.ts` / `defineWorkspace` were removed in Vitest 4):
 
 ```tsx
-// vitest.workspace.ts (root)
-import { defineWorkspace } from 'vitest/config'
+// vitest.config.ts (root)
+import { defineConfig } from 'vitest/config'
 
-export default defineWorkspace([
-  'packages/my-lib',
-  'packages/my-app',
-])
+export default defineConfig({
+  test: {
+    projects: ['packages/*'],
+  },
+})
 ```
 
 ```tsx
@@ -180,13 +193,16 @@ import { createVitestConfig } from '@vitus-labs/tools-vitest'
 
 export default createVitestConfig({
   environment: 'node',
-  coverageThresholds: { statements: 80 },
 })
 ```
 
+<Callout type="info">
+When running from the monorepo root, Vitest only reads coverage options from the root config — per-package `coverageThresholds` etc. apply when the package is run on its own.
+</Callout>
+
 ## CSS Handling
 
-When `css: false` (default), CSS modules resolve to non-scoped class names during testing. This prevents tests from breaking when CSS class names change.
+When `css: false` (default), imported CSS files are replaced with empty strings and CSS modules resolve to non-scoped class names during testing. This prevents tests from breaking when CSS class names change.
 
 When `css: true`, full CSS processing is enabled — useful when testing CSS-dependent logic.
 

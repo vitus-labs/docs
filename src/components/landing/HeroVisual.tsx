@@ -5,7 +5,9 @@ import { Mark } from './Mark'
 
 type Variant = 'orbit' | 'stack' | 'pulse'
 
-export function HeroVisual() {
+type Props = { stylerKb: number; presets: number; primitives: number }
+
+export function HeroVisual({ stylerKb, presets, primitives }: Props) {
   const [active, setActive] = useState<Variant>('orbit')
   const [fading, setFading] = useState(false)
 
@@ -43,13 +45,13 @@ export function HeroVisual() {
           <span className="acc">core</span> · engine
         </span>
         <span className="vl-hv-label l2">
-          <span className="acc">styler</span> · 4.82 KB
+          <span className="acc">styler</span> · {stylerKb} KB
         </span>
         <span className="vl-hv-label l3">
-          <span className="acc">kinetic</span> · 123 presets
+          <span className="acc">kinetic</span> · {presets} presets
         </span>
         <span className="vl-hv-label l4">
-          <span className="acc">elements</span> · 5 primitives
+          <span className="acc">elements</span> · {primitives} primitives
         </span>
         <div className="vl-hv-center">
           <Mark size={96} />

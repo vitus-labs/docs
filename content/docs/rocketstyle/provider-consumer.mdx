@@ -39,6 +39,8 @@ Each wrapped event handler:
 1. Updates the internal pseudo-state
 2. Calls the user-provided callback (if any)
 
+User handlers are captured in a ref, so the wrapped handlers keep a stable identity across re-renders even when you pass inline arrow functions — downstream memoization isn't defeated.
+
 Special behavior: `onMouseLeave` also resets `pressed` to `false` (in addition to `hover`).
 
 ### Accessing Pseudo-States in Styles
@@ -110,21 +112,22 @@ When `provider: true`, the component is wrapped with a `createLocalProvider` HOC
 
 ```tsx
 // Simplified internal structure:
+// React 19: `ref` arrives as a regular prop — no forwardRef
 const ProviderHOC = (WrappedComponent) =>
-  forwardRef((props, ref) => {
+  ({ $rocketstate, ref, ...props }) => {
     const { state: pseudoState, events } = usePseudoState(props)
 
-    const updatedState = {
+    const updatedState = useStableValue({
       ...$rocketstate,
       pseudo: { ...$rocketstate.pseudo, ...pseudoState },
-    }
+    })
 
     return (
       <LocalProvider value={updatedState}>
         <WrappedComponent {...props} {...events} ref={ref} $rocketstate={updatedState} />
       </LocalProvider>
     )
-  })
+  }
 ```
 
 The `useStableValue()` hook ensures the context value reference is stable (only changes when content changes), preventing unnecessary re-renders in consumers.
@@ -170,10 +173,12 @@ Internally, the consumer reads the context via `useLocalContext`:
 const useLocalContext = (consumer) => {
   const ctx = useContext(context)
 
-  if (!consumer) return { pseudo: {} }
+  return useMemo(() => {
+    if (!consumer) return EMPTY_CTX // stable { pseudo: {} }
 
-  const result = consumer((callback) => callback(ctx))
-  return { pseudo: {}, ...result }
+    const result = consumer((callback) => callback(ctx))
+    return { pseudo: {}, ...result }
+  }, [consumer, ctx])
 }
 ```
 

@@ -13,6 +13,11 @@ export function baseOptions(): BaseLayoutProps {
         active: 'nested-url',
       },
       {
+        text: 'Releases',
+        url: '/releases',
+        active: 'url',
+      },
+      {
         text: 'GitHub',
         url: 'https://github.com/vitus-labs/ui-system',
         external: true,

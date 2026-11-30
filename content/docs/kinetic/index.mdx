@@ -3,7 +3,7 @@ title: Kinetic
 description: CSS-first animation primitives for React — a chainable factory with four modes (transition, collapse, stagger, group).
 ---
 
-`@vitus-labs/kinetic` delegates animation interpolation to the browser's CSS transition engine — `transform` and `opacity` run on the GPU compositor thread — and only handles orchestration: mount/unmount lifecycle, stagger timing, height measurement, and key-based list reconciliation. The result is GPU-composited 60/120 FPS animations at ~5 KB gzipped.
+`@vitus-labs/kinetic` delegates animation interpolation to the browser's CSS transition engine — `transform` and `opacity` run on the GPU compositor thread — and only handles orchestration: mount/unmount lifecycle, stagger timing, height measurement, and key-based list reconciliation. The result is GPU-composited 60/120 FPS animations at ~4 KB min+gzipped.
 
 The library exposes a single chainable factory, `kinetic(tag)`, that returns a renderable React component with chain methods attached. There are no `<Transition>` / `<Collapse>` / `<Stagger>` components to import — those are internal renderers that the factory dispatches to based on which chain method you called.
 
@@ -13,109 +13,64 @@ The library exposes a single chainable factory, `kinetic(tag)`, that returns a r
 @vitus-labs/kinetic
 ```
 
-**Peer dependencies:** `react >= 19`
+**Peer dependencies:** `react >= 19`, `@vitus-labs/hooks` (and optionally `react-native >= 0.76` — a native build ships under the `react-native` export condition).
+
+<Callout type="info">
+**What's new in 2.9** — a round of correctness fixes:
+
+- Once a phase settles, kinetic **restores the inline styles the phase overwrote**. Final `transform` / `filter` / `clip-path` values no longer linger after `entered` (they broke `position: fixed` descendants and clipped overflow), and the element's own inline `transform` / `transition` survive. The `enterToStyle` values are therefore **not** left inline — put the resting state in the element's own style or classes.
+- Reversing a transition mid-flight continues from the current state instead of flashing the opposite phase's start state.
+- Turning reduced motion on mid-transition completes the phase instead of hanging.
+- Collapse: content is wrapped in a `display: flow-root` block so child margins are measured (no jump at the end), and reversing mid-animation starts from the current height.
+- Phases also complete on `transitioncancel`, or when `getAnimations()` reports nothing running (e.g. a 0px → 0px collapse or a `display: none` ancestor).
+- `appear` with SSR renders the element in its enter start state, and the hydration render matches it.
+- Stagger: `onAfterLeave` still fires when a child is added during leave, `onAfterEnter` fires once (for the last child), and `transition-delay` is no longer copied into children's `style`.
+</Callout>
 
 ## Try It Live
 
-<LiveCode code={`function KineticDemo() {
+<LiveCode code={`// Defined once at module level, like any component
+const FadeUp = kinetic('div').preset(presets.fadeUp)
+
+const Accordion = kinetic('div').collapse({ transition: 'height 300ms ease' })
+
+const Card = styled.div\`
+  padding: 16px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #667eea, #764ba2);
+  color: #fff;
+\`
+
+function KineticDemo() {
   const [show, setShow] = React.useState(true)
-  const [mode, setMode] = React.useState('fade')
-
-  const presets = {
-    fade: {
-      enterStyle: { opacity: 0 },
-      enterToStyle: { opacity: 1 },
-      enterTransition: 'opacity 300ms ease-out',
-      leaveStyle: { opacity: 1 },
-      leaveToStyle: { opacity: 0 },
-      leaveTransition: 'opacity 200ms ease-in',
-    },
-    slideUp: {
-      enterStyle: { opacity: 0, transform: 'translateY(16px)' },
-      enterToStyle: { opacity: 1, transform: 'translateY(0)' },
-      enterTransition: 'all 300ms ease-out',
-      leaveStyle: { opacity: 1, transform: 'translateY(0)' },
-      leaveToStyle: { opacity: 0, transform: 'translateY(16px)' },
-      leaveTransition: 'all 200ms ease-in',
-    },
-    scaleIn: {
-      enterStyle: { opacity: 0, transform: 'scale(0.85)' },
-      enterToStyle: { opacity: 1, transform: 'scale(1)' },
-      enterTransition: 'all 300ms ease-out',
-      leaveStyle: { opacity: 1, transform: 'scale(1)' },
-      leaveToStyle: { opacity: 0, transform: 'scale(0.85)' },
-      leaveTransition: 'all 200ms ease-in',
-    },
-  }
-
-  const preset = presets[mode]
-  const ref = React.useRef(null)
-  const [stage, setStage] = React.useState(show ? 'entered' : 'hidden')
-
-  React.useEffect(() => {
-    if (show && (stage === 'hidden' || stage === 'leaving')) {
-      setStage('entering')
-      const el = ref.current
-      if (el) {
-        Object.assign(el.style, preset.enterStyle)
-        el.style.transition = preset.enterTransition
-        requestAnimationFrame(() => {
-          requestAnimationFrame(() => {
-            Object.assign(el.style, preset.enterToStyle)
-          })
-        })
-        const timer = setTimeout(() => setStage('entered'), 350)
-        return () => clearTimeout(timer)
-      }
-    } else if (!show && (stage === 'entered' || stage === 'entering')) {
-      setStage('leaving')
-      const el = ref.current
-      if (el) {
-        Object.assign(el.style, preset.leaveStyle)
-        el.style.transition = preset.leaveTransition
-        requestAnimationFrame(() => {
-          requestAnimationFrame(() => {
-            Object.assign(el.style, preset.leaveToStyle)
-          })
-        })
-        const timer = setTimeout(() => setStage('hidden'), 250)
-        return () => clearTimeout(timer)
-      }
-    }
-  }, [show])
+  const [open, setOpen] = React.useState(false)
+  const [stage, setStage] = React.useState('entered')
 
   return (
-    <div style={{ fontFamily: 'system-ui' }}>
-      <div style={{ display: 'flex', gap: 8, marginBottom: 16, alignItems: 'center' }}>
-        <button onClick={() => setShow(!show)} style={{
-          padding: '8px 16px', borderRadius: 6, border: '1px solid #ccc',
-          cursor: 'pointer', fontSize: 14, background: '#fff',
-        }}>
-          {show ? 'Hide' : 'Show'}
+    <div>
+      <p>
+        <button type="button" onClick={() => setShow((s) => !s)}>{show ? 'Hide' : 'Show'}</button>{' '}
+        stage: <code>{stage}</code>
+      </p>
+      <FadeUp
+        show={show}
+        onEnter={() => setStage('entering')}
+        onAfterEnter={() => setStage('entered')}
+        onLeave={() => setStage('leaving')}
+        onAfterLeave={() => setStage('hidden')}
+      >
+        <Card>kinetic('div').preset(presets.fadeUp)</Card>
+      </FadeUp>
+
+      <p>
+        <button type="button" onClick={() => setOpen((o) => !o)}>
+          {open ? 'Collapse' : 'Expand'}
         </button>
-        {['fade', 'slideUp', 'scaleIn'].map(m => (
-          <button key={m} onClick={() => setMode(m)} style={{
-            padding: '6px 12px', borderRadius: 6, border: 'none', cursor: 'pointer',
-            fontSize: 13, fontWeight: 500,
-            background: mode === m ? '#0d6efd' : '#e9ecef',
-            color: mode === m ? '#fff' : '#333',
-          }}>
-            {m}
-          </button>
-        ))}
-        <span style={{ fontSize: 12, color: '#888', marginLeft: 8 }}>
-          stage: {stage}
-        </span>
-      </div>
-      {stage !== 'hidden' && (
-        <div ref={ref} style={{
-          padding: 20, borderRadius: 12,
-          background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
-          color: 'white', fontWeight: 500, fontSize: 15,
-        }}>
-          Animated content with {mode} preset
-        </div>
-      )}
+      </p>
+      <Accordion show={open}>
+        <p>Collapse mode measures the content height and animates to it.</p>
+        <p>No fixed height needed.</p>
+      </Accordion>
     </div>
   )
 }
@@ -123,7 +78,7 @@ The library exposes a single chainable factory, `kinetic(tag)`, that returns a r
 render(<KineticDemo />)
 `} noInline />
 
-The demo above mirrors what kinetic's transition mode does internally (and exposes via the lifecycle callbacks documented below).
+The first block is a transition-mode component with the `fadeUp` preset; its lifecycle callbacks drive the stage label. The second uses `.collapse()`.
 
 ## Quick Start
 
@@ -204,10 +159,11 @@ hidden ─── show=true ──→ entering ──→ entered
 
 ### How a Transition Runs Internally
 
-1. **Enter:** On mount (or when `show` flips to `true`), kinetic applies `enterStyle` / `enterFrom` class. On the next animation frame it applies `enterToStyle` / `enterTo` class. The browser's CSS transition engine animates between the two states on the compositor thread.
-2. **Detection:** Kinetic listens for `transitionend` / `animationend` on the element and ignores bubbled events from children (`event.target === element`). A safety `timeout` (default 5000 ms) completes the transition if the browser never fires the event.
-3. **Leave:** Removes enter classes/styles, applies `leaveStyle` / `leaveFrom`, then on the next frame applies `leaveToStyle` / `leaveTo`. After completion the element unmounts (or hides if `unmount={false}`).
-4. **Unmount behaviour:** Default is `unmount={true}` — element is removed from the DOM. Set `unmount={false}` to keep it with `display: none` (useful for preserving scroll position or form state).
+1. **Enter:** On mount (or when `show` flips to `true`), kinetic applies the `enter` (active) and `enterFrom` classes, `enterStyle`, and `enterTransition`. After a double `requestAnimationFrame` (so the start state paints) it swaps `enterFrom` for `enterTo` and applies `enterToStyle`. The browser's CSS transition engine animates between the two states.
+2. **Detection:** Kinetic listens for `transitionend`, `transitioncancel` and `animationend` on the element and ignores bubbled events from children (`event.target === element`). When several properties transition it waits for the longest one. If durations are explicitly zero, or `getAnimations()` reports nothing running, the phase completes after a few frames. A safety `timeout` (default 5000 ms) completes the transition if no event ever fires — e.g. when a custom component doesn't attach the `ref` (a dev warning is logged).
+3. **Leave:** Removes the enter classes, applies `leave` / `leaveFrom` and `leaveStyle`, then on the next frames swaps to `leaveTo` / `leaveToStyle`. After completion the element unmounts (or hides if `unmount={false}`). If `show` flips while a phase is still running, the new phase continues from the current state (no flash of the start state).
+4. **Settle:** When a phase finishes, the inline style values it touched are restored to what they were before the phase, and the `enterFrom` / `leaveFrom` (and, after entering, the active `enter`) classes are removed; the `enterTo` class stays on. For style-based animations the visible resting state is therefore whatever the element's own styles/classes give it.
+5. **Unmount behaviour:** Default is `unmount={true}` — element is removed from the DOM. Set `unmount={false}` to keep it with `display: none` (useful for preserving scroll position or form state).
 
 ## The Four Modes
 
@@ -234,7 +190,7 @@ Props: `show`, `appear?`, `unmount?`, `timeout?`, lifecycle callbacks, plus all 
 
 ### Collapse
 
-Height-based expand/collapse. Kinetic measures the natural `scrollHeight` of the children, animates `height` from `0` to that value on enter, and back to `0` on leave. `overflow: hidden` is applied automatically during the animation.
+Height-based expand/collapse. The chosen `tag` becomes the outer wrapper; the children are rendered inside an inner `<div style="display: flow-root">` whose `scrollHeight` is measured (the block formatting context makes child margins count). Kinetic animates the wrapper's `height` from `0` to that value on enter and back to `0` on leave, with `overflow: hidden` during the animation; once entered, the height is set to `auto`. While collapsed the wrapper stays mounted at `height: 0` and the children are unmounted. Reversing mid-animation starts from the current height.
 
 ```tsx
 const Accordion = kinetic('div').collapse()
@@ -266,7 +222,7 @@ const StaggerList = kinetic('ul').preset(slideUp).stagger({ interval: 75 })
 </StaggerList>
 ```
 
-Props: `show`, `appear?`, `interval?` (default 50 ms), `reverseLeave?` (reverses stagger order on leave), `timeout?`, lifecycle callbacks.
+Props: `show`, `appear?`, `interval?` (default 50 ms), `reverseLeave?` (reverses stagger order on leave), `timeout?`, lifecycle callbacks. Each child gets `--stagger-index` and `--stagger-interval` CSS custom properties on its `style`. `onEnter` / `onLeave` fire per child, `onAfterEnter` fires once (for the last child), and `onAfterLeave` fires once every child that started leaving has finished. Each child's safety timeout is extended by its delay.
 
 ### Group
 
@@ -282,7 +238,7 @@ const AnimatedList = kinetic('ul').preset(fade).group()
 </AnimatedList>
 ```
 
-Props: `appear?`, `timeout?`, lifecycle callbacks. The `appear` flag controls whether the *initial* set of children animates in on mount (default `false`).
+Props: `appear?`, `timeout?`, lifecycle callbacks. The `appear` flag controls whether the *initial* set of children animates in on mount (default `false`); children added later always animate in. A leaving child keeps its position in the list until its exit completes, and re-adding its key mid-leave cancels the exit. `onAfterLeave` fires for each child that finishes leaving. Children without a `key` trigger a development warning.
 
 ## Inline Configuration
 
@@ -314,6 +270,7 @@ const Accordion = kinetic('div').collapse().config({
 })
 
 // Stagger mode: appear, timeout, interval, reverseLeave
+// (.stagger() itself only accepts { interval, reverseLeave })
 const Menu = kinetic('ul').preset(slideUp).stagger().config({
   interval: 60,
   reverseLeave: true,
@@ -349,7 +306,7 @@ const Card = kinetic('div').preset(fade).on({
 | `onLeave` | Leave phase begins |
 | `onAfterLeave` | Leave animation completes (just before unmount) |
 
-In `prefers-reduced-motion: reduce` mode, the visible animation is skipped but callbacks still fire — your tracking and side-effects keep working.
+In `prefers-reduced-motion: reduce` mode, the visible animation is skipped but callbacks still fire (`onEnter` then `onAfterEnter` immediately, likewise for leave) — your tracking and side-effects keep working.
 
 ## Type Inference
 
@@ -366,11 +323,13 @@ const FadeCustom = kinetic(MyComponent).preset(fade)
 <FadeCustom show customProp="x" />              // MyComponent props ✓
 ```
 
-When you switch modes the prop shape narrows automatically — e.g. `.group()` removes the `show` prop, `.stagger()` requires `children` to be an array.
+When you switch modes the prop shape narrows automatically — e.g. `.group()` removes the `show` prop, `.stagger()` requires `children` (one element or an array of elements).
 
 ## Accessibility
 
-Kinetic detects `prefers-reduced-motion: reduce` via the `useReducedMotion` hook from `@vitus-labs/hooks`. When reduced motion is requested the visual animation is skipped instantly, but lifecycle callbacks still fire so analytics, focus management, and other side-effects remain consistent. No configuration needed.
+Kinetic detects `prefers-reduced-motion: reduce` via the `useReducedMotion` hook from `@vitus-labs/hooks`. When reduced motion is requested the visual animation is skipped instantly, but lifecycle callbacks still fire so analytics, focus management, and other side-effects remain consistent. If the preference flips on while a transition is running, the current phase completes immediately (2.9 — previously it could hang until the timeout). No configuration needed.
+
+Because `useReducedMotion` is hydration-safe as of 2.9, it reports `false` during SSR and hydration and updates right after.
 
 ## Composition with Rocketstyle
 
@@ -409,7 +368,7 @@ import {
 const Panel = kinetic('aside').preset(slideRight)
 ```
 
-For 123 presets plus factory generators (`createSlide`, `createScale`, `createRotate`, `createFlip`, `createBounce`) and composition helpers, install [`@vitus-labs/kinetic-presets`](/docs/kinetic-presets).
+For 122 presets plus factory generators (`createFade`, `createSlide`, `createScale`, `createRotate`, `createBlur`) and composition helpers (`compose`, `withDuration`, `withEasing`, `withDelay`, `reverse`), install [`@vitus-labs/kinetic-presets`](/docs/kinetic-presets). Note that some preset names exist in both packages with slightly different values (e.g. core `scaleIn` starts at `scale(0.95)`, the kinetic-presets `scaleIn` at `scale(0.9)`).
 
 ## Hooks
 
@@ -419,8 +378,8 @@ Two low-level hooks are exported for cases the chain factory doesn't cover:
 import { useTransitionState, useAnimationEnd } from '@vitus-labs/kinetic'
 ```
 
-- **`useTransitionState`** — the state machine that powers transition mode. Returns `{ stage, ref, shouldMount, complete }`. Drive enter/leave manually when you need behaviour the chain factory doesn't expose (e.g. coordinating animations with imperative APIs).
-- **`useAnimationEnd`** — wraps `transitionend` / `animationend` detection with a safety timeout fallback. Filters bubbled events from children automatically.
+- **`useTransitionState`** — the state machine that powers transition mode. Takes `{ show, appear? }` and returns `{ stage, ref, shouldMount, appearing, complete }`. Drive enter/leave manually when you need behaviour the chain factory doesn't expose (e.g. coordinating animations with imperative APIs).
+- **`useAnimationEnd`** — takes `{ ref, onEnd, active, timeout?, phase? }` and wraps `transitionend` / `transitioncancel` / `animationend` detection with a safety timeout fallback. Filters bubbled events from children automatically.
 
 See the [API Reference](/docs/kinetic/api) for full hook signatures.
 

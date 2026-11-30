@@ -41,13 +41,16 @@ import { Overlay } from '@vitus-labs/elements'
 
 ### Behavior
 
+`closeOn` values: `'click'` closes on any click (trigger, content or outside), `'clickOnTrigger'` only on the trigger, `'clickOutsideContent'` on any click outside the content, `'hover'` when the pointer (or focus) leaves both trigger and content, and `'manual'` only through `hideContent`.
+
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
 | `isOpen` | `boolean` | `false` | Initial open state |
 | `openOn` | `'click' \| 'hover' \| 'manual'` | `'click'` | How to open |
 | `closeOn` | `'click' \| 'clickOnTrigger' \| 'clickOutsideContent' \| 'hover' \| 'manual'` | `'click'` | How to close |
-| `closeOnEsc` | `boolean` | `true` | Close on ESC key |
-| `disabled` | `boolean` | — | Disable completely |
+| `closeOnEsc` | `boolean` | `true` | Close on ESC key (only the topmost open overlay closes) |
+| `hoverDelay` | `number` | `100` | Delay (ms) before hiding on hover leave; bridges the gap between trigger and content |
+| `disabled` | `boolean` | — | Closes the overlay and blocks it from opening |
 | `onOpen` | `() => void` | — | Called on open |
 | `onClose` | `() => void` | — | Called on close |
 
@@ -63,11 +66,11 @@ import { Overlay } from '@vitus-labs/elements'
 | `offsetX` | `number` | `0` | Horizontal margin |
 | `offsetY` | `number` | `0` | Vertical margin |
 | `throttleDelay` | `number` | `200` | Position recalculation throttle (ms) |
-| `parentContainer` | `HTMLElement` | — | Custom scroll container |
+| `parentContainer` | `HTMLElement \| null` | — | Custom scroll container. Its scroll repositions the content; its `overflow` is set to `hidden` while open (except with `closeOn="hover"`) and restored on close |
 
 ## Render Props
 
-When using render functions, trigger and content receive interaction props:
+When using render functions (or components), trigger and content receive interaction props. `showContent` / `hideContent` are passed only when `openOn="manual"`, `closeOn="manual"` or `closeOn="clickOutsideContent"`. Plain DOM elements (e.g. `trigger={<button>Open</button>}`) receive only the ref and ARIA attributes, never component props like `active` or `alignX`.
 
 ### Trigger Render Props
 
@@ -105,9 +108,9 @@ When using render functions, trigger and content receive interaction props:
 | Prop | Type | Description |
 |------|------|-------------|
 | `active` | `boolean` | Whether content is visible |
-| `align` | `string` | Current primary direction (may flip) |
-| `alignX` | `string` | Current horizontal alignment |
-| `alignY` | `string` | Current vertical alignment |
+| `align` | `string` | The `align` prop as passed |
+| `alignX` | `string` | Resolved horizontal alignment (after any flip) |
+| `alignY` | `string` | Resolved vertical alignment (after any flip) |
 | `showContent` | `() => void` | Open |
 | `hideContent` | `() => void` | Close |
 
@@ -135,11 +138,13 @@ Similar to dropdown but typically used with hover:
 
 ### Modal
 
-Centered in viewport:
+Positioned against the viewport, not the trigger. `alignX` / `alignY` pick the edge, and `offsetX` / `offsetY` set the distance from it. With the defaults (`alignX="left"`, `alignY="bottom"`) a modal sits at the bottom-left corner, so pass `center` on both axes to center it:
 
 ```tsx
 <Overlay
   type="modal"
+  alignX="center"
+  alignY="center"
   openOn="click"
   closeOn="clickOutsideContent"
   closeOnEsc
@@ -153,13 +158,24 @@ Centered in viewport:
 </Overlay>
 ```
 
+### Custom
+
+`type="custom"` keeps open/close handling, ARIA and event listeners but does no positioning. Position the content yourself.
+
+## Accessibility
+
+- The trigger gets `aria-expanded`, `aria-haspopup` (`"dialog"` for modal/popover, `"menu"` for dropdown, `"true"` otherwise) and `aria-controls` while open. Tooltip triggers get `aria-describedby` instead.
+- The content gets an `id`, plus `role="dialog"` + `aria-modal` for modals and `role="tooltip"` for tooltips.
+- For dropdowns/popovers, closing returns focus to the trigger if focus was inside the content (or lost to `body`). It does not do this when the overlay was dismissed by clicking outside, or for hover overlays.
+- Hover overlays also open and close on keyboard focus (`focusin` / `focusout`).
+
 ## Dynamic Positioning
 
-Overlay automatically flips direction when content would go off-screen:
+Overlay automatically flips direction when content would go off-screen (dropdown, tooltip and popover types):
 
-- If `align="bottom"` but there's no space below, flips to `"top"`
+- If `align="bottom"` but there's no space below, flips to `"top"` (reported as the resolved `alignY`)
 - If `alignX="left"` but content overflows right, adjusts to `"right"`
-- Center alignment centers the content relative to the trigger
+- `alignX="center"` / `alignY="center"` centers the content on the trigger. Since 2.9, if the centered content overflows one edge, it aligns to the trigger edge on that side: overflowing on the right right-aligns it to the trigger (likewise for bottom, left and top). This pulls it back on-screen. Before 2.9 it picked the opposite side and pushed the content further off-screen.
 
 ### How Positioning Works
 
@@ -175,11 +191,13 @@ Overlay automatically flips direction when content would go off-screen:
 - **`position: 'fixed'`** (default): Content positioned relative to the viewport
 - **`position: 'absolute'`**: Content positioned relative to its `offsetParent`. The system automatically subtracts the `offsetParent`'s viewport rect to compute correct placement.
 
-### Modal Body Scroll Lock
+### Modal Focus Trap and Scroll Lock
 
-When `type="modal"` and the overlay is active:
-- `document.body.style.overflow = 'hidden'` — prevents background scrolling
-- Reset to original on close
+When `type="modal"` and the content has mounted:
+- Focus moves to the first focusable element inside the content (or to the content itself if nothing is focusable), and Tab / Shift+Tab wrap inside it. Focus returns to the previously focused element on close.
+- The focusable set covers links, enabled form controls, `[contenteditable]`, `video[controls]`, `audio[controls]`, `summary` and `[tabindex]` (not `-1`). It skips `input[type="hidden"]`, `aria-disabled="true"`, and anything inside a `[hidden]` or `[inert]` subtree. A `MutationObserver` keeps the set current.
+- With nested modals, only the topmost trap handles Tab (2.9). Before, the outer trap pulled focus back to its own first control.
+- `document.body.style.overflow = 'hidden'` prevents background scrolling. The lock is reference-counted across open modals, and the original value is restored when the last one closes.
 
 ### Performance
 
@@ -190,7 +208,7 @@ When `type="modal"` and the overlay is active:
 
 ## Nested Overlays
 
-Child overlays automatically block parent from closing when interacting with nested content:
+Child overlays automatically block their parent from closing while they are open, so clicks and hovers inside the nested content don't close the parent. Escape closes one layer at a time. A hover parent keeps tracking the pointer while it is blocked: if the pointer leaves while a nested overlay is open, the parent closes once the nested one closes (2.9).
 
 ```tsx
 <Overlay trigger={<button>Main Menu</button>}>
@@ -263,23 +281,28 @@ function CustomDropdown() {
 | `showContent` | `() => void` | Open the overlay |
 | `hideContent` | `() => void` | Close the overlay |
 | `blocked` | `boolean` | Whether a nested overlay is blocking close |
-| `setBlocked` | `() => void` | Signal that a child overlay is active |
+| `setBlocked` | `() => void` | Signal that a child overlay is active (counted, so several children can block) |
 | `setUnblocked` | `() => void` | Signal that a child overlay closed |
-| `Provider` | `FC` | Context provider for nested overlay coordination |
+| `Provider` | `FC` | Context provider for nested overlay coordination (also exported as `OverlayProvider`) |
+
+`useOverlay` takes the same behavior and positioning options as the component (see `UseOverlayProps`). `align` is returned as passed; only `alignX` / `alignY` reflect flipping.
 
 ## Event Listeners
 
-When the overlay is active, these listeners are attached (web only):
+These listeners are attached (web only):
 
 | Event | Target | Condition | Purpose |
 |-------|--------|-----------|---------|
-| `keydown` (ESC) | `window` | `closeOnEsc && active` | Close on Escape |
+| `click` | trigger | closed and `openOn='click'` | Open |
+| `click` | `document` | open and `openOn='click'` or a click-based `closeOn` | Close handling (incl. click outside) |
+| `keydown` (ESC) | `window` | `closeOnEsc && active` | Close the topmost overlay on Escape |
+| `keydown` (Tab) | `document` | modal open | Focus trap |
+| `pointerdown` / `keydown` | `document` (capture) | `active` | Tell an outside-click dismissal apart for focus restoring |
 | `resize` | `window` | `active` | Recalculate position |
-| `scroll` | `window` (passive) | `active` | Recalculate position |
-| `click` | `window` | `openOn='click'` or `closeOn` includes click | Open/close handling |
-| `mouseenter`/`mouseleave` | trigger + content | `openOn='hover'` or `closeOn='hover'` | Hover interaction with 100ms bridge |
+| `scroll` | `window` + `parentContainer` (passive) | `active` | Recalculate position; also closes when `closeOn='hover'` |
+| `mouseenter`/`mouseleave`, `focusin`/`focusout` | trigger + content | `openOn='hover'` or `closeOn='hover'` | Hover interaction with a `hoverDelay` (100ms) bridge |
 
-All listeners are cleaned up on unmount or when the overlay closes.
+Since 2.9 a closed click-to-open overlay listens on its trigger only and adds the `document` click listener only while open. Before, 500 closed overlays added about 280µs to every page click. All listeners are cleaned up on unmount or when the overlay closes.
 
 ## API Reference
 

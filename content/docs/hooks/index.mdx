@@ -1,9 +1,17 @@
 ---
 title: Hooks
-description: 28 React hooks for UI state, DOM interactions, events, timing, theming, and accessibility.
+description: 36 React hooks for UI state, DOM interactions, events, timing, theming, accessibility, and SSR.
 ---
 
-A comprehensive collection of 28 React hooks covering UI state management, DOM interactions, event handling, timing, theming, and accessibility.
+A collection of 36 React hooks covering UI state management, persistence, DOM interactions, event handling, timing, theming, accessibility, and SSR.
+
+<Callout type="info">
+**What's new in 2.9** — `useMediaQuery`, `useBreakpoint` and `useLocalStorage` (and therefore `useColorScheme` / `useReducedMotion`) are now hydration-safe. They are built on `useSyncExternalStore` with a server snapshot (`false`, the smallest breakpoint, and `initialValue` respectively): the server and the hydrating client render that value, then React re-renders with the real one right after hydration. Client-only renders still get the real value on the first render. Also: `useBreakpoint` shares one rAF-throttled `resize` listener across all instances, `useLocalStorage` keeps same-key instances in sync within the tab, `useFocusTrap` no longer lets focus escape, and `useEventListener` no longer re-attaches when `options` is an inline object.
+</Callout>
+
+<Callout type="info">
+**React Native** — the native entry point exports 21 of the 36 hooks. DOM-only hooks (`useClickOutside`, `useCopyToClipboard`, `useElementSize`, `useEventListener`, `useFocusTrap`, `useIntersection`, `useLocalStorage`, `useMediaQuery`, `useOnlineStatus`, `usePageVisibility`, `useResizeObserver`, `useScrollLock`, `useWindowScroll`) and the web-only `useFocus` / `useHover` are not available there. `useBreakpoint`, `useColorScheme`, `useReducedMotion` and `useWindowResize` use RN APIs (`Dimensions`, `Appearance`, `AccessibilityInfo`); `useKeyboard` is a no-op.
+</Callout>
 
 ## Installation
 
@@ -13,49 +21,34 @@ A comprehensive collection of 28 React hooks covering UI state management, DOM i
 
 ## Try It Live
 
-<LiveCode code={`function HooksDemo() {
-  const [count, setCount] = React.useState(0)
-  const [debouncedCount, setDebouncedCount] = React.useState(0)
-  const prevCount = React.useRef(0)
+<LiveCode code={`const Box = styled.div\`
+  padding: 12px;
+  margin-top: 8px;
+  border-radius: 8px;
+  color: #fff;
+  background: \${(p) => (p.$active ? '#198754' : '#6c757d')};
+  transition: background 0.2s;
+\`
 
-  // Simulated useDebounce
-  React.useEffect(() => {
-    const timer = setTimeout(() => setDebouncedCount(count), 300)
-    return () => clearTimeout(timer)
-  }, [count])
-
-  // Simulated usePrevious
-  React.useEffect(() => {
-    prevCount.current = count
-  })
-
-  // Simulated useToggle
-  const [isOn, setIsOn] = React.useState(false)
+function HooksDemo() {
+  const [text, setText] = React.useState('')
+  const debounced = useDebouncedValue(text, 400)
+  const previous = usePrevious(debounced)
+  const [on, toggle] = useToggle(false)
+  const { hover, onMouseEnter, onMouseLeave } = useHover()
 
   return (
-    <div style={{ fontFamily: 'system-ui', display: 'flex', flexDirection: 'column', gap: 16 }}>
-      <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-        <button onClick={() => setCount(c => c + 1)} style={{
-          padding: '8px 16px', borderRadius: 6, border: '1px solid #ccc',
-          cursor: 'pointer', fontSize: 14, background: '#fff',
-        }}>
-          Increment ({count})
-        </button>
-        <span style={{ fontSize: 13, color: '#666' }}>
-          Previous: {prevCount.current} | Debounced: {debouncedCount}
-        </span>
-      </div>
-      <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-        <button onClick={() => setIsOn(v => !v)} style={{
-          padding: '8px 16px', borderRadius: 6, border: 'none', cursor: 'pointer',
-          fontSize: 14, fontWeight: 500,
-          background: isOn ? '#198754' : '#dc3545', color: '#fff',
-          transition: 'background 0.2s',
-        }}>
-          {isOn ? 'ON' : 'OFF'}
-        </button>
-        <span style={{ fontSize: 13, color: '#666' }}>useToggle pattern</span>
-      </div>
+    <div>
+      <input value={text} onChange={(e) => setText(e.target.value)} placeholder="Type something" />
+      <p>
+        useDebouncedValue (400ms): <code>{JSON.stringify(debounced)}</code>
+        <br />
+        usePrevious: <code>{JSON.stringify(previous)}</code>
+      </p>
+      <button type="button" onClick={toggle}>useToggle: {on ? 'on' : 'off'}</button>
+      <Box $active={hover} onMouseEnter={onMouseEnter} onMouseLeave={onMouseLeave}>
+        useHover: {hover ? 'hovering' : 'move the pointer here'}
+      </Box>
     </div>
   )
 }
@@ -73,17 +66,20 @@ render(<HooksDemo />)
 | [`useToggle`](/docs/hooks/state#usetoggle) | Boolean toggle with convenience methods |
 | [`usePrevious`](/docs/hooks/state#useprevious) | Previous render value |
 | [`useLatest`](/docs/hooks/state#uselatest) | Always-current value ref |
+| [`useLocalStorage`](/docs/hooks/state#uselocalstorage) | State synced with `localStorage` (hydration-safe, cross-tab) |
 
 ### DOM & Measurement
 
 | Hook | Description |
 |------|-------------|
 | [`useElementSize`](/docs/hooks/dom#useelementsize) | Track element dimensions via ResizeObserver |
+| [`useResizeObserver`](/docs/hooks/dom#useresizeobserver) | Full `contentRect` of a ref'd element |
 | [`useIntersection`](/docs/hooks/dom#useintersection) | Observe element visibility |
 | [`useClickOutside`](/docs/hooks/dom#useclickoutside) | Detect clicks outside an element |
 | [`useMergedRef`](/docs/hooks/dom#usemergedref) | Combine multiple refs into one |
 | [`useScrollLock`](/docs/hooks/dom#usescrolllock) | Lock page scroll |
 | [`useWindowResize`](/docs/hooks/dom#usewindowresize) | Track viewport dimensions |
+| [`useWindowScroll`](/docs/hooks/dom#usewindowscroll) | Track window scroll position |
 
 ### Events & Interaction
 
@@ -93,6 +89,8 @@ render(<HooksDemo />)
 | [`useFocus`](/docs/hooks/events#usefocus) | Focus/blur state |
 | [`useFocusTrap`](/docs/hooks/events#usefocustrap) | Trap keyboard focus in container |
 | [`useKeyboard`](/docs/hooks/events#usekeyboard) | Listen for key presses |
+| [`useEventListener`](/docs/hooks/events#useeventlistener) | Typed DOM event subscription with cleanup |
+| [`useCopyToClipboard`](/docs/hooks/events#usecopytoclipboard) | Copy text with a transient "copied" flag |
 
 ### Timing
 
@@ -114,11 +112,14 @@ render(<HooksDemo />)
 | [`useRootSize`](/docs/hooks/theme#userootsize) | Root font size + px/rem conversion |
 | [`useSpacing`](/docs/hooks/theme#usespacing) | Spacing scale function |
 
-### Accessibility & SSR
+### Accessibility, SSR & Environment
 
 | Hook | Description |
 |------|-------------|
 | [`useColorScheme`](/docs/hooks/accessibility#usecolorscheme) | OS color scheme preference |
 | [`useReducedMotion`](/docs/hooks/accessibility#usereducedmotion) | Motion preference |
+| [`useIsClient`](/docs/hooks/accessibility#useisclient) | `false` on server / first render, `true` after mount |
+| [`usePageVisibility`](/docs/hooks/accessibility#usepagevisibility) | Whether the tab is visible |
+| [`useOnlineStatus`](/docs/hooks/accessibility#useonlinestatus) | Whether the browser is online |
 | [`useIsomorphicLayoutEffect`](/docs/hooks/accessibility#useisomorphiclayouteffect) | SSR-safe layout effect |
 | [`useUpdateEffect`](/docs/hooks/accessibility#useupdateeffect) | Skip-initial-mount effect |

@@ -1,15 +1,19 @@
 ---
 title: Tools Favicon
-description: Multi-platform favicon generator CLI — Android, Apple, Windows, Firefox, and standard favicons from a single source image.
+description: Multi-platform favicon generator CLI — Android, Apple, Windows, Yandex, and standard favicons from a single source image.
 ---
 
-`@vitus-labs/tools-favicon` generates favicons and web app manifests for 8 platforms from a single source image. It produces `favicon.ico`, Apple touch icons, Android homescreen icons, Windows tiles, and PWA manifests.
+`@vitus-labs/tools-favicon` generates favicons and web app manifests from a single source image, powered by [favicons](https://github.com/itgalaxy/favicons) v7. It produces `favicon.ico`, Apple touch icons and startup images, Android homescreen icons, Windows tiles, Yandex icons, and a PWA manifest.
 
 ## Installation
 
 ```package-install
 @vitus-labs/tools-favicon
 ```
+
+### Requirements
+
+- Node.js `>= 22` (ESM-only)
 
 ## Quick Start
 
@@ -18,12 +22,11 @@ Configure in `vl-tools.config.mjs`:
 ```js
 export default {
   favicon: {
-    path: '/favicons',
     icons: [
       {
         input: 'src/assets/logo.png',
         output: 'public/favicons',
-        path: 'favicons',
+        path: '/favicons',
       },
     ],
   },
@@ -48,20 +51,20 @@ Or add a script:
 
 ## Configuration
 
-Configure via `vl-tools.config.mjs` under the `favicon` key:
+Configure via `vl-tools.config.mjs` under the `favicon` key. Your values are deep-merged over the defaults below:
 
 ```js
 export default {
   favicon: {
-    // URL path for assets in manifests
-    path: '/favicons',
+    // Base public URL path of the generated files
+    path: '/',
 
-    // Icon source/output pairs (array)
+    // Icon source/output entries (array)
     icons: [
       {
-        input: 'src/assets/logo.png',    // Source image (relative to cwd)
-        output: 'public/favicons',        // Output directory (relative to cwd)
-        path: 'favicons',                 // URL path in manifests
+        input: 'src/assets/logo.png',    // Source image (relative to cwd, or absolute)
+        output: 'public/favicons',        // Output directory (relative to cwd, or absolute)
+        path: '/favicons',                // URL path, appended to the base `path`
       },
     ],
 
@@ -82,15 +85,15 @@ export default {
     pixel_art: false,
     loadManifestWithCredentials: false,
 
-    // Platform toggles
-    android: true,
-    appleIcon: true,
-    appleStartup: true,
-    coast: true,
-    favicons: true,
-    firefox: true,
-    windows: true,
-    yandex: true,
+    // Per-platform toggles (passed to `favicons` as its `icons` option)
+    platforms: {
+      android: true,
+      appleIcon: true,
+      appleStartup: true,
+      favicons: true,
+      windows: true,
+      yandex: true,
+    },
   },
 }
 ```
@@ -99,11 +102,12 @@ export default {
 
 | Option | Type | Default | Description |
 |--------|------|---------|-------------|
-| `icons` | `Array<{ input, output, path }>` | — | Icon source/output pairs (required in user config) |
-| `path` | `string` | — | Base URL path for favicon assets |
+| `icons` | `Array<{ input, output, path? }>` | `[]` | Icon sources. Each entry is generated independently; output directories are created if missing |
+| `path` | `string` | `'/'` | Base public URL path used in manifests and HTML. Joined with each entry's `path` using exactly one `/` |
+| `platforms` | `Record<string, boolean \| object \| array>` | all `true` | Per-platform toggles, e.g. `{ appleStartup: false }` |
 | `dir` | `string` | `'auto'` | Text direction for PWA manifest |
 | `lang` | `string` | `'en-US'` | Language tag (BCP 47) |
-| `background` | `string` | `'#fff'` | Background color for icons and manifest |
+| `background` | `string` | `'#fff'` | Background color for flattened icons and manifest |
 | `theme_color` | `string` | `'#fff'` | Theme color for browser UI |
 | `appleStatusBarStyle` | `string` | `'black-translucent'` | Apple status bar style |
 | `display` | `string` | `'standalone'` | PWA display mode |
@@ -111,60 +115,59 @@ export default {
 | `scope` | `string` | `'/'` | PWA scope |
 | `start_url` | `string` | `'/?homescreen=1'` | PWA start URL |
 | `version` | `string` | `'1.0'` | App version in manifest |
-| `logging` | `boolean` | `false` | Enable console logging |
+| `logging` | `boolean` | `false` | Enable `favicons` console logging |
 | `pixel_art` | `boolean` | `false` | Keep pixels sharp when scaling |
 | `loadManifestWithCredentials` | `boolean` | `false` | Include credentials when fetching manifest |
 
+Any other option accepted by `favicons` (e.g. `appName`, `appShortName`, `appDescription`) is passed through as-is.
+
+<Callout type="warn">
+`icons` used to hold the platform toggles object. That shape is still accepted, but logs a deprecation warning — move the toggles to `platforms` and use `icons` for the array of sources.
+</Callout>
+
 ### Platform Toggles
 
-Each platform can be `true` (generate all sizes), `false` (skip), or an object with options:
+Each key in `platforms` can be `true` (generate), `false` (skip), an options object, or an array of sources:
 
 | Platform | Default | Generated Icons |
 |----------|---------|----------------|
-| `android` | `true` | Homescreen icons (192x192, 384x384, 512x512) |
-| `appleIcon` | `true` | Touch icons (120x120, 152x152, 180x180) |
-| `appleStartup` | `true` | iOS splash screens |
-| `coast` | `true` | Opera Coast icon |
-| `favicons` | `true` | favicon.ico, favicon-16x16.png, favicon-32x32.png |
-| `firefox` | `true` | Firefox manifest icons |
-| `windows` | `true` | Tile images (70x70, 150x150, 310x310) |
-| `yandex` | `true` | Yandex browser icon |
+| `android` | `true` | `android-chrome-*.png` homescreen icons (36–512 px, plus maskable variants) |
+| `appleIcon` | `true` | `apple-touch-icon*.png` (57–1024 px) |
+| `appleStartup` | `true` | `apple-touch-startup-image-*.png` iOS splash screens |
+| `favicons` | `true` | `favicon.ico`, `favicon-16x16.png`, `favicon-32x32.png`, `favicon-48x48.png` |
+| `windows` | `true` | `mstile-*.png` tiles + `browserconfig.xml` |
+| `yandex` | `true` | `yandex-browser-50x50.png` + `yandex-browser-manifest.json` |
+
+<Callout type="info">
+The default config also sets `coast: true` and `firefox: true`, but favicons v7 no longer supports these platforms — they produce no output.
+</Callout>
 
 ### Platform Options
 
 ```js
 {
-  android: {
-    offset: 10,           // Offset percentage
-    background: '#0066cc', // Custom background
-    mask: true,            // Circular mask
-    overlayGlow: false,    // Glow effect
-    overlayShadow: false,  // Drop shadow
+  platforms: {
+    android: {
+      offset: 10,            // Offset percentage
+      background: '#0066cc', // Custom background
+      mask: true,            // Circular mask
+      overlayGlow: false,    // Glow effect
+      overlayShadow: false,  // Drop shadow
+    },
+    windows: false,          // Disable Windows tiles
+    appleStartup: false,     // Disable iOS splash screens
   },
-  windows: false,          // Disable Windows tiles
-  coast: false,            // Disable Opera Coast
 }
 ```
 
 ## Generated Files
 
-### Image Files
+All files for an entry are written into its `output` directory:
 
-- `favicon.ico` — Classic favicon (16x16, 32x32, 48x48)
-- `favicon-16x16.png`, `favicon-32x32.png`, `favicon-96x96.png`
-- `apple-touch-icon.png` — 180x180 (iOS)
-- `apple-touch-icon-120x120.png`, `apple-touch-icon-152x152.png`, `apple-touch-icon-180x180.png`
-- `apple-touch-startup-image-*.png` — iOS splash screens
-- `android-chrome-*.png` — Android icons (192x192, 384x384, 512x512)
-- `mstile-*.png` — Windows tiles (70x70, 150x150, 310x310)
-- `firefox_app_*.png`, `coast-*.png`, `yandex-browser-*.png`
-
-### Manifest Files
-
-- `manifest.json` — Standard Web App Manifest
-- `manifest.webmanifest` — Modern variant
+- Images — see the platform table above
+- `manifest.webmanifest` — Web App Manifest (Android)
 - `browserconfig.xml` — Windows tile configuration
-- `yandex-manifest.json` — Yandex metadata
+- `yandex-browser-manifest.json` — Yandex metadata
 
 ## Programmatic API
 
@@ -181,14 +184,15 @@ console.log(configuration)
 ### generateFavicons()
 
 ```tsx
-generateFavicons(): Promise<void[]>
+generateFavicons(): Promise<void>
 ```
 
-Loads configuration from `vl-tools.config.mjs`, generates favicons for each icon entry, and writes files to disk.
+Loads configuration from `vl-tools.config.mjs`, generates favicons for each `icons` entry, and writes files to disk.
 
-- Processes all icon entries in parallel via `Promise.all`
-- Writes images and manifests using `fs.writeFileSync`
-- Logs errors per-icon but continues processing remaining entries
+- Logs a warning and returns early when no `icons` are configured
+- Validates each entry — `input` and `output` are required
+- Processes all entries in parallel (`Promise.allSettled`), so one failing entry doesn't stop the others
+- After all entries finish, logs each failure and throws `N favicon generation(s) failed` (the CLI exits non-zero)
 
 ### configuration
 

@@ -36,9 +36,12 @@ import { Portal } from '@vitus-labs/elements'
 
 ## Lifecycle
 
-1. **Mount**: Creates `document.createElement(tag)` and appends to `DOMLocation`
-2. **Render**: Uses `createPortal(children, element)` to render children into the created element
-3. **Unmount**: Removes the created element from the DOM
+1. **Mount**: In a layout effect (before paint), creates `document.createElement(tag)` and appends it to `DOMLocation` (or `document.body`)
+2. **Render**: Uses `createPortal(children, element)` to render children into the created element. The first render (and any server render) returns `null`, because the container doesn't exist until the effect runs.
+3. **Update**: Changing `tag` or `DOMLocation` removes the old container and creates a new one
+4. **Unmount**: Removes the created element from the DOM
+
+Portal depends on `react-dom`, so it is not exported from the React Native entry (`index.native.ts`).
 
 ## Common Patterns
 

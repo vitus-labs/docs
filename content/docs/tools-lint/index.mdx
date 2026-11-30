@@ -11,13 +11,18 @@ description: Shared Biome configuration for consistent formatting and linting ac
 @vitus-labs/tools-lint
 ```
 
+## Requirements
+
+- Node.js `>= 22`
+- Biome `>= 2.5` — this package depends on `@biomejs/biome` `^2.5.15`. The shared config uses 2.5 schema syntax (`linter.rules.preset`, `suspicious.noShadow`), which Biome 2.4 and older reject.
+
 ## Usage
 
 Extend the shared config in your project's `biome.json`:
 
 ```json
 {
-  "$schema": "https://biomejs.dev/schemas/2.4.15/schema.json",
+  "$schema": "https://biomejs.dev/schemas/2.5.15/schema.json",
   "extends": ["@vitus-labs/tools-lint/biome"]
 }
 ```
@@ -68,7 +73,7 @@ biome format .
 
 ## Linting Rules
 
-Rules are organized by category. The preset enables Biome's `recommended` baseline plus custom overrides.
+Rules are organized by category. The preset enables Biome's recommended baseline (`"preset": "recommended"`) plus custom overrides.
 
 ### Correctness
 
@@ -107,6 +112,7 @@ Rules are organized by category. The preset enables Biome's `recommended` baseli
 | `noArrayIndexKey` | warn | Flag array index as React key |
 | `noConsole` | warn | Flag console usage |
 | `noEmptyBlockStatements` | warn | Flag empty `{}` blocks |
+| `noShadow` | warn | Flag variable shadowing |
 
 ### Security
 
@@ -127,12 +133,6 @@ Rules are organized by category. The preset enables Biome's `recommended` baseli
 | Rule | Severity | Description |
 |------|----------|-------------|
 | `noAccumulatingSpread` | off | Allows `{...a, ...b}` patterns |
-
-### Nursery (Experimental)
-
-| Rule | Severity | Description |
-|------|----------|-------------|
-| `noShadow` | warn | Flag variable shadowing |
 
 ## Global Variables
 
@@ -162,7 +162,7 @@ The preset enables automatic import organization:
 }
 ```
 
-Triggered via `biome check --fix` — sorts imports alphabetically and removes duplicates.
+Triggered via `biome check --fix` — sorts and organizes imports.
 
 ## Overriding Rules
 
@@ -177,9 +177,7 @@ Each project can extend and override specific rules without affecting others. Bi
   "linter": {
     "rules": {
       "suspicious": {
-        "noConsole": "off"
-      },
-      "nursery": {
+        "noConsole": "off",
         "noShadow": "off"
       }
     }

@@ -1,4 +1,5 @@
 import { ImageResponse } from 'next/og'
+import { facts } from '@/lib/facts'
 
 /**
  * Default Open Graph + Twitter card image for the site root.
@@ -12,8 +13,7 @@ import { ImageResponse } from 'next/og'
  */
 
 export const dynamic = 'force-static'
-export const alt =
-  'Vitus Labs — Composable React engine. 15 packages, 4.82 KB CSS-in-JS engine, 170+ CSS props, 123 motion presets.'
+export const alt = `Vitus Labs — Composable React engine. ${facts.packages} packages, ${facts.stylerKb} KB CSS-in-JS engine, ${facts.hooks} hooks, ${facts.presets} motion presets.`
 export const size = { width: 1200, height: 630 }
 export const contentType = 'image/png'
 
@@ -180,7 +180,7 @@ export default async function OpenGraphImage() {
               boxShadow: `0 0 8px ${ACCENT}`,
             }}
           />
-          OPEN SOURCE · MIT · v2.6.1
+          OPEN SOURCE · MIT · v{facts.version}
         </div>
       </div>
 
@@ -234,10 +234,10 @@ export default async function OpenGraphImage() {
 
         {/* Stat pills */}
         <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
-          <Pill>15 packages</Pill>
-          <Pill accent>4.82 KB engine</Pill>
-          <Pill>170+ CSS props</Pill>
-          <Pill>123 motion presets</Pill>
+          <Pill>{facts.packages} packages</Pill>
+          <Pill accent>{facts.stylerKb} KB engine</Pill>
+          <Pill>{facts.hooks} hooks</Pill>
+          <Pill>{facts.presets} motion presets</Pill>
         </div>
       </div>
 

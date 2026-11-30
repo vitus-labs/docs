@@ -1,6 +1,6 @@
 ---
 title: Accessibility & SSR Hooks
-description: useColorScheme, useReducedMotion, useIsomorphicLayoutEffect, useUpdateEffect.
+description: useColorScheme, useReducedMotion, useIsClient, usePageVisibility, useOnlineStatus, useIsomorphicLayoutEffect, useUpdateEffect.
 ---
 
 ## useColorScheme
@@ -23,7 +23,7 @@ function App() {
 
 ### Returns
 
-`'light' | 'dark'` — based on `prefers-color-scheme` media query.
+`'light' | 'dark'` — based on the `prefers-color-scheme` media query (via `useMediaQuery`, so it is hydration-safe: it renders `'light'` on the server and while hydrating, then updates). On React Native it uses the `Appearance` API.
 
 Pairs well with rocketstyle's `mode` prop:
 
@@ -60,13 +60,72 @@ function AnimatedCard({ children }) {
 
 ### Returns
 
-`boolean` — `true` when `prefers-reduced-motion: reduce` matches.
+`boolean` — `true` when `prefers-reduced-motion: reduce` matches. Built on `useMediaQuery`, so it returns `false` on the server and during hydration, then updates. On React Native it uses `AccessibilityInfo.isReduceMotionEnabled()` and the `reduceMotionChanged` event.
 
 Use this to:
 - Disable or simplify animations
 - Skip auto-playing videos
 - Reduce parallax effects
 - Provide static alternatives to animated content
+
+---
+
+## useIsClient
+
+Returns `false` on the server and during the first client render (so it matches the server HTML during hydration), then `true` after mount.
+
+```tsx
+import { useIsClient } from '@vitus-labs/hooks'
+
+function ClientOnly({ children }) {
+  const isClient = useIsClient()
+  return isClient ? children : null
+}
+```
+
+### Returns
+
+`boolean`
+
+---
+
+## usePageVisibility
+
+Returns `true` while the page/tab is visible and `false` when it is hidden (`document.visibilityState`). Useful for pausing polling, video or animations in background tabs.
+
+```tsx
+import { useInterval, usePageVisibility } from '@vitus-labs/hooks'
+
+function LivePrice() {
+  const visible = usePageVisibility()
+  useInterval(refreshPrice, visible ? 5000 : null)
+  // ...
+}
+```
+
+### Returns
+
+`boolean` — assumes visible (`true`) on the server. Built on `useSyncExternalStore`. Web only.
+
+---
+
+## useOnlineStatus
+
+Tracks `navigator.onLine` and the `online` / `offline` events.
+
+```tsx
+import { useOnlineStatus } from '@vitus-labs/hooks'
+
+function OfflineBanner() {
+  const online = useOnlineStatus()
+  if (online) return null
+  return <div role="status">You are offline</div>
+}
+```
+
+### Returns
+
+`boolean` — assumes online (`true`) on the server. Built on `useSyncExternalStore`. Web only.
 
 ---
 

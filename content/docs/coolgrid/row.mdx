@@ -10,9 +10,9 @@ Row is a flex container that holds Columns. It handles gap compensation via nega
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
 | `children` | `ReactNode` | — | Column content |
-| `component` | `ComponentType` | `'div'` | Custom row element |
+| `component` | `ComponentType` | `rowComponent` from context, else `config.component` | Custom row element |
 | `css` | `ExtraStyles` | — | Extra CSS (overrides cascaded `rowCss`) |
-| `contentAlignX` | `ContentAlignX` | — | Horizontal alignment of columns |
+| `contentAlignX` | `ContentAlignX` | Inherited | Horizontal alignment of columns |
 | `columns` | `ValueType` | Inherited | Total columns |
 | `size` | `ValueType` | Inherited | Default column size (cascades to Cols) |
 | `gap` | `ValueType` | Inherited | Space between columns |
@@ -35,13 +35,15 @@ box-sizing: border-box;
 
 ## Gap Compensation
 
-Row applies negative margins to offset column spacing:
+When `gap` is a number, Row applies negative horizontal margins to offset column spacing:
 
 ```
-spacingX = (gap / 2) * -1         // Horizontal: negative to offset column margins
-spacingY = gutter ? gutter - gap/2 : gap/2  // Vertical: accounts for inter-row spacing
-margin: ${spacingY}px ${spacingX}px;
+spacingX = (gap / 2) * -1                     // Horizontal: negative to offset column margins
+spacingY = isNumber(gutter) ? gutter - gap / 2 : gap / 2  // Vertical: accounts for inter-row spacing
+margin: <spacingY> <spacingX>;                // numbers converted to rem via rootSize
 ```
+
+For example, `gap={16}` with `rootSize: 16` gives `margin: 0.5rem -0.5rem`.
 
 This creates the classic CSS grid pattern where columns have consistent gaps while Row edges align with the Container.
 

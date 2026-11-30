@@ -64,7 +64,7 @@ When no side content is provided, Element renders a single wrapper with content 
 </div>
 ```
 
-Direction defaults to `contentDirection` (or `direction` fallback), alignment uses `contentAlignX`/`contentAlignY`.
+The wrapper takes `contentDirection` / `contentAlignX` / `contentAlignY` (falling back to `direction` / `alignX` / `alignY`). Because `contentDirection` defaults to `'rows'`, a simple Element stacks its children in a column unless you set `contentDirection`.
 
 ### Complex Element (has beforeContent or afterContent)
 
@@ -80,24 +80,26 @@ When side content is present, three inner `<div>` (or `<span>` for inline tags) 
 
 The outer wrapper uses `direction`/`alignX`/`alignY`, while each slot has its own direction/alignment props.
 
+`gap` is applied as a margin on the `beforeContent` / `afterContent` slots on the side facing the main content: `margin-right` / `margin-left` for `inline`, `margin-bottom` / `margin-top` for `rows`. Since 2.9 the sides are mirrored for `reverseInline` and `reverseRows`, so the gap stays between the slots when the direction is reversed.
+
 ## Layout Props
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
-| `tag` | `HTMLTags` | `'div'` | HTML element to render |
-| `block` | `boolean` (responsive) | — | `flex` (true) vs `inline-flex` (false) |
-| `direction` | `Direction` (responsive) | `'inline'` | Main flex direction |
+| `tag` | `HTMLTags` | `config.component` (`'div'` on web) | HTML element to render |
+| `block` | `boolean` (responsive) | `false` | `flex` + `width: 100%` (true) vs `inline-flex` (false) |
+| `direction` | `Direction` (responsive) | `'inline'` | Main flex direction (when before/after content is present) |
 | `contentDirection` | `Direction` (responsive) | `'rows'` | Children wrapper direction |
 | `beforeContentDirection` | `Direction` (responsive) | `'inline'` | beforeContent wrapper direction |
 | `afterContentDirection` | `Direction` (responsive) | `'inline'` | afterContent wrapper direction |
-| `gap` | `number` (responsive) | — | Spacing between sections |
+| `gap` | `number \| string` (responsive) | — | Spacing between sections (applied as a margin on the before/after slots) |
 | `alignX` | `AlignX` (responsive) | `'left'` | Horizontal alignment |
 | `alignY` | `AlignY` (responsive) | `'center'` | Vertical alignment |
-| `contentAlignX` / `contentAlignY` | Alignment (responsive) | — | Children wrapper alignment |
-| `beforeContentAlignX` / `beforeContentAlignY` | Alignment (responsive) | — | beforeContent alignment |
-| `afterContentAlignX` / `afterContentAlignY` | Alignment (responsive) | — | afterContent alignment |
+| `contentAlignX` / `contentAlignY` | Alignment (responsive) | `'left'` / `'center'` | Children wrapper alignment |
+| `beforeContentAlignX` / `beforeContentAlignY` | Alignment (responsive) | `'left'` / `'center'` | beforeContent alignment |
+| `afterContentAlignX` / `afterContentAlignY` | Alignment (responsive) | `'left'` / `'center'` | afterContent alignment |
 | `equalCols` | `boolean` (responsive) | — | Equal width/height for all sections |
-| `equalBeforeAfter` | `boolean` | — | Set both sidebars to the same size |
+| `equalBeforeAfter` | `boolean` | — | Set the before/after slots to the same size |
 
 ### Direction Values
 
@@ -172,25 +174,33 @@ When the tag is inline (`span`, `a`, `button`, `label`), content wrappers use `<
 
 For `<button>`, `<fieldset>`, and `<legend>` (which don't natively support flex), Element applies a two-layer DOM structure to achieve proper flex behavior.
 
+### Development Attribute
+
+In development builds the root element gets a `data-vl-element="Element"` attribute to make it easy to find in DevTools. It is not added in production.
+
 ## equalBeforeAfter
 
 Measures both side sections and sets them to the larger dimension. Useful for centered content with unequal side elements:
 
 ```tsx
-<Element equalBeforeAfter alignX="center">
-  <Element beforeContent={<BackButton />}>
-    <Text tag="h1">Page Title</Text>
-  </Element>
+<Element
+  equalBeforeAfter
+  block
+  beforeContent={<BackButton />}
+  afterContent={<UserMenu />}
+  contentAlignX="center"
+>
+  <Text tag="h1">Page Title</Text>
 </Element>
-// Both beforeContent and afterContent get equal width
-// so the title is perfectly centered
+// beforeContent and afterContent get the same width,
+// so the title is centered
 ```
 
-Reads `offsetWidth`/`offsetHeight` (depending on `direction`) on each slot and sets the smaller one to `Math.max(beforeSize, afterSize)` via direct style manipulation. The initial measurement runs in `useLayoutEffect` when `equalBeforeAfter`, `beforeContent`, `afterContent`, or `direction` change. After that, a `ResizeObserver` re-balances the slots whenever the element resizes — so the values stay correct without forcing a layout flush on every re-render. Falls back to the layout-effect-only path when `ResizeObserver` is unavailable.
+It only runs when both `beforeContent` and `afterContent` are set. It clears any size it set earlier, reads `offsetWidth`/`offsetHeight` (height when `direction="rows"`, width otherwise) on each slot, and sets both to `Math.max(beforeSize, afterSize)` via direct style manipulation. Because the old size is cleared first, the slots can shrink as well as grow. The initial measurement runs in `useLayoutEffect` when `equalBeforeAfter`, `beforeContent`, `afterContent`, or `direction` change. After that, a `ResizeObserver` re-balances the slots whenever the element resizes — so the values stay correct without forcing a layout flush on every re-render. Falls back to the layout-effect-only path when `ResizeObserver` is unavailable.
 
 ## Ref Forwarding
 
-Element supports both `ref` (via `forwardRef`) and the `innerRef` prop:
+Element accepts both `ref` (React 19 ref-as-prop) and the `innerRef` prop. When both are passed, `ref` wins:
 
 ```tsx
 const ref = useRef(null)
@@ -199,22 +209,22 @@ const ref = useRef(null)
 <Element innerRef={ref} tag="button">Click</Element>
 ```
 
-When `equalBeforeAfter` is enabled, an internal ref is used for measurement. Both internal and external refs are merged via a callback ref to ensure both function correctly.
+An internal ref is used for `equalBeforeAfter` measurement. It is merged with your ref through a callback ref. If you swap to a different ref object, the new ref receives the node and the old one is detached.
 
 ## Reserved Props
 
 These props are consumed by Element and **not** forwarded to the DOM:
 
 ```
-innerRef, tag, block, label, children, beforeContent, afterContent,
-equalCols, vertical, direction, alignX, alignY, css, contentCss,
-beforeContentCss, afterContentCss, contentDirection, contentAlignX,
-contentAlignY, beforeContentDirection, beforeContentAlignX,
+innerRef, ref, tag, block, label, content, children, beforeContent,
+afterContent, equalBeforeAfter, equalCols, gap, direction, alignX, alignY,
+css, contentCss, beforeContentCss, afterContentCss, contentDirection,
+contentAlignX, contentAlignY, beforeContentDirection, beforeContentAlignX,
 beforeContentAlignY, afterContentDirection, afterContentAlignX,
 afterContentAlignY
 ```
 
-All other props (onClick, className, style, aria-*, data-*, etc.) are forwarded to the root DOM element.
+All other props (onClick, className, style, aria-*, data-*, `dangerouslySetInnerHTML`, etc.) are forwarded to the root DOM element. Element is wrapped in `memo()`, so it skips re-rendering when its props are referentially equal.
 
 ## Static Properties
 

@@ -10,12 +10,12 @@ Col is the leaf component of the grid. It calculates percentage-based widths fro
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
 | `children` | `ReactNode` | — | Column content |
-| `component` | `ComponentType` | `'div'` | Custom column element |
+| `component` | `ComponentType` | `colComponent` from context, else `config.component` | Custom column element |
 | `css` | `ExtraStyles` | — | Extra CSS (overrides cascaded `colCss`) |
-| `size` | `ValueType` | — | Column width in grid units |
+| `size` | `ValueType` | Inherited | Column width in grid units (clamped to `columns`) |
 | `padding` | `ValueType` | Inherited | Inner padding |
 | `gap` | `ValueType` | Inherited | Gap between columns |
-| `columns` | `ValueType` | Inherited | Total columns (default: 12) |
+| `columns` | `ValueType` | Inherited | Total columns (`12` in the default theme) |
 
 ## Styling
 
@@ -24,8 +24,11 @@ Col renders as a flex column container:
 ```css
 display: flex;
 flex-direction: column;
+flex-basis: 0;
+flex-grow: 1;
 position: relative;
 box-sizing: border-box;
+justify-content: stretch;
 ```
 
 ## Width Calculation
@@ -33,20 +36,22 @@ box-sizing: border-box;
 ### With Explicit Size
 
 ```
-width = (size / columns) * 100%
-flex-basis = calc(width% - gap px)
-max-width = calc(width% - gap px)
+width = (min(size, columns) / columns) * 100%
+flex-basis = calc(width% - gap)   // gap converted with rootSize, same unit as the margin
+max-width = calc(width% - gap)
 flex-grow = 0
 flex-shrink = 0
 ```
 
-Example with `size={6}`, `columns={12}`, `gap={16}`:
+Example with `size={6}`, `columns={12}`, `gap={16}` and `rootSize: 16`:
 ```css
-flex-basis: calc(50% - 16px);
-max-width: calc(50% - 16px);
+flex-basis: calc(50% - 1rem);
+max-width: calc(50% - 1rem);
 flex-grow: 0;
 flex-shrink: 0;
 ```
+
+With no gap (or `gap={0}`) the value is the plain percentage (`50%`). A `size` larger than `columns` is clamped since 2.9, so `size={14}` in a 12-column grid gives `100%` instead of overflowing the row. On React Native, the width is computed in pixels from the Row's measured width (`onLayout`) minus the gap.
 
 ### Without Size (Auto-Width)
 
@@ -58,32 +63,29 @@ flex-grow: 1;
 
 ## Gap and Padding Distribution
 
-Gap and padding are distributed evenly on all sides:
+Gap and padding are distributed evenly on all sides (numbers converted to rem):
 
 ```css
-margin: ${gap / 2}px;       /* Gap distributed on all sides */
-padding: ${padding / 2}px;  /* Padding distributed on all sides */
+margin: <gap / 2>;       /* Gap distributed on all sides */
+padding: <padding / 2>;  /* Padding distributed on all sides */
 ```
 
 ## Visibility Logic
 
 The `isVisible()` function determines if a column should render:
-- `isVisible(size)` returns `true` when `size` is a positive number or `undefined` (auto-width)
+- `isVisible(size)` returns `true` when `size` is a non-zero number or `undefined` (auto-width)
 - Returns `false` when `size === 0`
 
 ## Hidden Columns
 
-Set `size={0}` to hide a column. The column is moved off-screen rather than removed from the DOM:
+Set `size={0}` to hide a column. It gets `display: none`:
 
 ```css
 /* When size={0} */
-position: fixed;
-left: -9999px;
-margin: 0;
-padding: 0;
+display: none;
 ```
 
-This keeps the component mounted (preserving state) while removing it from the visual layout.
+The column stays mounted, so its state is preserved. It is removed from layout and from the tab order, so nothing inside it can be focused while hidden. Before 2.8 it was moved off-screen and could still receive focus.
 
 ### Responsive Visibility
 
@@ -146,7 +148,7 @@ This keeps the component mounted (preserving state) while removing it from the v
 ```tsx
 <Row gap={16} padding={24}>
   <Col size={6}>
-    {/* 12px padding on each side (24/2) */}
+    {/* 12px (0.75rem) padding on each side (24/2) */}
     Padded content
   </Col>
   <Col size={6} padding={8}>

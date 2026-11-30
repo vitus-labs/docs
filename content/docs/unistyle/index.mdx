@@ -3,16 +3,28 @@ title: Unistyle
 description: Responsive CSS property mapping and design system utilities.
 ---
 
-Unistyle is a data-driven CSS property mapping and responsive design system. It provides 170+ CSS property mappings with automatic unit conversion, responsive breakpoints, and semantic alignment utilities.
+Unistyle is a data-driven CSS property mapping and responsive design system. It provides 250+ CSS property mappings with automatic unit conversion, responsive breakpoints, and semantic alignment utilities.
 
 ## Overview
 
-- **170+ CSS property mappings** organized by descriptor type
+- **250+ CSS property mappings** (257 descriptors) organized by descriptor type
 - **Responsive design engine** with mobile-first media queries
 - **Automatic unit conversion** — numbers to rem, px to rem
 - **Semantic alignment** — `alignX`, `alignY`, `direction` mapped to flex properties
 - **Spacing shorthands** — margin, padding, border with full/x/y/side syntax
 - **Theme Provider** with pre-computed breakpoints and media queries
+
+<Callout title="What's new in 2.9">
+Fixes to the responsive pipeline:
+
+- Styles that contain function interpolations (`extendCss` callbacks, coolgrid `colCss` / `rowCss`, Element `css` callbacks reading `props.theme`) are now resolved with the real render-time props when breakpoints exist. Before, they could render the wrong value or drop the line. See [Function interpolations](/docs/unistyle/responsive#function-interpolations).
+- A `css` result (or any non-plain object) used as a theme value is no longer mistaken for a breakpoint map.
+- **Behaviour change:** holes in responsive arrays inherit the previous breakpoint. `[12, null, 15]` now gives `sm: 12` (was `15`), and `[null, 4]` leaves `xs` unset (was `4`).
+- The output cache is scoped per `styles` function and `normalize` flag, so components sharing a theme object no longer share output.
+- `createMediaQueries` defaults `rootSize` to 16 (was `NaNem`).
+- The breakpoint delta optimizer re-emits declarations reset by related properties (`border-top` / `border-color`, `grid-area` / `grid-row`, logical / physical sides) and ignores `/* … */` comments.
+- Faster responsive cache misses.
+</Callout>
 
 ## Installation
 
@@ -24,72 +36,69 @@ Requires `@vitus-labs/core` and a CSS engine connector.
 
 ## Try It Live
 
-Drag the slider to simulate viewport width. The chip below shows which breakpoint Unistyle's responsive resolver picks for each width:
+`Element`'s layout props go through Unistyle: `direction`, `alignX` and `alignY` are mapped to flex properties by `alignContent`, and a numeric `gap` is converted to `rem` (relative to `rootSize`, 16 by default). Change them and inspect the generated CSS:
 
-<LiveCode code={`function ResponsiveDemo() {
-  // Default mobile-first breakpoints (matches the unistyle defaults).
-  const breakpoints = { xs: 0, sm: 576, md: 768, lg: 992, xl: 1200, xxl: 1400 }
+<LiveCode code={`const Tile = styled.span\`
+  padding: 8px 12px;
+  border-radius: 6px;
+  background: #e7f1ff;
+  color: #0d6efd;
+\`
 
-  // Simulated responsive value: { sm: 14, md: 16, lg: 20, xl: 24 }
-  const responsivePadding = { sm: 8, md: 16, lg: 24, xl: 32 }
+const options = {
+  direction: ['inline', 'rows', 'reverseInline', 'reverseRows'],
+  alignX: ['left', 'center', 'right', 'spaceBetween', 'spaceAround', 'block'],
+  alignY: ['top', 'center', 'bottom', 'block'],
+}
 
-  const [width, setWidth] = React.useState(800)
-
-  // Pick the active breakpoint for the current width — mobile-first
-  // resolver: largest breakpoint whose threshold <= width.
-  const sortedKeys = Object.entries(breakpoints).sort((a, b) => a[1] - b[1])
-  const active = sortedKeys.reduce((acc, [k, min]) => width >= min ? k : acc, 'xs')
-
-  // Pick the active responsive value: cascade down from active to find the
-  // nearest defined value (mobile-first inheritance).
-  const order = sortedKeys.map(([k]) => k)
-  const activeIdx = order.indexOf(active)
-  let resolvedPadding = 0
-  for (let i = activeIdx; i >= 0; i--) {
-    if (responsivePadding[order[i]] != null) {
-      resolvedPadding = responsivePadding[order[i]]
-      break
-    }
-  }
+function AlignmentDemo() {
+  const [layout, setLayout] = React.useState({
+    direction: 'inline',
+    alignX: 'center',
+    alignY: 'center',
+  })
+  const [gap, setGap] = React.useState(16)
 
   return (
-    <div style={{ fontFamily: 'system-ui' }}>
-      <div style={{ marginBottom: 12, fontSize: 14, color: '#495057' }}>
-        Simulated viewport: <strong>{width}px</strong>
-      </div>
-      <input
-        type="range"
-        min={320}
-        max={1600}
-        value={width}
-        onChange={(e) => setWidth(Number(e.target.value))}
-        style={{ width: '100%', marginBottom: 16 }}
-      />
-      <div style={{ display: 'flex', gap: 6, marginBottom: 16, flexWrap: 'wrap' }}>
-        {Object.entries(breakpoints).map(([k, min]) => (
-          <span
-            key={k}
-            style={{
-              padding: '4px 10px',
-              borderRadius: 6,
-              fontSize: 12,
-              fontWeight: 500,
-              background: k === active ? '#0d6efd' : '#e9ecef',
-              color: k === active ? 'white' : '#495057',
-            }}
-          >
-            {k} ≥ {min}px
-          </span>
+    <div>
+      <p>
+        {Object.keys(options).map((key) => (
+          <label key={key}>
+            {key}{' '}
+            <select
+              value={layout[key]}
+              onChange={(e) => setLayout({ ...layout, [key]: e.target.value })}
+            >
+              {options[key].map((v) => <option key={v}>{v}</option>)}
+            </select>{' '}
+          </label>
         ))}
-      </div>
-      <div style={{ background: '#f8f9fa', borderRadius: 8, padding: resolvedPadding, transition: 'padding 200ms' }}>
-        <div style={{ background: '#0d6efd', color: 'white', padding: 12, borderRadius: 6, textAlign: 'center', fontSize: 13 }}>
-          padding = {resolvedPadding}px (resolved from <code style={{ background: 'rgba(255,255,255,0.2)', padding: '2px 6px', borderRadius: 3 }}>{JSON.stringify(responsivePadding)}</code>)
-        </div>
-      </div>
+        <label>
+          gap {gap} → {gap / 16}rem{' '}
+          <input type="range" min={0} max={48} step={4} value={gap}
+            onChange={(e) => setGap(Number(e.target.value))} />
+        </label>
+      </p>
+      <Element
+        block
+        {...layout}
+        gap={gap}
+        beforeContent={<Tile>before</Tile>}
+        content={<Tile>content</Tile>}
+        afterContent={<Tile>after</Tile>}
+        css={(css) => css\`
+          min-height: 160px;
+          padding: 12px;
+          border: 1px dashed #adb5bd;
+          border-radius: 8px;
+        \`}
+      />
     </div>
   )
-}`} />
+}
+
+render(<AlignmentDemo />)
+`} noInline />
 
 ## Quick Example
 
@@ -101,18 +110,14 @@ const Box = config.styled('div')`
   ${makeItResponsive({
     key: '$box',
     css: config.css,
-    styles: (props) => styles({
-      theme: props.theme,
-      css: config.css,
-      rootSize: 16,
-    }),
+    styles, // receives { theme, css, rootSize } per breakpoint
   })}
 `
 
-// Responsive styling
+// Responsive styling (needs the unistyle Provider with breakpoints)
 <Box $box={{
   display: 'flex',
-  fontSize: [12, 14, 16],              // xs: 12, sm: 14, md: 16
+  fontSize: [12, 14, 16],              // xs: 12, sm: 14, md+: 16
   padding: { xs: 8, md: 16, lg: 24 },  // Breakpoint object
   gap: 16,                              // Static value
   alignItems: 'center',
@@ -129,6 +134,7 @@ const Box = config.styled('div')`
 | `breakpoints` | Default breakpoint config |
 | `sortBreakpoints()` | Sort breakpoint keys by pixel value |
 | `createMediaQueries()` | Build breakpoint → `@media` template functions |
+| `between()` | Closed-range `@media (min-width) and (max-width)` string between two breakpoints |
 | `transformTheme()` | Pivot theme from property-centric to breakpoint-centric |
 | `normalizeTheme()` | Expand arrays/objects to full breakpoint maps |
 
@@ -136,7 +142,7 @@ const Box = config.styled('div')`
 
 | Export | Description |
 |--------|-------------|
-| `styles()` | Process 170+ CSS property descriptors |
+| `styles()` | Process the 257 CSS property descriptors |
 | `alignContent()` | Convert semantic alignment to flex properties |
 | `extendCss()` | Evaluate custom CSS (callback or string) |
 | `ALIGN_CONTENT_DIRECTION` | Direction value mappings |
@@ -201,7 +207,7 @@ theme.__VITUS_LABS__ = {
 2. Sorts breakpoints by pixel value ascending via `sortBreakpoints()`
 3. Creates `media` object via `createMediaQueries()` — converts pixels to `em` for accessibility (respects browser font-size settings), then creates tagged-template wrappers
 4. Attaches both to `theme.__VITUS_LABS__` (internal namespace)
-5. Memoizes the enriched theme (recomputes only when the theme reference changes)
+5. Memoizes the enriched theme (recomputes only when the theme, `breakpoints` or `rootSize` reference changes). On React Native, the `createMediaQueries` from the platform connector (`config.createMediaQueries`) is used instead of the web one
 6. Wraps children with the core Provider passing the enriched theme
 
 The smallest breakpoint (typically `xs: 0`) produces no `@media` wrapper — its styles are the baseline. All other breakpoints use `@media only screen and (min-width: <em>)`.

@@ -102,6 +102,8 @@ const InvertedCard = Card.config({ inversed: true })
 // In a light-mode context, this renders with dark-mode theme values
 ```
 
+Config keys replace rather than merge, and any explicitly passed value wins — including `false`, so `InvertedCard.config({ inversed: false })` turns inversion back off.
+
 #### passProps
 
 By default, dimension-related props are stripped from the final component props. `passProps` re-adds specific props:
@@ -113,7 +115,7 @@ const CustomButton = Button.config({
 // 'disabled' and 'primary' will be forwarded to the wrapped component
 ```
 
-Only available when `useBooleans: true`. The values must be dimension option names.
+The listed props are picked from the merged props and forwarded in addition to `$rocketstyle` / `$rocketstate` — useful for boolean shorthand props (e.g. `primary`) that rocketstyle otherwise consumes. The type only accepts boolean-shorthand option names, and only when `useBooleans: true`.
 
 #### styled
 
@@ -177,7 +179,7 @@ Set default props, with optional priority and filtering.
 | `mode` | `'light' \| 'dark'` | Current theme mode |
 | `isDark` | `boolean` | `true` when mode is `'dark'` |
 | `isLight` | `boolean` | `true` when mode is `'light'` |
-| `createElement` | `function` | React element factory (aliased from `render()`) |
+| `render` | `function` | `render()` from `@vitus-labs/core` — renders a component, element, or primitive |
 
 ### Type Surface (2.5.0+)
 
@@ -229,10 +231,11 @@ Priority attrs are evaluated first and act as low-priority defaults that can be 
 ```
 1. Strip undefined values from all sources
 2. Evaluate priority attrs (callbacks receive filtered props)
-3. Merge: { ...priorityAttrs, ...filteredProps }
-4. Evaluate normal attrs (callbacks receive merged result)
-5. Merge: { ...normalAttrs, ...filteredProps }
-6. Explicit props always have final say
+3. Evaluate normal attrs (callbacks receive { ...priorityAttrs, ...filteredProps })
+4. Merge: { ...priorityAttrs, ...normalAttrs, ...filteredProps }
+5. Explicit props always have final say
+
+`Component.getDefaultAttrs(props, theme, mode)` follows the same order (priority attrs, then attrs) without rendering — since 2.9 it includes priority attrs.
 ```
 
 ### Filter Props
@@ -295,7 +298,7 @@ See [Themes & Styles](/docs/rocketstyle/themes-styles) for full details.
 
 ## Dimension Methods
 
-Each dimension key defined in the factory options becomes a chainable method. With default dimensions, these are `.states()`, `.sizes()`, `.variants()`, and `.multiple()`.
+Each dimension key defined in the factory options becomes a chainable method. With default dimensions, these are `.states()`, `.sizes()`, `.variants()`, `.multiple()`, and `.modifiers()` (a transform dimension — see [Transform Dimensions](/docs/rocketstyle/dimensions#transform-dimensions)).
 
 ```tsx
 .states((theme, mode, css) => ({
@@ -449,7 +452,7 @@ rocketstyle()(config)
 
 Every chain method calls `cloneAndEnhance(currentOptions, newOptions)` internally:
 
-1. Deep-clones the current configuration
+1. Copies the current configuration (shallow — chain arrays and maps are rebuilt, never mutated)
 2. For array-based options (`theme`, `attrs`, dimension callbacks), appends to the array
 3. For object-based options (`compose`, `statics`), merges
 4. **Detects component swaps** — when `newOptions.component` is set and differs

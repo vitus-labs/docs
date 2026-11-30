@@ -29,13 +29,13 @@ Every connector exports these functions:
 
 ### Engine-Agnostic Result Type
 
-`css()`'s return type is `CSSEngineResult` — an empty interface exposed by `@vitus-labs/core` that connectors augment via TypeScript module declaration merging. Each connector declares its concrete result shape so consumers' `` css`...` `` calls type-check against whichever engine they `init()`'d with, without `core` depending on any engine package. See [Core › CSSEngineResult](/docs/core#csseengineresult-augmentable-type) for details.
+`css()`'s return type is `CSSEngineResult` — an empty interface exposed by `@vitus-labs/core` that connectors augment via TypeScript module declaration merging. Each connector declares its concrete result shape so consumers' `` css`...` `` calls type-check against whichever engine they `init()`'d with, without `core` depending on any engine package. See [Core › CSSEngineResult](/docs/core#cssengineresult--augmentable-type) for details.
 
 ## Available Connectors
 
 ### connector-styler (Recommended)
 
-Uses the built-in `@vitus-labs/styler` engine (4.82 KB gzipped) — purpose-built for the UI system.
+Uses the built-in `@vitus-labs/styler` engine (~7.0 KB min+gz, React external) — purpose-built for the UI system.
 
 ```package-install
 @vitus-labs/connector-styler
@@ -55,7 +55,11 @@ import {
 init({ css, styled, provider, keyframes, createGlobalStyle, useTheme })
 ```
 
-**Implementation:** Pure pass-through — re-exports `@vitus-labs/styler` functions directly.
+**Implementation:** Pure pass-through — re-exports `@vitus-labs/styler` functions directly (`provider` is styler's `ThemeProvider`). It additionally exports styler's `useCSS` hook, which the other web connectors don't provide. It also augments core's `CSSEngineResult` with styler's `CSSResult`.
+
+**Peer dependencies:** `@vitus-labs/core`, `@vitus-labs/styler`, `react >= 19`
+
+See [Styler › What's new in 2.9](/docs/styler#whats-new-in-29) for engine behaviour changes in this release (`styled(StyledComponent)` folding, mount-scoped global styles, SSR keyframes).
 
 ### connector-styled-components
 
@@ -79,9 +83,9 @@ import {
 init({ css, styled, provider, keyframes, createGlobalStyle, useTheme })
 ```
 
-**Implementation:** Pure pass-through — re-exports `styled-components` functions directly.
+**Implementation:** Pure pass-through — re-exports `styled-components` functions directly. Does **not** export `useCSS` (styled-components v6 has no public API to turn a `css` result into a standalone class name).
 
-**Peer dependency:** `styled-components >= 6`
+**Peer dependencies:** `styled-components >= 6`, `@vitus-labs/core`, `react >= 19`
 
 ### connector-emotion
 
@@ -109,17 +113,21 @@ init({ css, styled, provider, keyframes, createGlobalStyle, useTheme })
 
 The adapter handles:
 - **Static templates** → returns plain string (fast path, no overhead)
-- **Static values** (all interpolations are strings/numbers) → builds string directly (second fast path)
-- **Dynamic templates** (with function interpolations) → returns `(props) => string` thunk that Emotion's styled resolves at render time
-- **`createGlobalStyle`** → wraps Emotion's `<Global>` component to match the styled-components API
+- **Static values** (no function or array interpolations) → builds string directly (second fast path)
+- **Dynamic templates** (with function or array interpolations) → returns a `(props) => …` thunk that Emotion's styled resolves at render time
+- **Style objects** (e.g. Emotion `keyframes`) → kept as objects, not stringified; the result is serialized through Emotion's own `css` so `animation: ${fadeIn}` works
+- **`createGlobalStyle`** → wraps Emotion's `<Global>` component to match the styled-components API, injecting the context theme so `({ theme }) => …` interpolations resolve (an explicit `theme` prop wins)
 
-Internally, the adapter uses a `resolveValue()` helper that recursively resolves interpolation values:
+Internally, interpolation values are resolved recursively:
 - `null`/`false`/`true` → empty string
 - Functions → called with props, then recursed
-- Arrays → each element recursed and joined
+- Arrays → each element recursed and concatenated
+- Objects (style objects / keyframes) → passed through to Emotion
 - Primitives → converted to string
 
-**Peer dependencies:** `@emotion/react >= 11`, `@emotion/styled >= 11`
+The Emotion connector does **not** export `useCSS` (Emotion only inserts a serialized rule when it passes through `@emotion/styled` or `<Global>`), and it does not augment core's `CSSEngineResult` — `css` returns a string or a function, which interface merging can't describe.
+
+**Peer dependencies:** `@emotion/react >= 11`, `@emotion/styled >= 11`, `react >= 19`
 
 ## How init() Works
 
@@ -137,6 +145,8 @@ init({
   useTheme,         // Optional: theme hook
 })
 ```
+
+`init()` also accepts the platform options `component`, `textComponent` and `createMediaQueries` (used by the [React Native connector](/docs/connectors/native)). It can be called more than once: a call that supplies a full engine (`css` + `styled`) resets the optional members (`keyframes`, `createGlobalStyle`, `useTheme`) the new engine doesn't provide, while a partial call (e.g. only `component`) keeps them.
 
 ### Lazy Delegate Pattern
 
@@ -158,10 +168,12 @@ init({ css: engineCss, styled: engineStyled, provider: engineProvider })
 
 | Connector | Platform | Size (gzipped) | When to Use |
 |-----------|----------|----------------|-------------|
-| **connector-styler** | Web | 4.82 KB (engine) + 193 B (adapter) | New projects; built-in engine, no external dep |
-| **connector-styled-components** | Web | ~12 KB (engine) + 186 B (adapter) | Existing styled-components codebase |
-| **connector-emotion** | Web | ~11 KB (engine) + 1.28 KB (adapter) | Existing Emotion codebase |
-| **[connector-native](/docs/connectors/native)** | React Native | 2.74 KB | React Native applications |
+| **connector-styler** | Web | ~7.0 KB (engine) + ~0.2 KB (adapter) | New projects; built-in engine, no external dep |
+| **connector-styled-components** | Web | ~17.9 KB (engine) + ~0.2 KB (adapter) | Existing styled-components codebase |
+| **connector-emotion** | Web | ~16.6 KB (engine) + ~0.7 KB (adapter) | Existing Emotion codebase |
+| **[connector-native](/docs/connectors/native)** | React Native | ~2 KB | React Native applications |
+
+Sizes are minified + gzipped with React external. Engine figures for styled-components / Emotion (`@emotion/react` + `@emotion/styled`) are the same snapshot used on the [styler page](/docs/styler#bundle-size).
 
 Per-scenario `ops/sec` numbers comparing all three engines via the in-repo bench live on the [styler page](/docs/styler#competitive-bench-render-to-string--csr).
 
@@ -172,6 +184,8 @@ All web connectors support:
 - Dynamic interpolations (functions receiving props)
 - Theme context via provider
 - Keyframes and global styles
+
+Only `connector-styler` exports `useCSS`.
 
 ### React Native
 

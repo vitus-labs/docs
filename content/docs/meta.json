@@ -4,7 +4,11 @@
   "pages": [
     "index",
     "---Getting Started---",
+    "why",
     "getting-started",
+    "---Learn---",
+    "guides",
+    "migrate",
     "---UI System---",
     "core",
     "styler",

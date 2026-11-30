@@ -52,9 +52,23 @@ Values map to breakpoints in order. Last value carries forward:
 //                                   ↑ last value repeats
 ```
 
+A `null` / `undefined` hole inherits the previous breakpoint, just like a gap in the object form:
+
+```tsx
+{ fontSize: [12, null, 15] }
+// xs: 12, sm: 12, md: 15, lg: 15, ...
+
+{ fontSize: [null, 4] }
+// xs: unset, sm: 4, md: 4, ...
+```
+
+<Callout type="warn" title="Behaviour change in 2.9">
+Before 2.9, `[12, null, 15]` gave `sm: 15` and a leading hole (`[null, 4]`) gave `xs: 4`. Holes now inherit from the previous breakpoint as documented, and a leading hole leaves `xs` unset.
+</Callout>
+
 ### Object (Breakpoint-Keyed)
 
-Explicit breakpoint assignment. Gaps filled by previous breakpoint:
+Explicit breakpoint assignment. Gaps filled by previous breakpoint. Only **plain objects** count as breakpoint maps. A `css` result, keyframes or a class instance used as a value is passed to the styles callback untouched (before 2.9 such values were mistaken for breakpoint maps and dropped):
 
 ```tsx
 { fontSize: { xs: 12, md: 16, lg: 18 } }
@@ -64,7 +78,7 @@ Explicit breakpoint assignment. Gaps filled by previous breakpoint:
 
 ## Transformation Pipeline
 
-The responsive engine applies 5 transformations:
+The responsive engine applies 5 transformations (normalization can be turned off with `normalize: false`):
 
 ### 1. Normalize
 
@@ -78,11 +92,11 @@ Expands arrays and objects to full breakpoint maps:
 {
   fontSize: { xs: 12, sm: 14, md: 16, lg: 16, xl: 16, xxl: 16 },
   padding:  { xs: 8,  sm: 8,  md: 16, lg: 16, xl: 16, xxl: 16 },
-  color:    'red'  // Scalars unchanged
+  color:    { xs: 'red', sm: 'red', md: 'red', /* … */ },  // scalars repeated
 }
 ```
 
-**Fast path:** If no arrays or objects are detected among the values, normalization is skipped entirely — scalars pass through unchanged, avoiding the overhead of creating full breakpoint maps.
+**Fast path:** If no arrays or objects are detected among the values, normalization is skipped entirely. The theme passes through unchanged, which avoids the overhead of creating full breakpoint maps.
 
 ### 2. Transform
 
@@ -147,11 +161,11 @@ After each breakpoint's CSS is rendered, the cascade optimizer compares it to th
 
 The diff operates on the rendered CSS strings, parsing top-level declarations + opaque blocks (nested selectors / at-rules) with quote-, paren-, and brace-aware scanning. Selector blocks like `&:hover { … }` are deduped by exact text match.
 
-**Limitations** the optimizer doesn't model:
-- **Shorthand vs longhand** — if breakpoint A sets `padding: 1rem` and B sets `padding-top: 0`, both are kept (different `prop` keys). Conversely, B's `padding` shorthand is always emitted because it resets sides A didn't set.
-- **Whitespace-equivalent blocks** — `&:hover{color:red}` and `&:hover { color: red; }` would both be emitted.
+**Related properties** — declarations that reset each other invalidate each other's cascade entries, so a value repeated after a reset is re-emitted rather than dropped. This covers shorthand ↔ longhand (`padding` ↔ `padding-top`), shorthands whose longhands use a different prefix (`border-radius` ↔ `border-top-left-radius`, `inset` ↔ `top`, `place-items` ↔ `align-items`, `gap` ↔ `row-gap`, `font` ↔ `line-height`, …). Since 2.9 it also covers cross-family resets (`border-top` ↔ `border-color`, `border-width` ↔ `border-top`, `grid-area` ↔ `grid-row`) and logical ↔ physical sides (`margin-inline-start` ↔ `margin-left`). Example: `padding: 1rem` → `padding-top: 0` → `padding: 1rem` re-emits the third. `/* … */` comments are ignored.
 
-**Engine compatibility** — the diff runs on stringified results. If a styles callback returns an engine-specific object whose default `toString()` yields `[object Object]`, the optimizer bypasses and the original unoptimized path runs unchanged. Styler's `CSSResult.toString()` resolves with empty props, so styles callbacks that destructure theme at call-time (the project convention) work transparently.
+**Limitation** — nested blocks are compared by exact text, so `&:hover{color:red}` and `&:hover { color: red; }` would both be emitted.
+
+**When the optimizer is skipped** — the diff runs on stringified results. A breakpoint result can only be stringified faithfully when it contains no function interpolation, because a `css` result's `toString()` resolves with empty props. If any breakpoint's result contains a function, the whole style falls back to the unoptimized path, where the engine resolves the results with the real render-time props. Function interpolations include `${(p) => p.theme…}` from `extendCss` callbacks, coolgrid's `colCss` / `rowCss`, and Element `css` callbacks. The same fallback applies to results that aren't template results at all: Emotion functions, styled-components arrays, connector-native objects. See [Function interpolations](#function-interpolations) below.
 
 ### 5. Media Query Wrapping
 
@@ -180,11 +194,8 @@ const ResponsiveBox = config.styled('div')`
   ${makeItResponsive({
     key: '$box',
     css: config.css,
-    styles: (props) => styles({
-      theme: props.theme,
-      css: config.css,
-      rootSize: 16,
-    }),
+    // called once per breakpoint with { theme, css, rootSize, globalTheme }
+    styles,
   })}
 `
 ```
@@ -193,10 +204,32 @@ const ResponsiveBox = config.styled('div')`
 
 | Option | Type | Description |
 |--------|------|-------------|
-| `key` | `string` | Theme prop name (e.g., `'$box'`) |
+| `key` | `string` | Prop name holding the theme (e.g., `'$box'`) |
+| `theme` | `object` | Fixed theme to use instead of `props[key]` |
 | `css` | `function` | CSS tagged template function |
-| `styles` | `function` | Style processor callback |
+| `styles` | `function` | Style callback `({ theme, css, rootSize, globalTheme }) => css` — `theme` is the per-breakpoint slice, `rootSize` comes from the Provider theme, `globalTheme` is the rest of the Provider theme |
 | `normalize` | `boolean` | Enable/disable normalization (default: `true`) |
+
+### Function Interpolations
+
+Styles may contain function interpolations that read render-time props:
+
+```tsx
+const Card = config.styled('div')`
+  ${makeItResponsive({
+    key: '$card',
+    css: config.css,
+    styles: ({ theme, css }) => css`
+      padding: ${theme.padding}px;
+      color: ${(props) => props.theme.colors.text};
+    `,
+  })}
+`
+
+<Card $card={{ padding: [8, 16] }} />
+```
+
+Since 2.9, styles like this take the unoptimized path (no delta diff) and are resolved with the component's real props. Before 2.9, `makeItResponsive` stringified them with empty props whenever breakpoints were configured. The function line then rendered the wrong value or was silently dropped. This affected `extendCss` callbacks, coolgrid `colCss` / `rowCss` and Element `css` callbacks that read `props.theme`.
 
 ### No-Breakpoint Fast Path
 
@@ -204,13 +237,11 @@ When the theme has no breakpoints at all (no `__VITUS_LABS__` data), `makeItResp
 
 ### Caching
 
-`makeItResponsive` uses a `WeakMap` to cache optimized themes per component:
+`makeItResponsive` caches per `styles` function and `normalize` flag. Two components that share one theme object but use different `styles` callbacks never share output (before 2.9 they could):
 
-- **Key:** Theme prop object reference
-- **Hit criteria:** Same object reference + same sorted breakpoints
-- **Result:** The expensive normalize → transform → optimize pipeline runs only once per unique theme object
-
-When the theme prop reference doesn't change between renders, all breakpoint processing is skipped and the cached result is reused.
+- **Optimized theme** — `WeakMap` keyed by the theme prop object; reused while the sorted breakpoints are unchanged, so normalize → transform → optimize runs once per theme object.
+- **Rendered output** — keyed by the theme prop object and the outer (Provider) theme object. When both are stable, the previous output is returned immediately.
+- **Content-keyed fallback** — a fresh plain-data theme object (e.g. an inline `$element={{ … }}` created every render) misses by identity, so it is also looked up by its JSON content. This is a bounded LRU of 128 entries per outer theme. Themes containing functions, CSS results or class instances skip this cache.
 
 ## Responsive Alignment
 
