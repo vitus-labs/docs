@@ -55,7 +55,7 @@ Storybook uses only the **first** indexer whose `test` matches a file, so the or
 | Indexer | Matches | Purpose |
 |---------|---------|---------|
 | Manual story indexer | `*.stories.(js\|jsx\|ts\|tsx\|md\|mdx)` | Indexes rocketstories files (default export `x.init`) itself; delegates every other story file to the first matching default indexer |
-| Auto-discovery indexer | `/index.(js\|jsx\|ts\|tsx)` | Only registered when `autoDiscovery: true`. Creates virtual story entries for component index files without a `__stories__/` folder |
+| Auto-discovery indexer | `/index.(js\|jsx\|ts\|tsx)` | Only registered when `autoDiscovery: true`. Creates virtual story entries for component index files that have no manual stories (no sibling `*.stories.*` file and none in `__stories__/`) |
 | Default indexers | — | Storybook's own CSF / MDX indexers |
 
 Rocketstories files are handled by the manual indexer because the CSF indexer cannot statically parse `export default stories.init`. Each `export const Name = ...` becomes a story; the title is taken from `.config({ name })` or derived from the file path.

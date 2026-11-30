@@ -123,13 +123,20 @@ interface DepthResult {
 }
 
 interface BundleSizeResult {
-  // bytes on disk of lib/; transitive = own + reachable workspace deps
+  // bytes on disk of shipped .js/.mjs/.cjs under lib/ (minus `files` negations);
+  // transitive = own + reachable workspace deps
   sizeMap: Record<string, { libSize: number; transitiveSize: number }>
 }
 
 interface VersionDriftResult {
-  // external deps declared with more than one range: range -> packages
-  drifts: { dependency: string; versions: Record<string, string[]> }[]
+  // external deps declared with more than one spec: spec -> packages.
+  // kind 'install' = dependencies + devDependencies, 'peer' = peerDependencies;
+  // the two are never compared with each other
+  drifts: {
+    dependency: string
+    kind: 'install' | 'peer'
+    versions: Record<string, string[]>
+  }[]
   hasDrifts: boolean
 }
 
@@ -181,6 +188,7 @@ interface ReportJson {
   depTypeDistribution: Record<DepType, number>
   versionDrift: {
     dependency: string
+    kind: 'install' | 'peer'
     versions: Record<string, string[]>
     suggestion: string
   }[]

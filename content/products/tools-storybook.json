@@ -41,7 +41,7 @@
       },
       {
         "title": "Stories for components that have none",
-        "text": "With `autoDiscovery`, component `index` files are indexed too. Rocketstyle components get a default story, one per dimension and a pseudo-state grid; plain React components get a default story. A component with a `__stories__` folder is left alone."
+        "text": "With `autoDiscovery`, component `index` files are indexed too. Rocketstyle components get a default story, one per dimension and a pseudo-state grid; plain React components get a default story. A component with its own stories, a sibling `*.stories.*` file or a `__stories__` folder, is left alone."
       },
       {
         "title": "Rocketstories files index correctly",
@@ -87,7 +87,7 @@
       },
       {
         "name": "autoDiscovery",
-        "text": "opt-in generated stories for components without a `__stories__` folder"
+        "text": "opt-in generated stories for components that have no stories of their own"
       },
       {
         "name": "rocketstories",
@@ -209,7 +209,7 @@
       },
       {
         "title": "Auto-discovery is a text heuristic",
-        "text": "Components are classified with regular expressions over the source: any `.config(`, `.theme(` or `.states(` call marks a file as rocketstyle, and generated stories import its default export. Only stories in the component's own `__stories__` folder switch discovery off for it; a sibling `Button.stories.tsx` does not."
+        "text": "Components are classified with regular expressions over the source: any `.config(`, `.theme(` or `.states(` call marks a file as rocketstyle, even in a plain React component, and generated stories import its default export. Write a story for a component (a sibling `*.stories.*` file or one in `__stories__/`) to opt it out."
       },
       {
         "title": "Not a React project",
@@ -317,9 +317,9 @@
       "match": "exportName: 'PseudoStates',"
     },
     {
-      "claim": "Only a __stories__ folder in the component directory counts as manual stories",
+      "claim": "A sibling *.stories.* file or one in __stories__/ counts as manual stories",
       "path": "tools:packages/storybook/src/indexer/utils.ts",
-      "match": "const storiesDir = path.join(componentDir, '__stories__')"
+      "match": "return glob([pattern, `__stories__/${pattern}`], {"
     },
     {
       "claim": "Components with manual stories are skipped by discovery",
@@ -405,6 +405,11 @@
       "claim": "Preset subpath exports main / preview / manager; manager is a side-effect module",
       "path": "tools:packages/storybook/README.md",
       "match": "// .storybook/manager.ts — side-effect module, it has no default export"
+    },
+    {
+      "claim": "Rocketstyle detection is a loose text heuristic; give a plain component a manual story to opt out",
+      "path": "tools:packages/storybook/README.md",
+      "match": "give it a manual story to opt out"
     },
     {
       "claim": "Rocketstyle detection is a regex over source text",

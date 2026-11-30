@@ -190,7 +190,7 @@
       },
       {
         "title": "Track the newest versions",
-        "text": "Scaffolds write the dependency ranges bundled with the server release, such as `vitest ^5.0.3` and `@biomejs/biome ^2.5.15`. Update tools-mcp for newer ranges, or bump them after scaffolding."
+        "text": "Scaffolds write the dependency ranges bundled with the server release, such as `vitest ^5.1.2` and `@biomejs/biome ^2.6.9`. Update tools-mcp for newer ranges, or bump them after scaffolding."
       }
     ]
   },
@@ -361,9 +361,9 @@
       "match": "message: `Scripts reference ${pattern} but ${dep} is not installed`,"
     },
     {
-      "claim": "Dependency ranges written by scaffolds (vitest ^5.0.3, biome ^2.5.15)",
+      "claim": "Dependency ranges written by scaffolds (vitest ^5.1.2, biome ^2.6.9)",
       "path": "tools:packages/mcp/src/versions.ts",
-      "match": "biome: '^2.5.15',"
+      "match": "biome: '^2.6.9',"
     },
     {
       "claim": "createServer returns an McpServer",

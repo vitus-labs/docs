@@ -45,7 +45,7 @@
       },
       {
         "title": "Coverage with a floor",
-        "text": "The `v8` provider over `src/**/*.ts(x)`, minus tests, `index.ts` barrels and `src/bin/**`, with 90% thresholds for statements, branches, functions and lines. Lower any one of them per package."
+        "text": "The `v8` provider over `src/**/*.ts(x)`, minus tests, every `index.ts` (not only barrels) and `src/bin/**`, with 90% thresholds for statements, branches, functions and lines. Lower any one of them per package."
       },
       {
         "title": "Aliases that survive the monorepo root",

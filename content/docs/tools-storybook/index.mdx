@@ -100,7 +100,9 @@ With `autoDiscovery: true`, components are turned into stories without writing m
 
 - **Rocketstyle components** (detected by `.config()`, `.theme()`, `.states()`, `.sizes()`, `.variants()`, … calls) get a `Default` story, one story per dimension (`States`, `Sizes`, `Variants`, `Multiples`) and a `PseudoStates` story rendering normal / hover / focus / active / disabled side by side
 - **Plain React components** get a `Default` story rendering the component with args
-- Components that already have story files in a sibling `__stories__/` folder are skipped
+- Components that already have manual stories are skipped: a sibling `*.stories.*` file next to the component's `index.*`, or any `*.stories.*` file in its `__stories__/` folder (the sibling file counts since 2.9.1)
+
+The rocketstyle check is a loose text heuristic: a component counts as rocketstyle when its `index.*` source calls any of `.config(` / `.theme(` / `.states(` / `.variants(` / `.sizes(` / `.multiple(` / `.readOnly(`. No rocketstyle import is required, so components extending another rocketstyle component are detected. A plain React component that happens to call e.g. `.config(` gets rocketstyle-style stories; give it a manual story to opt out.
 
 ```
 src/
@@ -108,6 +110,9 @@ src/
 │   ├── index.ts                  ← Skipped (has manual stories)
 │   └── __stories__/
 │       └── Button.stories.tsx    ← Manual story
+├── Card/
+│   ├── index.ts                  ← Skipped (has a sibling story)
+│   └── Card.stories.tsx          ← Manual story
 └── Input/
     └── index.ts                  ← Auto-discovered (autoDiscovery: true)
 ```

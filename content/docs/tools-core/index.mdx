@@ -198,8 +198,9 @@ Inverts a key-value mapping (used for UMD globals):
 ```tsx
 import { swapGlobals } from '@vitus-labs/tools-core'
 
-swapGlobals({ react: 'React', 'react-dom': 'ReactDOM' })
-// { React: 'react', ReactDOM: 'react-dom' }
+// config shape { GlobalName: 'module-id' } → output.globals { 'module-id': GlobalName }
+swapGlobals({ React: 'react', ReactDOM: 'react-dom' })
+// { react: 'React', 'react-dom': 'ReactDOM' }
 ```
 
 ### expandExternal()

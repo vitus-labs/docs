@@ -227,11 +227,11 @@
       },
       {
         "title": "Bundle size is bytes on disk",
-        "text": "It sums every file in each package's `lib/`, including source maps, declarations and build reports, uncompressed. Build first, and use a tool like size-limit for real budgets."
+        "text": "It sums the shipped JavaScript in each package's `lib/` (`.js`, `.mjs`, `.cjs`, minus paths your `files` field negates), uncompressed and without tree-shaking. Build first, and use a tool like size-limit for real budgets."
       },
       {
         "title": "Drift compares range strings",
-        "text": "Ranges are compared as written, across all dependency fields, so a package's own dev pin (`^11.14.0`) next to its peer range (`>= 11`) is reported as drift. Treat the list as things to review, not errors."
+        "text": "Installed specs are compared with installed specs and peer ranges with peer ranges, as written: `^18.2.0` and `^18.3.0` are drift even when both install the same version. Treat the list as things to review, not errors."
       },
       {
         "title": "Entry packages count as orphans",
@@ -376,7 +376,7 @@
     {
       "claim": "Drift suggestion names the dependency to align",
       "path": "tools:packages/atlas/src/renderer/report.ts",
-      "match": "suggestion: `Align all packages to the same version of ${d.dependency}.`,"
+      "match": "`Align all packages to the same version of ${d.dependency}.`"
     },
     {
       "claim": "report: true writes both formats; files are <name>-report.md / .json next to the HTML",
@@ -424,14 +424,29 @@
       "match": "if (nodeNames.has(target) && target !== source) {"
     },
     {
-      "claim": "Bundle size sums every file under lib/ (raw bytes)",
+      "claim": "Bundle size sums shipped .js / .mjs / .cjs under lib/ (raw bytes)",
       "path": "tools:packages/atlas/src/analysis/bundle-size.ts",
-      "match": "ownSizes.set(node.name, dirSize(join(node.path, 'lib')))"
+      "match": "const JS_FILE = /\\.[mc]?js$/"
     },
     {
-      "claim": "Drift compares range strings across dependencies, devDependencies and peerDependencies",
+      "claim": "Paths excluded by !-negated package.json files entries are skipped",
+      "path": "tools:packages/atlas/src/analysis/bundle-size.ts",
+      "match": "`!`-negated package.json `files` entries"
+    },
+    {
+      "claim": "File sizes are read with statSync (uncompressed)",
+      "path": "tools:packages/atlas/src/analysis/bundle-size.ts",
+      "match": "total += statSync(fullPath).size"
+    },
+    {
+      "claim": "Drift compares install specs (dependencies + devDependencies) with each other and peer ranges only with peer ranges",
       "path": "tools:packages/atlas/src/analysis/version-drift.ts",
-      "match": "const DEP_FIELDS = ["
+      "match": "peer ranges are only compared with other packages' peer ranges"
+    },
+    {
+      "claim": "Specs are compared as written (string keys per dependency)",
+      "path": "tools:packages/atlas/src/analysis/version-drift.ts",
+      "match": "if (versions.size <= 1) continue"
     },
     {
       "claim": "generateAtlas takes a complete config; defaults only applied by the CLI",

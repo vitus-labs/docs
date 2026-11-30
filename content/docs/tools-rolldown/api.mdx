@@ -90,7 +90,7 @@ interface BuildConfig {
   extensions: ['.json', '.js', '.jsx', '.ts', '.tsx', '.es6', '.es', '.mjs'],
   external: ['react/jsx-runtime'],
   globals: {
-    react: 'React',
+    React: 'react',
     ReactDOM: 'react-dom',
     styled: 'styled-components',
   },
@@ -106,7 +106,7 @@ interface BuildConfig {
 
 Your `vl-tools.config.mjs` `build` object is deep-merged over these defaults: nested objects (`visualise`, `globals`) merge key by key, arrays (`external`, `extensions`, `plugins`) replace the default.
 
-`globals` is inverted before it is passed to Rolldown's `output.globals`, so each entry is written as `GlobalName: 'module-id'`.
+`globals` is inverted before it is passed to Rolldown's `output.globals`, so each entry is written as `GlobalName: 'module-id'`. The defaults therefore give `output.globals` `{ react: 'React', 'react-dom': 'ReactDOM', 'styled-components': 'styled' }`. Before 2.9.1 the React entry was written backwards (`react: 'React'`), so UMD/IIFE output mapped the module id `React` to the global `react`.
 
 ## Build Pipeline Generation
 
@@ -204,7 +204,7 @@ Input side: `platform` maps to Rolldown's `'node'`, `'browser'` or `'neutral'`; 
 }
 ```
 
-Declares `__BROWSER__`, `__WEB__`, `__NATIVE__`, `__NODE__` and `__CLIENT__` as globals (and on `Window`).
+Declares `__VERSION__`, `__BROWSER__`, `__WEB__`, `__NATIVE__`, `__NODE__` and `__CLIENT__` as globals (and on `Window`). `__VERSION__` was injected before 2.9.1 too, but only declared since then.
 
 ## Exports
 
