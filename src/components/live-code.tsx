@@ -4,8 +4,7 @@ import { useTheme } from 'next-themes'
 import { themes } from 'prism-react-renderer'
 import { useEffect, useState } from 'react'
 import { LiveEditor, LiveError, LivePreview, LiveProvider } from 'react-live'
-
-const scope = {}
+import { liveScope } from './live-scope'
 
 interface LiveCodeProps {
   code: string
@@ -26,7 +25,7 @@ export function LiveCode({ code, scope: extraScope, noInline }: LiveCodeProps) {
   return (
     <LiveProvider
       code={code.trim()}
-      scope={{ ...scope, ...extraScope }}
+      scope={{ ...liveScope, ...extraScope }}
       noInline={noInline}
       theme={editorTheme}
     >
