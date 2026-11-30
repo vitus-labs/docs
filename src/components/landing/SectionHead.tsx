@@ -13,7 +13,7 @@ export function SectionHead({
   id?: string
 }) {
   return (
-    <Row gap={48} css="align-items: flex-end; margin-bottom: 56px;">
+    <Row gap={{ xs: 32, md: 48 }} css="align-items: flex-end; margin-bottom: 56px;">
       <Col size={{ xs: 12, md: 7 }} css="gap: 16px;">
         <Eyebrow>{eyebrow}</Eyebrow>
         <Heading size="section" id={id}>

@@ -17,7 +17,7 @@ export function Hero() {
       </div>
 
       <Container width={1640} css="position: relative; z-index: 1;">
-        <Row gap={64} css="align-items: center;">
+        <Row gap={{ xs: 32, md: 64 }} css="align-items: center;">
           <Col size={{ xs: 12, lg: 7 }}>
             <p className="vl-hero-tag">
               <span className="vl-dot-pulse" />

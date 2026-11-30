@@ -15,7 +15,7 @@ const MAX = Math.max(...SIZES.map((s) => s.kb))
 export function ProofStrip() {
   return (
     <Section id="size">
-      <Row gap={48} css="align-items: center;">
+      <Row gap={{ xs: 32, md: 48 }} css="align-items: center;">
         <Col size={{ xs: 12, lg: 5 }} css="gap: 16px;">
           <Eyebrow>— Proof, not adjectives</Eyebrow>
           <Heading size="block">

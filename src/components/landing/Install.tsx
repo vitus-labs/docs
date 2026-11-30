@@ -5,7 +5,7 @@ export function Install() {
   return (
     <Section id="install">
       <Card variant="panel" className="vl-install">
-        <Row gap={48} css="align-items: center; position: relative;">
+        <Row gap={{ xs: 32, md: 48 }} css="align-items: center; position: relative;">
           <Col size={{ xs: 12, lg: 6 }} css="gap: 16px;">
             <Eyebrow state="muted">— Four packages to render</Eyebrow>
             <Heading size="block">
