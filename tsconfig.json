@@ -45,6 +45,7 @@
     ".next/dev/types/**/*.ts"
   ],
   "exclude": [
+    ".vl",
     "node_modules"
   ]
 }
