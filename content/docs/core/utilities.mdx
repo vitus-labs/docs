@@ -35,13 +35,16 @@ omit({ a: 1, b: 2, c: 3 }, ['b'])     // { a: 1, c: 3 }
 omit({ x: 10, y: 20 })                // { x: 10, y: 20 } (shallow copy)
 omit(null)                             // {}
 omit(undefined)                        // {}
+
+const RESERVED = new Set(['tag', 'css'])
+omit(props, RESERVED)                  // prebuilt Set, no per-call rebuild
 ```
 
 **Signature:**
 ```tsx
 omit<T extends Record<string, any>>(
   obj: T | null | undefined,
-  keys?: readonly (string | keyof T)[]
+  keys?: readonly (string | keyof T)[] | ReadonlySet<string | keyof T>
 ): Partial<T>
 ```
 
@@ -49,6 +52,7 @@ omit<T extends Record<string, any>>(
 - Returns `{}` if `obj` is null or undefined
 - Returns a shallow copy of the entire object if `keys` is not provided or empty
 - Uses a `Set` internally for O(1) key lookup during iteration
+- `keys` may also be a prebuilt `ReadonlySet` — pass a module-scope or memoized Set on hot render paths so the lookup Set isn't rebuilt on every call
 - Only includes **own properties** (inherited properties are excluded)
 - Non-existent keys in the exclusion list are safely ignored
 
@@ -276,6 +280,7 @@ isEqual({ a: 1 }, { a: 1, b: 2 })           // false
 isEqual(NaN, NaN)                            // true (via Object.is)
 isEqual(null, undefined)                     // false
 isEqual(1, 1)                                // true
+isEqual(new Date(0), new Date(0))            // false (non-plain objects compared by reference)
 ```
 
 **Signature:**
@@ -287,11 +292,11 @@ isEqual(a: unknown, b: unknown): boolean
 1. `Object.is(a, b)` — handles same reference, `NaN === NaN`, `+0 === -0`
 2. Type check — returns `false` if types differ or either is `null`
 3. **Arrays:** Compares element-by-element recursively; returns `false` if lengths differ
-4. **Objects:** Compares all keys recursively; returns `false` if key counts differ
+4. **Non-plain objects** (`Date`, `RegExp`, `Map`, `Set`, class instances) → compared by **reference** only, so distinct instances are never reported equal
+5. **Plain objects:** Compares all own keys recursively; returns `false` if key counts differ
 
-**Limitations:**
-- Does **not** handle `Date`, `RegExp`, `Map`, `Set`, or other special objects (compared by reference)
-- Does **not** detect circular references (will infinite loop)
+**Notes:**
+- **Circular references are safe** — a `WeakMap` of in-progress `(a, b)` pairs detects cycles (self-references, mutual references, asymmetric cycles), so cyclic structures no longer overflow the stack
 - Key order does not matter for objects
 
 **Primary use case:** Theme/props comparison in `useStableValue` and the `Provider`.
@@ -420,10 +425,12 @@ render(<MyIcon />, { size: 24 })
 render((props) => <div>{props.label}</div>, { label: 'hello' })
 // → <div>hello</div>
 
-// Falsy values → null
+// Empty values → null
 render(null)     // null
 render(false)    // null
 render(undefined) // null
+render('')       // null
+render(0)        // 0 (zero is rendered)
 
 // Arrays and fragments — returned as-is
 render([<A key="a" />, <B key="b" />])  // returned directly
@@ -440,7 +447,7 @@ render<T extends Record<string, any> | undefined>(
 
 **Resolution order:**
 
-1. **Falsy content** → returns `null`
+1. **Empty content** (`null`, `undefined`, `false`, `''`) → returns `null` (note: `0` is rendered)
 2. **Primitives** (`string`, `number`, `boolean`, `bigint`) → returned as-is (React renders them as text)
 3. **Arrays or Fragments** → returned as-is (React handles rendering)
 4. **Valid component type** (checked via `isValidElementType` from `react-is`) → created with `createElement(content, attachProps)`

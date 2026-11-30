@@ -8,22 +8,23 @@ description: Complete API reference for @vitus-labs/rocketstories.
 ### init
 
 ```tsx
-init(options?: InitOptions): (component: ComponentType) => RocketStoriesBuilder
+init(options: InitOptions): (component: ComponentType) => IRocketStories
 ```
 
-Creates a curried factory with shared configuration. Returns a function that accepts a component and returns a story builder.
+Creates a curried factory with shared configuration. Returns a function that accepts a component and returns a story builder. Also the package's default export.
 
 | Option | Type | Description |
 |--------|------|-------------|
-| `theme` | `object` | Theme object for the decorator |
+| `theme` | `object` | Theme used to introspect rocketstyle components (`getStaticDimensions` / `getDefaultAttrs`); snapshotted per builder |
 | `decorators` | `Decorator[]` | Storybook decorators |
-| `storyOptions` | `StoryOptions` | Default layout options |
-| `controls` | `Record<string, Control>` | Default controls |
+| `storyOptions` | `StoryOptions` | Default layout options (merged over `{ gap: 16, direction: 'rows', alignY: 'top', alignX: 'left' }`) |
+
+Other `Configuration` keys are accepted by the type but not applied — use `.config()` / `.controls()` for `name`, `prefix` and `controls`.
 
 ### rocketstories
 
 ```tsx
-rocketstories(component: ComponentType, options?: InitOptions): RocketStoriesBuilder
+rocketstories(component: ComponentType, options?: InitOptions): IRocketStories
 ```
 
 One-shot factory that creates a story builder directly for a component.
@@ -45,7 +46,7 @@ export default stories.init
 ### .main()
 
 ```tsx
-.main(): StoryObj
+.main(): StoryComponent
 ```
 
 Returns the main story with auto-generated controls. For rocketstyle components, includes dimension and pseudo-state controls.
@@ -53,10 +54,10 @@ Returns the main story with auto-generated controls. For rocketstyle components,
 ### .dimension(name, options?)
 
 ```tsx
-.dimension(name: string, options?: { ignore?: string[] }): StoryObj | null
+.dimension(name: keyof $$rocketstyle, options?: { ignore?: string[] }): StoryComponent | null
 ```
 
-Returns a story showcasing all values of a rocketstyle dimension. Returns `null` for non-rocketstyle components.
+Returns a story showcasing all values of a rocketstyle dimension. Returns `null` for non-rocketstyle components, and a "not found" placeholder story when the component has no such dimension.
 
 | Parameter | Type | Description |
 |-----------|------|-------------|
@@ -66,7 +67,7 @@ Returns a story showcasing all values of a rocketstyle dimension. Returns `null`
 ### .render(callback)
 
 ```tsx
-.render(callback: (props: ComponentProps) => ReactNode): StoryObj
+.render(callback: (props: ComponentProps) => ReactNode): StoryComponent
 ```
 
 Returns a story with a custom render function.
@@ -74,7 +75,7 @@ Returns a story with a custom render function.
 ### .list(options)
 
 ```tsx
-.list(options: ListOptions): StoryObj
+.list(options: ListOptions): StoryComponent
 ```
 
 Returns a story rendering multiple component instances as a list.
@@ -103,10 +104,10 @@ Merge default props for all stories.
 ### .controls(config)
 
 ```tsx
-.controls(config: Record<string, Control>): RocketStoriesBuilder
+.controls(config: Partial<Record<keyof Props, Control>>): RocketStoriesBuilder
 ```
 
-Define Storybook arg controls.
+Define Storybook arg controls. Merged with previously defined controls.
 
 ### .storyOptions(options)
 
@@ -122,7 +123,7 @@ Configure story layout.
 .config(options: ConfigOptions): RocketStoriesBuilder
 ```
 
-Update configuration (`name`, `prefix`, `decorators`, `storyOptions`, `component`). When `component` differs from the current component, `attrs` are reset (the prior attrs were tailored to the old component's prop shape). Other story-level config is preserved.
+Update configuration (`name`, `prefix`, `decorators`, `storyOptions`, `component`). The story title becomes `${prefix}/${name}`; re-chaining never re-prepends the prefix. When `component` differs from the current component, `attrs` are reset (the prior attrs were tailored to the old component's prop shape). Other story-level config is preserved.
 
 ### .decorators(decorators)
 
@@ -130,7 +131,7 @@ Update configuration (`name`, `prefix`, `decorators`, `storyOptions`, `component
 .decorators(decorators: Decorator[]): RocketStoriesBuilder
 ```
 
-Add or replace Storybook decorators.
+Append Storybook decorators to the existing list.
 
 ### .replaceComponent(component)
 
@@ -199,7 +200,7 @@ For rocketstyle components, controls are automatically generated:
 | Multi-select dimensions | `'multi-select'` | `multiple: { type: 'multi-select', options: ['bold', 'italic'] }` |
 | Pseudo-states | `'boolean'` | `hover: { type: 'boolean' }` |
 
-Auto-generated controls are merged with manually defined controls — manual controls take precedence.
+Auto-generated controls are merged with manually defined controls. In `.main()` manual controls take precedence; in `.dimension()` stories the generated dimension controls win.
 
 ### Configuration
 
@@ -209,11 +210,13 @@ Full story configuration shape:
 interface Configuration {
   component: RocketType | ElementType  // Component to showcase
   attrs: Record<string, any>           // Default prop values
-  name: string                         // Display name (auto-detected)
-  prefix?: string                      // Story title prefix (e.g., 'Components/')
+  name: string                         // Story title (`prefix/base` once computed)
+  baseName?: string                    // Internal: name without the prefix
+  prefix?: string                      // Story title prefix (e.g., 'Components')
   storyOptions: Partial<StoryOptions>  // Layout rendering options
   controls: Record<string, Control>    // Storybook control definitions
   decorators: Decorator[]              // HOCs wrapping stories
+  theme?: Record<string, unknown>      // Snapshotted theme for introspection
 }
 ```
 
@@ -271,13 +274,21 @@ Decorators are functions that wrap story components:
 type Decorator = (Story: ComponentType) => ReactNode
 ```
 
-### Built-in Theme Decorator
+### Theme Decorator
 
-```tsx
-import Theme from '@vitus-labs/rocketstories/decorators/Theme'
+The package does not export a decorator (its exports map only exposes the root entry). Define one that wraps stories in the rocketstyle + unistyle providers:
+
+```tsx title=".storybook/ThemeDecorator.tsx"
+import { Provider } from '@vitus-labs/rocketstyle'
+import { Provider as UnistyleProvider } from '@vitus-labs/unistyle'
+import { theme } from '../src/theme'
+
+export const ThemeDecorator = (Story) => (
+  <Provider provider={UnistyleProvider} mode="light" theme={theme}>
+    <Story />
+  </Provider>
+)
 ```
-
-Wraps each story in rocketstyle + unistyle providers. Reads theme from the global config set via `init({ theme })` and applies `'light'` mode by default.
 
 ### Custom Decorators
 
@@ -288,7 +299,7 @@ const LayoutDecorator = (Story) => (
   </div>
 )
 
-const stories = storyOf(Button).decorators([Theme, LayoutDecorator])
+const stories = storyOf(Button).decorators([ThemeDecorator, LayoutDecorator])
 ```
 
 Decorators accumulate — calling `.decorators()` appends to any decorators from `init()`.
@@ -296,8 +307,7 @@ Decorators accumulate — calling `.decorators()` appends to any decorators from
 ## Exports
 
 ```tsx
-import { init, rocketstories } from '@vitus-labs/rocketstories'
-import Theme from '@vitus-labs/rocketstories/decorators/Theme'
+import init, { rocketstories } from '@vitus-labs/rocketstories' // `init` is also a named export
 
 import type {
   IRocketStories,
@@ -313,9 +323,8 @@ import type {
   ControlTypes,
   Controls,
   PartialControls,
-  StoryOptions,
-  ExtractDimensions,
-  ExtractProps,
   ElementType,
 } from '@vitus-labs/rocketstories'
 ```
+
+`StoryOptions` and `ListOptions` above are descriptive names only — they are not exported; use `Configuration['storyOptions']` if you need the type.

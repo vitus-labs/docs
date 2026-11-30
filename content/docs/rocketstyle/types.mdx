@@ -44,8 +44,8 @@ interface IRocketStyleComponent<OA, EA, T, CSS, S, HOC, D, UB, DKP> {
   getStaticDimensions(theme): {    // Dimension introspection
     dimensions: DKP
     useBooleans: UB
-    multiKeys: Record<string, true>
-  }
+    multiKeys: MultiKeys<D>
+  }                                // (runtime result also includes `keywords`)
   getDefaultAttrs(props, theme, mode): Record<string, unknown>
 
   // Type introspection (compile-time only)
@@ -87,7 +87,7 @@ type ConfigAttrs = Partial<{
   consumer: ConsumerCb      // Map parent provider state to props
   DEBUG: boolean            // Enable debug mode (data-rocketstyle attribute)
   inversed: boolean         // Invert theme mode (light↔dark)
-  passProps: string[]       // Dimension boolean props to forward to DOM
+  passProps: (keyof DimensionBooleanAttrs)[]  // Boolean shorthand props to forward (only when useBooleans is true; `never` otherwise)
   styled: boolean           // Wrap in styled() (default: true)
 }>
 ```
@@ -109,6 +109,10 @@ type AttrsCb<Props, Theme> = (
 ) => Partial<Props>
 ```
 
+<Callout type="warn">
+At runtime the helpers object is `{ render, mode, isDark, isLight }` — the `render()` utility is passed under the key **`render`**, not `createElement` as the type declares. Read it as `helpers.render` (cast if needed) until the type is corrected.
+</Callout>
+
 ## Dimension Types
 
 ### Dimensions
@@ -120,17 +124,22 @@ type Dimensions = Record<string, DimensionValue>
 
 type DimensionValue =
   | string                              // Simple: prop name string
-  | { propName: string; multi?: boolean } // Advanced: multi-select support
+  | {
+      propName: string
+      multi?: boolean                   // Multi-select support
+      transform?: boolean               // Evaluated last; values receive the accumulated theme
+    }
 ```
 
 **Default dimensions:**
 
-| Method | Prop Name | Multi |
-|--------|-----------|-------|
-| `states` | `'state'` | no |
-| `sizes` | `'size'` | no |
-| `variants` | `'variant'` | no |
-| `multiple` | `{ propName: 'multiple', multi: true }` | yes |
+| Method | Prop Name | Multi | Transform |
+|--------|-----------|-------|-----------|
+| `states` | `'state'` | no | no |
+| `sizes` | `'size'` | no | no |
+| `variants` | `'variant'` | no | no |
+| `multiple` | `{ propName: 'multiple', multi: true }` | yes | no |
+| `modifiers` | `{ propName: 'modifier', multi: true, transform: true }` | yes | yes |
 
 ### DimensionCallbackParam
 
@@ -191,6 +200,8 @@ type ThemeModeCallback = <A, B>(
   dark: B,
 ) => (mode: 'light' | 'dark') => A | B
 ```
+
+The returned function is branded (`Symbol.for('vl.themeModeCallback')`) so `getThemeByMode()` can tell it apart from other function values.
 
 Usage in `.theme()`:
 
@@ -368,5 +379,13 @@ import type {
   ElementType,
   MergeTypes,
   Rocketstyle,
+  DefaultProps,
+  IsRocketComponent,
+  StylesDefault,
+  TDKP,
+  ThemeDefault,
+  ThemeMode,
+  TObj,
+  TProvider,
 } from '@vitus-labs/rocketstyle'
 ```

@@ -27,8 +27,8 @@ import { Text } from '@vitus-labs/elements'
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
 | `children` | `ReactNode` | — | Content (highest priority) |
-| `label` | `Content` | — | Alternative to children |
-| `tag` | `string` | `'span'` | HTML tag (`h1`-`h6`, `span`, `em`, `strong`, `p`, etc.) |
+| `label` | `ReactNode` | — | Alternative to children |
+| `tag` | `HTMLTextTags` | `config.textComponent` (`'span'` on web) | HTML text tag (`h1`-`h6`, `span`, `em`, `strong`, `p`, etc.) |
 | `paragraph` | `boolean` | `false` | Auto-renders as `<p>` tag |
 | `css` | `ExtendCss` | — | Custom styles |
 
@@ -47,11 +47,13 @@ The rendered HTML tag is determined by:
 
 1. `paragraph={true}` → renders as `<p>`
 2. `tag="h1"` → renders as the specified tag
-3. Neither set → renders as the styled component's default (typically `<span>`)
+3. Neither set → renders as the `textComponent` passed to `init()` (typically `<span>`)
+
+On React Native the `tag` / `paragraph` props are ignored and the `textComponent` (e.g. RN `Text`) is always used.
 
 ## Ref Forwarding
 
-Text uses `forwardRef` for direct DOM access:
+Text accepts `ref` as a regular prop (React 19) for direct DOM access:
 
 ```tsx
 const ref = useRef<HTMLHeadingElement>(null)

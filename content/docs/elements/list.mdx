@@ -3,7 +3,7 @@ title: List
 description: Data-driven list renderer with extended item props and optional Element wrapper.
 ---
 
-List is a data-driven component that renders arrays of items with a specified component. Each item receives extended props with positional metadata (index, first, last, odd, even).
+List is a data-driven component that renders arrays of items with a specified component. Positional metadata (index, first, last, odd, even, position) is computed for each item and passed to the `itemProps` / `wrapProps` callbacks.
 
 ## Basic Usage
 
@@ -46,8 +46,8 @@ import { List } from '@vitus-labs/elements'
 | `data` | `Array<T \| null \| undefined>` | Array of data items. `T` is inferred at the call site from this prop. |
 | `component` | `ComponentType` | Component to render each item |
 | `valueName` | `string` | Prop name under which each primitive value is exposed. Defaults to `'children'`. |
-| `itemKey` | `keyof T \| ((item, index) => string \| number)` | Stable key per item. Object branch keeps `keyof T` completion for direct callers. |
-| `itemProps` | `object \| ((item, ext) => object)` | Extra props merged onto each item, optionally per-item |
+| `itemKey` | `keyof T \| ((item, index) => string \| number)` | Stable key per item. Object branch keeps `keyof T` completion for direct callers. Without it, object items use `key` → `id` → `itemId` → index; primitive items use the index. |
+| `itemProps` | `object \| ((item, ext) => object)` | Extra props merged onto each item, optionally per-item. The item's own data wins on conflicts. |
 | `wrapComponent` | `ComponentType` | Optional wrapper around each item |
 | `wrapProps` | `object \| ((item, ext) => object)` | Props merged onto the wrapper, optionally per-item |
 | `rootElement` | `boolean` | Wrap list in Element container (default: `false`) |
@@ -71,7 +71,7 @@ Without an explicit generic and without TS inferring `T` from `data`, the loose 
 
 ## Extended Item Props
 
-Each rendered item receives these additional props:
+These positional values are passed as the **second argument** of the `itemProps` and `wrapProps` callbacks. They are not added to the item's props automatically; return the ones you need from `itemProps`:
 
 | Prop | Type | Description |
 |------|------|-------------|
@@ -105,13 +105,13 @@ Wrap the list in an Element container for layout control:
 
 ## Item Props Callback
 
-Pass dynamic props to each item based on its position:
+Pass dynamic props to each item based on its position. The callback receives the item data first and the positional metadata second:
 
 ```tsx
 <List
   component={Card}
   data={items}
-  itemProps={({ index, first, last, odd }) => ({
+  itemProps={(item, { index, first, last, odd }) => ({
     highlighted: odd,
     className: first ? 'first-item' : last ? 'last-item' : '',
     style: { animationDelay: `${index * 100}ms` },
@@ -130,7 +130,7 @@ Wrap each item in a container:
   wrapComponent={({ children, ...props }) => (
     <div className="item-wrapper" {...props}>{children}</div>
   )}
-  wrapProps={({ odd }) => ({
+  wrapProps={(item, { odd }) => ({
     className: odd ? 'odd-row' : 'even-row',
   })}
 />
@@ -138,8 +138,8 @@ Wrap each item in a container:
 
 ## Data Modes
 
-List classifies data arrays internally:
-- **Simple** — All items are `string` or `number` (nullish items filtered out)
+List classifies data arrays internally (`null`, `undefined` and empty objects are filtered out first):
+- **Simple** — All items are `string` or `number`
 - **Complex** — All items are objects
 - **Mixed** — Returns `null` (invalid, won't render)
 
@@ -156,6 +156,8 @@ For arrays of primitives, use `valueName` to specify which prop receives the val
 // Each Tag receives: { label: 'React' }, { label: 'TypeScript' }, etc.
 ```
 
+Without `valueName`, the value is passed as `children`.
+
 ### Object Arrays
 
 Object properties are spread directly onto the component:
@@ -169,7 +171,7 @@ Object properties are spread directly onto the component:
   ]}
   itemKey="id"
 />
-// UserRow receives: { id: 1, name: 'Alice', role: 'Admin', index: 0, ... }
+// UserRow receives: { id: 1, name: 'Alice', role: 'Admin' }
 ```
 
 ## Per-Item Component Override
@@ -187,14 +189,25 @@ In object arrays, each item can specify its own component via a `component` prop
 />
 ```
 
-The `component` property is consumed by the iterator and not passed to the rendered component.
+The `component` property is consumed by the iterator and not passed to the rendered component. Items that bring their own `component` are not wrapped in `wrapComponent`.
 
 ## Rendering Priority
 
 1. **`children`** — If provided, children are rendered (data/component ignored)
 2. **`data` + `component`** — Data-driven rendering
 
-When `children` are used, each child receives extended props (index, first, last, etc.) and can be wrapped with `wrapComponent`.
+When `children` are used, `itemProps` are merged onto each child and each child can be wrapped with `wrapComponent`. A single child with no `itemProps` / `wrapComponent` is returned as-is. Children keep their own keys, so their state survives reordering.
+
+Since 2.9, `false` / `null` children (for example from `{cond && <Item />}`) don't count toward `first` / `last` / `position`, and the items of a nested `.map()` array are flattened, so each gets `itemProps` and its own position:
+
+```tsx
+<List itemProps={(item, { first, last }) => ({ first, last })}>
+  <Header />
+  {showIntro && <Intro />}
+  {rows.map((row) => <Row key={row.id} {...row} />)}
+</List>
+// each <Row> gets its own position; a hidden <Intro> doesn't take one
+```
 
 ## Without rootElement (Default)
 

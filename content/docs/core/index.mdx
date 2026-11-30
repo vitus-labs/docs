@@ -11,7 +11,11 @@ description: Configuration, initialization, and shared utilities for the Vitus L
 @vitus-labs/core
 ```
 
-**Peer dependencies:** `react >= 19`, `react-dom >= 19`
+**Peer dependencies:** `react >= 19`
+
+<Callout title="What's new in 2.9">
+Components and `css` created through `config` **before** `init()` now behave like ones created after it: they work as `${Comp}` component selectors, can be extended with `styled(Comp)`, render without an extra wrapper layer once resolved, and a pre-init static `css` template stays static (the thunk result is memoized). See [Config Singleton](#config-singleton).
+</Callout>
 
 ## Initialization
 
@@ -37,10 +41,17 @@ init(props: InitConfig): void
 Where `InitConfig` is:
 
 ```tsx
-type InitConfig = Partial<CSSEngineConnector & {
+type InitConfig = Partial<CSSEngineConnector & PlatformConfig>
+
+interface PlatformConfig {
   component: ComponentType | HTMLTags
   textComponent: ComponentType | HTMLTags
-}>
+  createMediaQueries?: (props: {
+    breakpoints: Record<string, number>
+    rootSize: number
+    css: CSSEngineConnector['css']
+  }) => Record<string, (...args: any[]) => any>
+}
 ```
 
 ### Parameters
@@ -55,10 +66,12 @@ type InitConfig = Partial<CSSEngineConnector & {
 | `useTheme` | `() => any` | No | Hook to read the current theme |
 | `component` | `ComponentType \| HTMLTags` | No | Default component type (default: `'div'`) |
 | `textComponent` | `ComponentType \| HTMLTags` | No | Default text element type (default: `'span'`) |
+| `createMediaQueries` | `(props: { breakpoints, rootSize, css }) => Record<string, Function>` | No | Platform override for responsive media-query helpers (used by `@vitus-labs/connector-native`; unistyle falls back to web `@media` when unset) |
 
 ### Behavior
 
 - **Only updates provided fields** — omitted fields remain unchanged
+- **Engine swap resets optional members** — when a full engine (`css` **and** `styled`) is passed, `keyframes`, `createGlobalStyle` and `useTheme` from a previous connector are cleared first, so stale members don't linger. Partial `init()` calls (e.g. only `component`) keep them.
 - **Safe to call multiple times** — useful for engine swapping or updating platform defaults
 - **Synchronous and immediate** — all updates take effect before the function returns
 - **Stable delegates** — the `config.css` and `config.styled` functions remain the same reference after `init()`. Only their internal engine references are updated.
@@ -121,6 +134,8 @@ const Box = styled.div`
 
 This is why module-level `css` calls work before `init()` — the thunk defers engine invocation until render time, when the engine is guaranteed to be available.
 
+The engine result is **memoized per engine**, and the thunk exposes it through a `_lazy` getter. Engines that understand it (styler) unwrap the thunk at template creation, so a static template built before `init()` stays static instead of turning into a per-render function interpolation.
+
 #### `config.styled` — Lazy Proxy Factory
 
 The `styled` property uses a `Proxy` to support both call syntax and property access:
@@ -134,12 +149,12 @@ const Box = styled.div`padding: 16px;`
 **Dual-path architecture:**
 
 1. **Fast path** (engine already initialized): Creates the styled component immediately at definition time.
-2. **Lazy path** (engine not yet initialized): Returns a `forwardRef` wrapper that defers component creation to first render.
+2. **Lazy path** (engine not yet initialized): Returns a lightweight wrapper component that defers component creation to first render.
 
 ```tsx
 // Lazy component lifecycle:
 const Box = styled.div`padding: 16px;`
-// → Box is a forwardRef wrapper (engine not available yet)
+// → Box is a lazy wrapper (engine not available yet)
 
 init(connector)
 // → Engine is now set
@@ -149,7 +164,9 @@ init(connector)
 // → Subsequent renders: reuses cached real component
 ```
 
-The lazy components properly forward refs and preserve all props.
+The lazy components preserve all props, including `ref` (React 19 passes `ref` as a regular prop). Once resolved, a function-component result is called directly from the wrapper's render, so there is **no extra component layer** per instance.
+
+Lazy components also expose `_sel` and `_real` getters that resolve the real component once the engine is configured. This lets a component defined before `init()` (the default with ESM import hoisting) be used as a `${Comp}` selector and be extended with `styled(Comp)` just like one created after `init()`.
 
 ### Properties
 
@@ -159,6 +176,7 @@ The lazy components properly forward refs and preserve all props.
 | `styled` | Proxy delegate | Component factory. Supports `styled('div')` and `styled.div` syntax. |
 | `component` | `string \| ComponentType` | Default component type (`'div'` unless changed via `init()`) |
 | `textComponent` | `string \| ComponentType` | Default text element type (`'span'` unless changed) |
+| `createMediaQueries` | `Function \| undefined` | Platform media-query factory set via `init()` (e.g. by the native connector) |
 | `ExternalProvider` | `FC \| null` | Read-only getter. The engine's ThemeProvider. |
 | `keyframes` | `Function \| null` | Read-only getter. @keyframes factory. |
 | `createGlobalStyle` | `Function \| null` | Read-only getter. Global CSS factory. |
@@ -204,6 +222,8 @@ The Provider optimizes rendering based on what's configured:
 
 The Provider uses `useStableValue()` internally to memoize the context value `{ theme, ...props }`. This prevents unnecessary re-renders in consumers when the theme object has the same content but a different reference (e.g., from parent re-renders with inline objects).
 
+The engine's ThemeProvider receives the **stabilized** theme (`context.theme`), not the raw prop, so inline theme literals don't hand the engine a fresh object identity on every render.
+
 The `ExternalProvider` reference is cached via `useMemo(() => config.ExternalProvider, [])` — looked up once on mount.
 
 ## Context
@@ -243,7 +263,7 @@ Three official connectors are available:
 
 | Connector | Package | Size (gzipped) | Notes |
 |-----------|---------|---------------:|-------|
-| Styler | `@vitus-labs/connector-styler` | 4.82 KB engine + 193 B adapter | Built-in engine, recommended |
+| Styler | `@vitus-labs/connector-styler` | ~7.0 KB engine (min+gz, React external) + 193 B adapter | Built-in engine, recommended |
 | Emotion | `@vitus-labs/connector-emotion` | ~11 KB engine + 1.28 KB adapter | Adapter matching styled-components composition |
 | styled-components | `@vitus-labs/connector-styled-components` | ~12 KB engine + 186 B adapter | Direct pass-through |
 

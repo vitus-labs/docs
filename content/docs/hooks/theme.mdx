@@ -5,7 +5,7 @@ description: useBreakpoint, useMediaQuery, useThemeValue, useRootSize, useSpacin
 
 ## useBreakpoint
 
-Returns the name of the currently active breakpoint from the theme context. Uses `matchMedia` for live viewport tracking.
+Returns the name of the currently active breakpoint from the theme context (`theme.breakpoints` from the nearest `Provider`). Tracks the viewport via a single shared, rAF-throttled `resize` listener — one listener for all hook instances, attached with the first subscriber and removed with the last.
 
 ```tsx
 import { useBreakpoint } from '@vitus-labs/hooks'
@@ -27,9 +27,13 @@ function ResponsiveComponent() {
 
 ### Returns
 
-`string | undefined` — active breakpoint name, or `undefined` if no Provider is available.
+`string | undefined` — the largest breakpoint whose minimum width is `<=` `window.innerWidth` (falling back to the smallest breakpoint), or `undefined` if no Provider / `theme.breakpoints` is available.
 
 Requires a Provider with `theme.breakpoints` defined.
+
+**Hydration-safe (2.9)** — built on `useSyncExternalStore`. On the server and during hydration it returns the **smallest** breakpoint (mobile-first), then React re-renders with the real viewport immediately after hydration. Client-only renders read the viewport on the first render.
+
+On React Native it uses `Dimensions.get('window').width` and the `Dimensions` `change` event, and re-computes when the theme's breakpoints change.
 
 ---
 
@@ -64,7 +68,9 @@ function Layout() {
 
 `boolean` — `true` if the query matches, `false` otherwise.
 
-**SSR safe** — returns `false` during server-side rendering.
+**Hydration-safe (2.9)** — built on `useSyncExternalStore`. The server and the hydrating client render `false`, then React immediately re-renders with the real value, so there is no hydration mismatch. Client-only renders (no SSR) get the real value on the very first render. Returns `false` when `window.matchMedia` is unavailable.
+
+Web only — not exported on React Native.
 
 ---
 

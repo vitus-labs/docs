@@ -8,7 +8,7 @@ description: Install and configure Vitus Labs in your React project.
 Install the core packages:
 
 ```package-install
-@vitus-labs/core @vitus-labs/styler @vitus-labs/connector-styler @vitus-labs/elements @vitus-labs/rocketstyle
+@vitus-labs/core @vitus-labs/styler @vitus-labs/connector-styler @vitus-labs/unistyle @vitus-labs/elements @vitus-labs/rocketstyle
 ```
 
 ## Configuration
@@ -26,7 +26,9 @@ init({
 })
 ```
 
-`@vitus-labs/connector-styler` exposes `css`, `styled`, `provider`, `useTheme`, `keyframes`, and `createGlobalStyle` as named exports (no default export). The namespace import above spreads all of them into `init()` in one go.
+`@vitus-labs/connector-styler` exposes `css`, `styled`, `provider`, `useTheme`, `keyframes`, `createGlobalStyle`, and `useCSS` as named exports (no default export). The namespace import above spreads them into `init()` in one go (`init()` ignores keys it doesn't use).
+
+`@vitus-labs/elements` lists `@vitus-labs/unistyle` as a peer dependency, so install it alongside.
 
 Import this file early in your app entry point (e.g., `_app.tsx`, `layout.tsx`, or `main.tsx`).
 
@@ -59,7 +61,7 @@ createRoot(document.getElementById('root')!).render(<App />)
 ### React Native (Expo)
 
 ```package-install
-@vitus-labs/core @vitus-labs/connector-native @vitus-labs/elements @vitus-labs/rocketstyle
+@vitus-labs/core @vitus-labs/connector-native @vitus-labs/unistyle @vitus-labs/elements @vitus-labs/rocketstyle
 ```
 
 ```tsx title="src/init.ts"
@@ -90,7 +92,7 @@ import { Element } from '@vitus-labs/elements'
 
 export default function App() {
   return (
-    <Element padding={24}>
+    <Element css={(css) => css`padding: 24px;`}>
       Hello from React Native!
     </Element>
   )
@@ -114,10 +116,13 @@ function Card({ title, children }: { title: string; children: React.ReactNode })
   return (
     <Element
       tag="article"
-      padding={24}
-      style={{ borderRadius: 8, border: '1px solid #e0e0e0' }}
+      css={(css) => css`
+        padding: 24px;
+        border-radius: 8px;
+        border: 1px solid #e0e0e0;
+      `}
     >
-      <Element tag="h2" marginBottom={12}>
+      <Element tag="h2" css={(css) => css`margin-bottom: 12px;`}>
         {title}
       </Element>
       {children}
@@ -130,36 +135,45 @@ function Card({ title, children }: { title: string; children: React.ReactNode })
 
 Edit the code below to see changes in real time:
 
-<LiveCode code={`function Greeting() {
+<LiveCode code={`const Input = styled.input\`
+  padding: 8px 12px;
+  border: 1px solid #ced4da;
+  border-radius: 6px;
+  font: inherit;
+\`
+
+const Avatar = styled.span\`
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: #0d6efd;
+  color: #fff;
+  font-weight: 600;
+\`
+
+function Greeting() {
   const [name, setName] = React.useState('World')
 
   return (
-    <div style={{ fontFamily: 'system-ui', padding: 16 }}>
-      <input
-        value={name}
-        onChange={(e) => setName(e.target.value)}
-        placeholder="Enter your name"
-        style={{
-          padding: '8px 12px',
-          borderRadius: 6,
-          border: '1px solid #ccc',
-          fontSize: 14,
-          marginBottom: 12,
-          display: 'block',
-          width: '100%',
-          boxSizing: 'border-box',
-        }}
-      />
-      <div style={{
-        padding: '12px 16px',
-        borderRadius: 8,
-        background: '#f0f4ff',
-        color: '#1a365d',
-        fontWeight: 500,
-      }}>
-        Hello, {name}!
-      </div>
-    </div>
+    <Element
+      block
+      direction="rows"
+      gap={12}
+      css={(css) => css\`font-family: system-ui, sans-serif;\`}
+      beforeContent={
+        <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="Your name" />
+      }
+      content={
+        <Element
+          alignY="center"
+          gap={12}
+          beforeContent={<Avatar>{name.charAt(0).toUpperCase() || '?'}</Avatar>}
+          content={<strong>Hello, {name}!</strong>}
+        />
+      }
+    />
   )
 }
 

@@ -40,6 +40,8 @@ const Button = rocketstyle()({ name: 'Button', component: 'button' })
 // Base theme: { borderRadius: '4px', padding: '12px', color: 'blue' }
 ```
 
+`.theme()` and every dimension method also accept a **plain object** instead of a callback — `.theme({ borderRadius: '4px' })` is wrapped in a thunk internally. Only plain objects are deep-merged; arrays and non-plain values (class instances, `Date`, etc.) are kept intact and replaced wholesale by later calls.
+
 ## Dimension Theme Methods
 
 Each dimension key becomes a chainable method that defines dimension-specific values:
@@ -225,16 +227,19 @@ Used in `.theme()` and dimension callbacks to switch values based on the current
 
 ### How mode() Works Internally
 
-The `mode(light, dark)` call returns a thunk function:
+The `mode(light, dark)` call returns a thunk function branded with `Symbol.for('vl.themeModeCallback')`:
 
 ```tsx
-themeModeCallback = (light, dark) => (mode) => {
-  if (!mode || mode === 'light') return light
-  return dark
+themeModeCallback = (light, dark) => {
+  const fn = (mode) => (!mode || mode === 'light' ? light : dark)
+  fn.__brand = Symbol.for('vl.themeModeCallback')
+  return fn
 }
 ```
 
-These thunks are stored in the theme object as-is. They are only resolved to concrete values by `getThemeByMode()` during the render pipeline, after the actual mode is known. This deferred resolution enables efficient caching — the same base theme can be cached independently of the mode.
+These thunks are stored in the theme object as-is. They are only resolved to concrete values by `getThemeByMode()` during the render pipeline, after the actual mode is known. Only branded mode callbacks are resolved — any other function value is left untouched. This deferred resolution enables efficient caching — the same base theme can be cached independently of the mode.
+
+Mode callbacks **returned by transform-dimension callbacks** (e.g. `.modifiers()`) are resolved against the active mode too, right before they are merged (fixed in 2.9 — previously the raw function leaked into `$rocketstyle`).
 
 ### Setting the Mode
 
@@ -277,9 +282,10 @@ Individual components can also be inversed via `.config({ inversed: true })`.
 Rocketstyle uses multi-tier `WeakMap` caching to prevent unnecessary theme recalculation:
 
 ```
-ThemeManager (per component instance)
+ThemeManager (per component definition — shared by all its instances)
 ├── baseTheme:           WeakMap<themeObj, resolvedBase>
 ├── dimensionsThemes:    WeakMap<themeObj, resolvedDimensions>
+├── dimensionsMap:       WeakMap<dimThemes, { keysMap, keywords, reservedKeys, omitKeysSet }>
 ├── modeBaseTheme:
 │   ├── light:           WeakMap<baseTheme, modeResolved>
 │   └── dark:            WeakMap<baseTheme, modeResolved>
@@ -295,16 +301,18 @@ ThemeManager (per component instance)
 - **dimensionsThemes cache**: Stores result of evaluating all dimension callbacks against the context theme
 - **modeBaseTheme cache**: Stores the mode-resolved base theme (one per mode)
 - **modeDimensionTheme cache**: Stores mode-resolved dimension themes (one per mode)
+- **dimensionsMap cache**: Stores the dimension lookup maps, reserved prop-name list and the prebuilt omit `Set` — built once per dimension-themes object instead of on every mount (since 2.9)
 
 When the context theme reference changes (new object), all caches miss and recompute. When only the mode changes, only the mode-specific caches recompute.
 
 ### Content-Based Memoization
 
-The final `$rocketstyle` computation is memoized by serializing the active rocketstate values into a string key:
+The final `$rocketstyle` computation is memoized on a **content-stable rocketstate**. A ref keeps the previous rocketstate object whenever the new one is shallow-equal to it (array values, from multi dimensions, are compared element by element):
 
 ```tsx
-// rocketstate = { state: 'primary', size: 'lg' }
-// → rsKey = 'stateprimarysizeig'
+// render 1: rocketstate = { state: 'primary', size: 'lg' }  → stored in ref
+// render 2: rocketstate = { state: 'primary', size: 'lg' }  → shallow-equal, ref identity kept
+//           useMemo(getTheme, [stableRocketstate, ...]) → cache hit
 ```
 
 This avoids re-running `getTheme()` when dimension selections haven't changed, even though `rocketstate` is a fresh object each render.
@@ -346,23 +354,26 @@ getThemeByMode(themeObject, mode) → resolvedObject
 ```
 
 Traverses the object tree. For each value:
-- If it's a mode callback function → calls `value(mode)` to get concrete value
-- If it's a nested object → recurses
-- Otherwise → keeps as-is
+- If it's a (branded) mode callback → calls `value(mode)` to get concrete value
+- If it's a plain object → recurses
+- If it's an array → keeps the array shape, resolving mode callbacks inside it
+- Otherwise (other functions, `Date`, class instances, primitives) → keeps as-is
 
 ### getTheme
 
 Merges base theme with active dimension themes:
 
 ```tsx
-getTheme({ rocketstate, themes, baseTheme }) → $rocketstyle
+getTheme({ rocketstate, themes, baseTheme, transformKeys, appTheme, mode }) → $rocketstyle
 ```
 
 1. Starts with `{ ...baseTheme }`
 2. For each dimension in rocketstate with an active value:
    - Single value → deep-merge the matching dimension theme
    - Array value (multi) → deep-merge each in order
-3. Returns the final merged object
+   - Function values of **transform** dimensions are deferred
+3. Calls each deferred transform with `(accumulatedTheme, appTheme, mode, css)`, resolves any `mode()` callbacks in the result for the active mode, and deep-merges it
+4. Returns the final merged object
 
 ## Complete Example
 

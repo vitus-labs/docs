@@ -5,6 +5,8 @@ description: Complete API reference for @vitus-labs/styler.
 
 ## Exports
 
+Everything exported from the package entry (`@vitus-labs/styler` has a single `.` export — there are no subpath imports):
+
 ```tsx
 import {
   css,
@@ -41,7 +43,7 @@ Tagged template for composable CSS fragments. Returns a lazy `CSSResult` that re
 
 ```tsx
 styled(tag: string | ComponentType, options?: StyledOptions):
-  (strings: TemplateStringsArray, ...values: Interpolation[]) => ForwardRefComponent
+  (strings: TemplateStringsArray, ...values: Interpolation[]) => ComponentType
 ```
 
 Also available as `styled.div`, `styled.button`, etc. via Proxy.
@@ -51,8 +53,12 @@ Creates a React component that:
 2. Hashes the resolved CSS string (FNV-1a, base-36)
 3. Injects the style rule if not already present (dedup via cache)
 4. Applies the generated class name (`vl-<hash>`) to the element
-5. Filters `$`-prefixed transient props from DOM output
-6. Forwards ref to the underlying element
+5. Filters `$`-prefixed transient props (and the injected context `theme`) from the forwarded props
+6. Passes `ref` (a regular prop in React 19) to the rendered element or component
+
+**Extending a styled component** — `styled(StyledComp)` folds the base and extension templates into one component (extension wins, `$`-props reach the base, `${Base}` selectors still match). See [Extending Styled Components](/docs/styler#extending-styled-components).
+
+**Component selectors** — a static styled component interpolated in `styled`, `css` or `createGlobalStyle` resolves to its class selector; a dynamic one throws. See [Component Selectors](/docs/styler#component-selectors).
 
 **Static path** (no function interpolations): CSS resolved once at creation time, zero per-render overhead.
 **Dynamic path** (function interpolations): CSS resolved per render, useRef cache avoids rehashing when unchanged.
@@ -67,7 +73,7 @@ Returns a `KeyframesResult` with:
 - `.name: string` — Animation name (`vl-kf-<hash>`)
 - `.toString(): string` — Returns `.name` for use in CSS interpolations
 
-The `@keyframes` rule is injected immediately and synchronously. No dynamic interpolation support (keyframes are always static). Deduplicated by animation name.
+The `@keyframes` rule is injected immediately and synchronously. No dynamic interpolation support (keyframes are always static). Deduplicated by animation name. On the server, the rule is shipped inside the `<style precedence>` tag of every component / global style whose CSS references it.
 
 ### createGlobalStyle
 
@@ -75,22 +81,27 @@ The `@keyframes` rule is injected immediately and synchronously. No dynamic inte
 createGlobalStyle(strings: TemplateStringsArray, ...values: Interpolation[]): FC
 ```
 
-Returns a React component. When mounted:
-- **Static path:** CSS injected once at creation; component renders nothing on client
-- **Dynamic path:** CSS resolved per render with `{ ...props, theme }`, injected via `useInsertionEffect`
-- **SSR:** Renders `<style precedence="medium">` for FOUC-free delivery
-- CSS is **unscoped** (no `.vl-*` class wrapper)
-- Deduplicated by hash of resolved CSS
+Returns a React component that renders nothing on the client. Rules are **mount-scoped and ref-counted**:
+- **Static path:** CSS resolved once at creation; inserted via `useInsertionEffect` when the first instance mounts, removed when the last one unmounts
+- **Dynamic path:** CSS resolved per render with `{ ...props, theme }`; a changed value releases the previous rules and acquires the new ones
+- **SSR:** Renders `<style precedence="low">` (plus referenced `@keyframes`) for FOUC-free delivery; rules hydrated from SSR stay in place
+- CSS is **unscoped** (no `.vl-*` class wrapper); `@import` / `@charset` are inserted at the top of the sheet
+- Deduplicated by hash of resolved CSS (`g-<hash>`)
 
 ## Theme
 
 ### ThemeProvider
 
 ```tsx
-ThemeProvider: FC<{ theme: DefaultTheme & Record<string, unknown>; children: ReactNode }>
+type Theme = DefaultTheme & Record<string, unknown>
+
+ThemeProvider: FC<{
+  theme: Theme | ((outer: Theme) => Theme)
+  children: ReactNode
+}>
 ```
 
-React Context provider that makes a theme object available to all descendant `styled` components via `props.theme`.
+React Context provider that makes a theme object available to all descendant `styled` components via `props.theme`. Pass a function to derive the theme from the outer one (`theme={(outer) => ({ ...outer, accent: 'red' })}`); the result is memoized on `[theme, outer]`.
 
 ### useTheme
 
@@ -110,7 +121,8 @@ useCSS(template: CSSResult, props?: Record<string, any>, boost?: boolean): strin
 
 Resolves a `CSSResult` to a class name string. Theme is automatically merged from context.
 
-- Same injection mechanism as `styled()` (useInsertionEffect + dedup cache)
+- Same injection mechanism as `styled()` on the client (useInsertionEffect + dedup cache)
+- **SSR:** returns the deterministic class name but emits no CSS (no element to carry `<style precedence>`); the rules are injected on hydration — use `styled()` for content that must be styled in server HTML
 - `props` — Additional props passed to function interpolations
 - `boost` — Double the selector for raised specificity
 
@@ -150,31 +162,36 @@ Creates an isolated `StyleSheet` instance. Use for SSR per-request isolation.
 |--------|---------|-------------|
 | `insert(cssText, boost?)` | `string` | Inject scoped CSS, returns class name. Dedup via cache. |
 | `insertKeyframes(name, body)` | `void` | Inject `@keyframes` rule. Dedup by name. |
-| `insertGlobal(cssText)` | `void` | Inject unscoped global CSS. Dedup by hash. |
-| `getClassName(cssText)` | `string` | Compute class name without injecting (render-phase safe). |
+| `insertGlobal(cssText)` | `void` | Inject unscoped global CSS. Dedup by hash. Not ref-counted. |
+| `acquireGlobal(cssText, key?)` | `string` | Ref-counted global insert used by `createGlobalStyle` — first acquire inserts the rules. Returns the key (`g-<hash>`). |
+| `releaseGlobal(key)` | `void` | Release an `acquireGlobal`; removes the rules when the count reaches zero (rules hydrated from SSR are kept). |
+| `keyframesFor(cssText)` | `string` | Server: the `@keyframes` rules referenced by `cssText` (empty when none). |
+| `getClassName(cssText, boost?)` | `string` | Compute class name without injecting (render-phase safe). |
 | `prepare(cssText, boost?)` | `{ className, rules }` | Compute class + full rule text without injecting. For SSR `<style precedence>`. |
 | `getStyleTag()` | `string` | Complete `<style data-vl="">...</style>` tag with collected CSS. **Manual mode only** — empty under the default React 19 precedence path. |
 | `getStyles()` | `string` | Raw collected CSS rules string (no `<style>` wrapper). **Manual mode only** — empty under the default precedence path. |
 | `has(className)` | `boolean` | O(1) cache lookup for dedup check. |
-| `reset()` | `void` | Clear ssrBuffer + cache. Call between server requests. |
+| `reset()` | `void` | Clear ssrBuffer, dedup cache and the `insertCache` / `prepareCache` lookups. Call between server requests. |
 | `clearCache()` | `void` | Clear the dedup cache plus resolve-side caches (`insertCache`, `prepareCache`, `normCache`). Keeps already-injected DOM rules. |
 | `clearAll()` | `void` | Everything `clearCache()` does, plus clear ssrBuffer, remove all DOM rules, and fire registered `clearCallbacks` so consumers (e.g. `styled.ts`'s static caches) reset. Full HMR reset. |
-| `cacheSize` (getter) | `number` | Current number of cached entries. |
+| `cacheSize` (getter) | `number` | Current number of entries in the dedup cache (rules known to be in the DOM). |
 
 ### SSR — Default (React 19 `<style precedence>`)
 
-On the server, styled components render `<style href={className} precedence="medium">` elements alongside their DOM output. React 19's streaming renderer hoists these to `<head>` automatically, dedupes by `href`, and orders them by precedence. This is the **default path — no manual style collection needed**.
+On the server, styled components render `<style href={className} precedence="medium">` elements alongside their DOM output (prefixed with any `@keyframes` the CSS references). React 19's streaming renderer hoists these to `<head>` automatically, dedupes by `href`, and orders them by precedence. This is the **default path — no manual style collection needed**.
 
 Precedence levels:
-- **`medium`** — Component styles (from `styled()` and `useCSS()`)
+- **`medium`** — Component styles (from `styled()`)
 - **`low`** — Global styles (from `createGlobalStyle()`)
+
+`useCSS()` is the exception: it has no element to attach a `<style>` to, so it emits no CSS on the server.
 
 ### Hydration
 
 On the client, `StyleSheet.mount()`:
 
 1. Looks for an existing `<style data-vl="">` element. If present, reuses its CSSOM sheet and seeds the dedup cache from any rules already inside it. Otherwise, creates a fresh empty `<style data-vl="">`.
-2. Walks every `<style data-precedence][data-href]>` tag React emitted during SSR and pre-populates the dedup cache with those `data-href` values. This is what prevents the first `useInsertionEffect` from re-injecting a rule that's already in the DOM under a precedence tag.
+2. Walks every `<style data-precedence][data-href]>` tag React emitted during SSR and pre-populates the dedup cache with those `data-href` values. React merges same-precedence tags into one element whose `data-href` is a space-separated list (`"vl-a vl-b g-c"`); every token is read (since 2.9 — previously all SSR rules were duplicated on hydration). This is what prevents the first `useInsertionEffect` from re-injecting a rule that's already in the DOM under a precedence tag.
 3. On subsequent renders, `useInsertionEffect` cache-hits and skips insertion for any class already known.
 
 ### Manual SSR Mode (legacy / streaming)
@@ -208,7 +225,7 @@ response.send(`<!DOCTYPE html><html><head>${styleTag}</head><body>${html}</body>
 sheet.reset()
 ```
 
-Under the default precedence path, `getStyleTag()` and `getStyles()` return empty output because the buffer was never populated — every rule travelled through React 19's collected `<style precedence>` tags instead.
+Under the default precedence path, `getStyleTag()` and `getStyles()` return (nearly) empty output because component and global rules are never pushed to the buffer — they travel through React 19's collected `<style precedence>` tags instead. The one exception is `keyframes()` on the shared `sheet`: its `@keyframes` rule is also buffered at module load (until the first `reset()`), and since 2.9 it is additionally shipped inside the precedence tags of the components that reference it.
 
 ### @layer Support
 
@@ -222,7 +239,9 @@ const sheet = createSheet({ layer: 'components' })
 ### Cache Eviction
 
 - Default max cache size: **10,000 entries**
-- When exceeded, oldest 10% of entries are evicted (Map insertion order)
+- Applies to the cssText lookup caches (`insertCache`, `prepareCache`): when exceeded, the oldest 10% of entries are evicted (Map insertion order)
+- The dedup cache of rules **already in the DOM is never evicted** — evicting it re-inserted live rules (duplicates + cascade reorder)
+- `normalizeCSS` has its own module-level cache, bounded at 2,000 entries with the same 10% eviction
 - Configurable via `createSheet({ maxCacheSize: 5000 })`
 
 ## Types
@@ -249,6 +268,7 @@ type Interpolation =
   | null
   | undefined
   | CSSResult
+  | CSSEngineResult // from @vitus-labs/core — lets config.css results type-check
   | Interpolation[]
   | ((props: {
       theme?: DefaultTheme & Record<string, any>
@@ -256,7 +276,7 @@ type Interpolation =
     }) => Interpolation)
 ```
 
-Values accepted in tagged template interpolation positions. The type is **recursive** — arrays can contain any interpolation type, functions can return any interpolation type.
+Values accepted in tagged template interpolation positions. A static styled component is also accepted at runtime and replaced with its class selector. The type is **recursive** — arrays can contain any interpolation type, functions can return any interpolation type.
 
 ### StyledOptions
 
@@ -303,21 +323,9 @@ Empty by default. Extend via module augmentation for type-safe theme access.
 
 ### Hash Algorithm
 
-FNV-1a (32-bit) with base-36 encoding:
+FNV-1a (32-bit, 4-char unrolled loop) with base-36 encoding. Component classes are `vl-<hash>`, keyframes `vl-kf-<hash>`, global style keys `g-<hash>`. Boosted CSS is hashed with a suffix so it gets a different class from the same CSS unboosted.
 
-```tsx
-// Streaming API (for incremental hashing)
-import { HASH_INIT, hashUpdate, hashFinalize } from '@vitus-labs/styler'
-
-let h = HASH_INIT        // 2166136261 (FNV offset basis)
-h = hashUpdate(h, 'abc') // Feed string segment
-h = hashUpdate(h, 'def') // Continue feeding
-const result = hashFinalize(h) // → base-36 string
-
-// One-shot API
-import { hash } from '@vitus-labs/styler'
-hash('abcdef') // Same result as streaming above
-```
+The hash helpers (`hash`, `HASH_INIT`, `hashUpdate`, `hashFinalize`) are **internal** — they are not exported from `@vitus-labs/styler`.
 
 ### Client Injection
 
@@ -327,7 +335,7 @@ A single `<style data-vl>` element is used for all injected rules. `useInsertion
 
 | Metric | Value |
 |--------|-------|
-| Bundle size | 4.82 KB gzipped (13.65 KB minified, 33.97 KB unminified) |
+| Bundle size | ~7.0 KB min+gz, React external (18.94 KB minified) |
 | Static path | O(1) per render |
 | Dynamic path | O(n) per render (n = CSS string length) |
 | Cache lookup | O(1) via Map |

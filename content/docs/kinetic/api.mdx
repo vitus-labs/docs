@@ -75,8 +75,8 @@ Class-based animation definition. Compatible with Tailwind, CSS modules, or any 
 | Field | Maps to internal prop | Lifecycle |
 |---|---|---|
 | `active` | `enter` / `leave` | Applied during the entire phase |
-| `from` | `enterFrom` / `leaveFrom` | Applied on first frame, removed on next |
-| `to` | `enterTo` / `leaveTo` | Applied on second frame, kept until complete |
+| `from` | `enterFrom` / `leaveFrom` | Applied at phase start, removed when the "to" state is applied |
+| `to` | `enterTo` / `leaveTo` | Applied after a double `requestAnimationFrame`; `enterTo` stays on after entering, until the leave phase starts |
 
 ### `.config(opts)`
 
@@ -123,16 +123,16 @@ Set component-level default lifecycle callbacks. Per-render props override these
 Switch the component into a different mode. Returns a `KineticComponent<Tag, NewMode>` — the prop shape narrows accordingly.
 
 ```tsx
-.collapse(opts?: { transition?: string; appear?: boolean; timeout?: number }): KineticComponent<Tag, 'collapse'>
-.stagger(opts?: { interval?: number; reverseLeave?: boolean; appear?: boolean; timeout?: number }): KineticComponent<Tag, 'stagger'>
+.collapse(opts?: { appear?: boolean; timeout?: number; transition?: string }): KineticComponent<Tag, 'collapse'>
+.stagger(opts?: { interval?: number; reverseLeave?: boolean }): KineticComponent<Tag, 'stagger'>
 .group(): KineticComponent<Tag, 'group'>
 ```
 
-Mode switching is final for that link of the chain — the returned component reflects the new mode and accepts only that mode's props.
+To set `appear` / `timeout` for stagger mode, chain `.config()` after `.stagger()`. Mode switching is final for that link of the chain — the returned component reflects the new mode and accepts only that mode's props.
 
 ## Component Props
 
-The rendered component's prop shape depends on its mode. Below is the full per-mode prop list. All shapes also include the chosen `tag`'s HTML attributes (e.g. `className`, `onClick`, `id`).
+The rendered component's prop shape depends on its mode. Below is the full per-mode prop list. All shapes also include the chosen `tag`'s HTML attributes (e.g. `className`, `onClick`, `id`). In the types below, `HTMLAttrsOf<Tag>` stands for `Omit<ComponentPropsWithRef<Tag>, KineticOwnKeys>` — the tag's props (including `ref`) minus kinetic's own keys (`show`, `appear`, `unmount`, `timeout`, `transition`, `interval`, `reverseLeave`, the four callbacks, `children`).
 
 ### Transition mode
 
@@ -152,7 +152,7 @@ type KineticTransitionProps<Tag> = HTMLAttrsOf<Tag> & {
 | `appear` | `boolean` | `false` | Animate on initial mount |
 | `unmount` | `boolean` | `true` | Unmount on leave; if `false`, keep with `display: none` |
 | `timeout` | `number` | `5000` | Safety timeout (ms) |
-| `children` | `ReactNode` | — | Single rendered element |
+| `children` | `ReactNode` | — | Content rendered inside the `tag` element |
 
 ### Collapse mode
 
@@ -172,7 +172,7 @@ type KineticCollapseProps<Tag> = HTMLAttrsOf<Tag> & {
 | `appear` | `boolean` | `false` | Animate the collapse on initial mount |
 | `timeout` | `number` | `5000` | Safety timeout (ms) |
 | `transition` | `string` | `'height 300ms ease'` | CSS transition shorthand for the height animation |
-| `children` | `ReactNode` | — | Content whose `scrollHeight` is measured |
+| `children` | `ReactNode` | — | Content, rendered inside an inner `display: flow-root` div whose `scrollHeight` is measured. Unmounted while collapsed |
 
 ### Stagger mode
 
@@ -228,11 +228,13 @@ type TransitionCallbacks = {
 | Callback | When it fires |
 |----------|---------------|
 | `onEnter` | Enter phase begins (start styles applied) |
-| `onAfterEnter` | Enter animation completes (browser fires `transitionend` or safety timeout) |
+| `onAfterEnter` | Enter animation completes (`transitionend` / `animationend`, nothing left running, or the safety timeout) |
 | `onLeave` | Leave phase begins |
 | `onAfterLeave` | Leave animation completes — fires immediately before unmount |
 
 Callbacks set via `.on()` are component-level defaults; per-instance props on the rendered component override them.
+
+In stagger mode `onEnter` / `onLeave` fire per child, `onAfterEnter` once for the last child, and `onAfterLeave` once all leaving children have finished. In group mode the callbacks fire per child.
 
 In `prefers-reduced-motion: reduce` mode, the visible animation is skipped but callbacks still fire so analytics and focus-management side-effects remain consistent.
 
@@ -296,7 +298,9 @@ import {
 | `slideLeft` | Translate from right + fade |
 | `slideRight` | Translate from left + fade |
 
-For 123 additional presets, factory generators, and composition utilities, see [`@vitus-labs/kinetic-presets`](/docs/kinetic-presets).
+Each enter transition is `opacity 300ms ease-out` (plus `transform 300ms ease-out` for the movement/scale presets); leave is the same at `200ms ease-in`. `scaleIn` starts at `scale(0.95)`; the slides move `16px`. The `presets` export is an object containing all six.
+
+For 122 additional presets, factory generators, and composition utilities, see [`@vitus-labs/kinetic-presets`](/docs/kinetic-presets).
 
 ## Hooks
 
@@ -307,12 +311,20 @@ The state machine that powers transition mode. Drive enter / leave manually for 
 ```tsx
 import { useTransitionState } from '@vitus-labs/kinetic'
 
-const { stage, ref, shouldMount, complete } = useTransitionState({
+const { stage, ref, shouldMount, appearing, complete } = useTransitionState({
   show,
   appear: false,
-  timeout: 5000,
 })
 ```
+
+```tsx
+type UseTransitionState = (options: {
+  show: boolean
+  appear?: boolean // default false
+}) => TransitionStateResult
+```
+
+The state machine only tracks stages — pair it with `useAnimationEnd` (or your own detection) to call `complete()`. Initial stage is `'entered'` when `show && !appear`, otherwise `'hidden'`.
 
 Returns:
 
@@ -320,21 +332,45 @@ Returns:
 |---|---|---|
 | `stage` | `TransitionStage` | Current lifecycle stage |
 | `ref` | `RefObject<HTMLElement \| null>` | Attach to the element you're animating |
-| `shouldMount` | `boolean` | Whether to render the element at all |
+| `shouldMount` | `boolean` | Whether to render the element at all (`stage !== 'hidden'`) |
+| `appearing` | `boolean` | `true` only on the first render (including SSR) of `show && appear` — render the enter start state so the markup exists and hydration matches |
 | `complete` | `() => void` | Call to advance to the next stage when the animation finishes |
 
 ### `useAnimationEnd`
 
-Detect `transitionend` / `animationend` with a safety timeout fallback. Ignores bubbled events from children.
+Detect the end of a CSS transition/animation with a safety timeout fallback. Ignores bubbled events from children.
 
 ```tsx
 import { useAnimationEnd } from '@vitus-labs/kinetic'
 
-useAnimationEnd(elementRef, () => onComplete(), {
-  timeout: 5000,
+useAnimationEnd({
+  ref,
+  onEnd: complete,
   active: stage === 'entering' || stage === 'leaving',
+  timeout: 5000,
+  phase: stage,
 })
 ```
+
+```tsx
+type UseAnimationEnd = (options: {
+  ref: RefObject<HTMLElement | null>
+  onEnd: () => void
+  active: boolean
+  timeout?: number // default 5000
+  phase?: string
+}) => void
+```
+
+| Option | Description |
+|---|---|
+| `ref` | Element to watch |
+| `onEnd` | Called once per active phase (latest callback is always used) |
+| `active` | Listen only while `true` |
+| `timeout` | Fallback (ms) that calls `onEnd` if no end event arrives |
+| `phase` | Current phase (e.g. the stage). Changing it while `active` stays `true` (entering → leaving) restarts the listeners and the timer |
+
+Completes on `animationend`, on `transitionend` / `transitioncancel` once no transition is still running on the element (it waits for the longest one), when computed durations and delays are all explicitly zero, or when `getAnimations()` reports nothing running a few frames in. If `ref.current` is `null`, only the timeout can complete the phase (a dev warning is logged).
 
 ## TransitionStateResult
 
@@ -345,6 +381,7 @@ type TransitionStateResult = {
   stage: TransitionStage
   ref: RefObject<HTMLElement | null>
   shouldMount: boolean
+  appearing: boolean
   complete: () => void
 }
 ```

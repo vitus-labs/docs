@@ -11,18 +11,22 @@ description: Zero-boilerplate Storybook story generation for rocketstyle and reg
 @vitus-labs/rocketstories
 ```
 
-**Peer dependencies:** `react >= 19`, `@storybook/react ^10.3.6`, `@vitus-labs/core`, `@vitus-labs/rocketstyle`, `@vitus-labs/unistyle`
+**Peer dependencies:** `react >= 19`, `@vitus-labs/core`, `@vitus-labs/elements`, `@vitus-labs/rocketstyle`, `@vitus-labs/unistyle` (plus Storybook in your project)
+
+<Callout type="info">
+The package exports only `init` (also the default export) and `rocketstories`, plus types. There is no public decorator entry point — wrap stories in your theme providers with a small decorator of your own (see [Theme Decorator](#theme-decorator)).
+</Callout>
 
 ## Quick Start
 
 ```tsx title="Button.stories.tsx"
 import { init } from '@vitus-labs/rocketstories'
-import Theme from '@vitus-labs/rocketstories/decorators/Theme'
+import { ThemeDecorator } from '../.storybook/ThemeDecorator'
 import Button from './Button'
 
 const storyOf = init({
   theme: { rootSize: 16 },
-  decorators: [Theme],
+  decorators: [ThemeDecorator],
 })
 
 const stories = storyOf(Button)
@@ -48,11 +52,10 @@ Curried factory for pre-configuring shared options. Call once, reuse for every c
 
 ```tsx
 import { init } from '@vitus-labs/rocketstories'
-import Theme from '@vitus-labs/rocketstories/decorators/Theme'
 
 const storyOf = init({
   storyOptions: { gap: 16, direction: 'rows', alignY: 'top' },
-  decorators: [Theme],
+  decorators: [ThemeDecorator],
   theme: { rootSize: 16 },
 })
 
@@ -61,6 +64,10 @@ const buttonStories = storyOf(Button)
 const inputStories = storyOf(Input)
 const selectStories = storyOf(Select)
 ```
+
+Only `decorators`, `storyOptions` and `theme` are applied by `init()` / `rocketstories()`. Set `name`, `prefix` and `controls` with the chain methods (`.config()`, `.controls()`).
+
+`theme` is used to introspect rocketstyle components (`getStaticDimensions`, `getDefaultAttrs`). Each builder **snapshots** the theme when it is created, so a later `init({ theme })` call elsewhere doesn't change stories that were already built.
 
 ### `rocketstories(component, options?)`
 
@@ -72,9 +79,10 @@ import { rocketstories } from '@vitus-labs/rocketstories'
 const stories = rocketstories(Button, {
   storyOptions: { gap: 24, direction: 'rows' },
   decorators: [ThemeDecorator],
-  controls: { label: { type: 'text', value: 'Click' } },
-})
+}).controls({ label: { type: 'text', value: 'Click' } })
 ```
+
+Default `storyOptions` are `{ gap: 16, direction: 'rows', alignY: 'top', alignX: 'left' }`; anything you pass is merged on top.
 
 ## Output Methods
 
@@ -109,7 +117,7 @@ export const Sizes = stories.dimension('size')
 export const Variants = stories.dimension('variant', { ignore: ['disabled'] })
 ```
 
-Automatically detects available values from `component.getStaticDimensions()` and renders each one. Optional `ignore` array to skip specific values.
+Automatically detects available values from `component.getStaticDimensions()` and renders each one. Optional `ignore` array to skip specific values. The name is the dimension **prop name** (`'state'`, not `'states'`); if the component has no such dimension, a "not found" placeholder story is rendered.
 
 ### `.render(callback)`
 
@@ -163,6 +171,7 @@ Define Storybook arg controls:
 
 ```tsx
 stories.controls({
+  title: 'text',          // string shorthand → { type: 'text' }
   label: {
     type: 'text',
     value: 'Click me',
@@ -204,7 +213,10 @@ stories.config({
   decorators: [NewDecorator],
   storyOptions: { gap: 32 },
 })
+// story title → 'Components/CustomButtonName'
 ```
+
+The title is `${prefix}/${name}`. Re-chaining never re-prepends the prefix, and `.config({ name })` replaces the base name.
 
 > **Component swap resets attrs.** When `.config({ component })` swaps the
 > underlying component, the previously configured `attrs` are dropped — they
@@ -216,7 +228,7 @@ stories.config({
 
 ### `.decorators(decorators)`
 
-Add or replace Storybook decorators:
+Add Storybook decorators (appended to any already configured):
 
 ```tsx
 stories.decorators([ThemeDecorator, LayoutDecorator])
@@ -273,29 +285,37 @@ For non-rocketstyle components, `.main()`, `.render()`, and `.list()` work norma
 
 ## Theme Decorator
 
-Built-in decorator that wraps stories with rocketstyle and unistyle providers:
+Rocketstyle components need the rocketstyle `Provider` (with unistyle's provider) to receive the theme. rocketstories doesn't export a ready-made decorator, so define one in your Storybook setup:
 
-```tsx
-import Theme from '@vitus-labs/rocketstories/decorators/Theme'
+```tsx title=".storybook/ThemeDecorator.tsx"
+import { Provider } from '@vitus-labs/rocketstyle'
+import { Provider as UnistyleProvider } from '@vitus-labs/unistyle'
+import { theme } from '../src/theme'
 
-const storyOf = init({
-  theme: { rootSize: 16 },
-  decorators: [Theme],
-})
+export const ThemeDecorator = (Story) => (
+  <Provider provider={UnistyleProvider} mode="light" theme={theme}>
+    <Story />
+  </Provider>
+)
 ```
 
-Reads theme from the global config set via `init({ theme })` and applies "light" mode by default.
+```tsx
+const storyOf = init({
+  theme,                       // same theme — used for dimension introspection
+  decorators: [ThemeDecorator],
+})
+```
 
 ## Complete Example
 
 ```tsx title="Card.stories.tsx"
 import { init } from '@vitus-labs/rocketstories'
-import Theme from '@vitus-labs/rocketstories/decorators/Theme'
+import { ThemeDecorator } from '../.storybook/ThemeDecorator'
 import Card from './Card'
 
 const storyOf = init({
   theme: { rootSize: 16 },
-  decorators: [Theme],
+  decorators: [ThemeDecorator],
   storyOptions: { gap: 16, direction: 'rows' },
 })
 
@@ -350,11 +370,11 @@ export const CardList = stories.list({
 ```tsx
 // shared-stories.ts
 import { init } from '@vitus-labs/rocketstories'
-import Theme from '@vitus-labs/rocketstories/decorators/Theme'
+import { ThemeDecorator } from '../.storybook/ThemeDecorator'
 
 export const storyOf = init({
   theme: { rootSize: 16, colors: { primary: '#0d6efd' } },
-  decorators: [Theme],
+  decorators: [ThemeDecorator],
   storyOptions: { gap: 16, direction: 'rows' },
 })
 ```

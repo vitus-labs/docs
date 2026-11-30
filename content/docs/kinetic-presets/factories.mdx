@@ -5,7 +5,9 @@ description: Create custom presets with factory functions and modify existing pr
 
 ## Factories
 
-Factory functions create custom presets with full control over timing, easing, and effect parameters. All factories return a `Preset` object compatible with `<Transition>` and `kinetic().preset()`.
+Factory functions create custom presets with full control over timing, easing, and effect parameters. Every factory has the signature `(options?: XOptions) => Preset` (all options are optional) and returns a plain `Preset` object you pass to `kinetic().preset()`. Durations are numbers in ms; the generated transitions are `all <duration>ms <easing>`.
+
+Directions describe the motion, not the origin: `'up'` starts `distance` px **below** and moves up, `'down'` starts above, `'left'` starts to the right, `'right'` starts to the left.
 
 ### createFade
 
@@ -75,7 +77,7 @@ const bounceScale = createScale({
 
 | Option | Type | Default | Description |
 |--------|------|---------|-------------|
-| `from` | `number` | `0.9` | Starting scale factor (0-1) |
+| `from` | `number` | `0.9` | Starting (and leave-end) scale factor. Values above `1` shrink into place |
 | `duration` | `number` | `300` | Enter duration in ms |
 | `leaveDuration` | `number` | `200` | Leave duration in ms |
 | `easing` | `string` | `'ease-out'` | Enter easing |
@@ -98,7 +100,7 @@ const reverseRotate = createRotate({ degrees: -90 })
 
 | Option | Type | Default | Description |
 |--------|------|---------|-------------|
-| `degrees` | `number` | `15` | Rotation angle (negative for counter-clockwise) |
+| `degrees` | `number` | `15` | Rotation angle. Enters from `rotate(-degrees)` and leaves to `rotate(+degrees)`, so the element keeps turning the same way; negate to flip the direction |
 | `duration` | `number` | `300` | Enter duration in ms |
 | `leaveDuration` | `number` | `200` | Leave duration in ms |
 | `easing` | `string` | `'ease-out'` | Enter easing |
@@ -122,7 +124,7 @@ const puff = createBlur({ amount: 8, scale: 0.95 })
 | Option | Type | Default | Description |
 |--------|------|---------|-------------|
 | `amount` | `number` | `8` | Blur amount in px |
-| `scale` | `number` | — | Optional scale factor (omit for pure blur) |
+| `scale` | `number` | — | Optional starting scale factor, e.g. `0.95` (omit for pure blur) |
 | `duration` | `number` | `300` | Enter duration in ms |
 | `leaveDuration` | `number` | `200` | Leave duration in ms |
 | `easing` | `string` | `'ease-out'` | Enter easing |
@@ -154,6 +156,8 @@ const triple = compose(fade, slideUp, scaleIn)
 
 **Important:** If two presets modify the same CSS `transform` property, the last one wins since CSS transform is a single string. Use factories for combined transform effects.
 
+Signature: `compose(...items: Preset[]): Preset`. Inputs are not mutated.
+
 ---
 
 ### withDuration
@@ -175,6 +179,8 @@ const fastIn = withDuration(fadeUp, 150, 400)
 | `preset` | `Preset` | The preset to modify |
 | `enterMs` | `number` | Enter duration in ms |
 | `leaveMs` | `number` | Leave duration in ms (defaults to `enterMs`) |
+
+Replaces the duration in **every** segment of a comma-separated transition (`'opacity 300ms, transform 300ms'`), and understands `cubic-bezier(...)` easings and decimal times like `.3s`.
 
 ---
 
@@ -198,6 +204,8 @@ const custom = withEasing(fadeUp, 'ease-out', 'ease-in')
 | `enterEasing` | `string` | Enter easing |
 | `leaveEasing` | `string` | Leave easing (defaults to `enterEasing`) |
 
+Rewrites the trailing easing (`ease`, `ease-in`, `ease-out`, `ease-in-out`, `linear` or `cubic-bezier(...)`) of every segment of a multi-property transition — before 2.9 only the last segment was changed.
+
 ---
 
 ### withDelay
@@ -220,19 +228,30 @@ const enterDelayed = withDelay(fadeUp, 200, 0)
 | `enterDelayMs` | `number` | Enter delay in ms |
 | `leaveDelayMs` | `number` | Leave delay in ms (defaults to `enterDelayMs`) |
 
+Sets the delay on every transition segment (`all 300ms ease-out` → `all 300ms 100ms ease-out`). An existing delay is replaced rather than stacked.
+
 ---
 
 ### reverse
 
-Swap enter and leave animations. The enter animation becomes the leave animation and vice versa.
+Swap the **motion direction** of a preset while keeping its visible end state. The element enters from the state the original leaves to, and leaves towards the state the original enters from. `enterToStyle` / `leaveStyle` (the visible state) are unchanged, so the element is always fully shown after entering. Enter/leave transitions and classes are swapped.
 
 ```tsx
-import { reverse, slideUp } from '@vitus-labs/kinetic-presets'
+import { reverse } from '@vitus-labs/kinetic-presets'
 
-// slideUp enters by sliding up, leaves by sliding down
-// reversed: enters by sliding down, leaves by sliding up
-const slideDownOnLeave = reverse(slideUp)
+// An asymmetric preset: enters from below, leaves upward
+const up = {
+  enterStyle: { transform: 'translateY(16px)' },
+  enterToStyle: { transform: 'none' },
+  leaveStyle: { transform: 'none' },
+  leaveToStyle: { transform: 'translateY(-16px)' },
+}
+
+reverse(up)
+// enters from above (-16px), leaves downward (+16px), visible state unchanged
 ```
+
+The built-in presets are symmetric (they leave back to the state they entered from), so for them `reverse()` only swaps the enter/leave transitions (e.g. the 300ms ease-out enter timing becomes the leave timing) and classes.
 
 | Parameter | Type | Description |
 |-----------|------|-------------|

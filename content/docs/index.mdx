@@ -12,16 +12,16 @@ Components, styling, layout, hooks, and theming for React applications.
 | Package | Description |
 |---------|-------------|
 | [@vitus-labs/core](/docs/core) | Configuration, initialization, and shared utilities |
-| [@vitus-labs/styler](/docs/styler) | CSS-in-JS engine — 4.82 KB gzipped, React 19 SSR via `<style precedence>`, CI-gated perf bench |
+| [@vitus-labs/styler](/docs/styler) | CSS-in-JS engine — ~7.0 KB min+gz (React external), React 19 SSR via `<style precedence>`, CI-gated perf bench |
 | [@vitus-labs/attrs](/docs/attrs) | Composable attribute factory for component configuration |
 | [@vitus-labs/elements](/docs/elements) | Base UI primitives: Element, List, Text, Overlay, Portal |
 | [@vitus-labs/rocketstyle](/docs/rocketstyle) | Advanced component styling with themes, pseudo-states, and dimensions |
-| [@vitus-labs/unistyle](/docs/unistyle) | Universal responsive styling utilities (170+ CSS properties) |
+| [@vitus-labs/unistyle](/docs/unistyle) | Universal responsive styling utilities (250+ CSS properties) |
 | [@vitus-labs/coolgrid](/docs/coolgrid) | Responsive grid system with Container, Row, and Col |
-| [@vitus-labs/hooks](/docs/hooks) | Collection of 28 React hooks for common patterns |
+| [@vitus-labs/hooks](/docs/hooks) | Collection of 36 React hooks for common patterns (hydration-safe) |
 | [@vitus-labs/connectors](/docs/connectors) | CSS-in-JS engine adapters (styler, emotion, styled-components, native) |
 | [@vitus-labs/kinetic](/docs/kinetic) | Declarative enter/leave animations and transitions |
-| [@vitus-labs/kinetic-presets](/docs/kinetic-presets) | Ready-made animation presets (fade, slide, scale) |
+| [@vitus-labs/kinetic-presets](/docs/kinetic-presets) | 122 ready-made animation presets plus factories and composition utilities |
 | [@vitus-labs/rocketstories](/docs/rocketstories) | Auto-generated Storybook stories from rocketstyle components |
 
 ## Developer Tools
@@ -47,7 +47,7 @@ Shared configurations and build tooling for the full development lifecycle.
 Install the core UI packages:
 
 ```package-install
-@vitus-labs/core @vitus-labs/styler @vitus-labs/connector-styler @vitus-labs/elements @vitus-labs/rocketstyle
+@vitus-labs/core @vitus-labs/styler @vitus-labs/connector-styler @vitus-labs/unistyle @vitus-labs/elements @vitus-labs/rocketstyle
 ```
 
 Initialize the CSS-in-JS engine in your app entry point:
@@ -66,7 +66,7 @@ import { Element } from '@vitus-labs/elements'
 
 function App() {
   return (
-    <Element tag="main" padding={24}>
+    <Element tag="main" css={(css) => css`padding: 24px;`}>
       Hello, Vitus Labs!
     </Element>
   )

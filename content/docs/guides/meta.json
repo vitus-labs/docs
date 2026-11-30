@@ -1,0 +1,9 @@
+{
+  "title": "Guides",
+  "pages": [
+    "ssr-and-static-export",
+    "theming-and-dark-mode",
+    "building-a-design-system",
+    "responsive-layouts"
+  ]
+}

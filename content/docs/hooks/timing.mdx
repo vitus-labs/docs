@@ -45,7 +45,7 @@ Debounced function with additional methods:
 |----------|------|-------------|
 | `(...args)` | `void` | Call the debounced function |
 | `.cancel()` | `() => void` | Cancel pending execution |
-| `.flush()` | `() => void` | Execute immediately |
+| `.flush()` | `() => void` | Run the pending call immediately (no-op when nothing is pending) |
 
 ```tsx
 const debouncedFn = useDebouncedCallback(fn, 300)
@@ -54,6 +54,8 @@ debouncedFn('query')    // Schedule
 debouncedFn.cancel()    // Cancel pending
 debouncedFn.flush()     // Execute now
 ```
+
+Always calls the latest callback (no stale closures). A pending call is cancelled on unmount.
 
 ---
 

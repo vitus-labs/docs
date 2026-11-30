@@ -1,6 +1,6 @@
 ---
 title: DOM Hooks
-description: useElementSize, useIntersection, useClickOutside, useMergedRef, useScrollLock, useWindowResize.
+description: useElementSize, useResizeObserver, useIntersection, useClickOutside, useMergedRef, useScrollLock, useWindowResize, useWindowScroll.
 ---
 
 ## useElementSize
@@ -30,9 +30,38 @@ function ResizablePanel() {
 | 0 | Callback ref | Attach to the element |
 | 1 | `{ width, height }` | Current dimensions (initial: `{ 0, 0 }`) |
 
-Reads initial dimensions from `getBoundingClientRect()` and updates via `ResizeObserver`.
+Reads initial dimensions from `getBoundingClientRect()` and updates via `ResizeObserver`. Both reads use the **border box** (`borderBoxSize`), so the initial and observed values are consistent. Updates with unchanged dimensions do not re-render.
 
 **SSR safe** — gracefully returns `{ 0, 0 }` when `ResizeObserver` is unavailable.
+
+---
+
+## useResizeObserver
+
+Returns the latest `contentRect` of the element held by a ref. Lower-level than `useElementSize` — it exposes the full `DOMRectReadOnly` (including `top`/`left`) and takes an object ref instead of returning a callback ref.
+
+```tsx
+import { useResizeObserver } from '@vitus-labs/hooks'
+
+function Measured() {
+  const ref = useRef<HTMLDivElement>(null)
+  const rect = useResizeObserver(ref)
+
+  return <div ref={ref}>width: {rect?.width ?? 0}px</div>
+}
+```
+
+### Parameters
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| `ref` | `RefObject<HTMLElement \| null>` | Ref to the element to observe |
+
+### Returns
+
+`DOMRectReadOnly | null` — `null` until the first observation (and when `ResizeObserver` is unavailable).
+
+The ref's element is tracked after every commit, so an element that mounts later (`{open && <div ref={ref} />}`) or is swapped is still observed.
 
 ---
 
@@ -99,10 +128,10 @@ function Dropdown({ onClose }) {
 
 | Parameter | Type | Description |
 |-----------|------|-------------|
-| `ref` | `RefObject<Element>` | Ref to the element |
+| `ref` | `{ current: Element \| null }` | Ref to the element |
 | `handler` | `(event: Event) => void` | Callback when click/touch occurs outside |
 
-Listens to both `mousedown` and `touchstart` events on `document`.
+Listens to `pointerdown` on `document` (covering mouse, touch and pen with a single event, so the handler fires once per tap), falling back to `mousedown` + `touchstart` where pointer events are unavailable. Uses `event.composedPath()` when available, so targets removed from the DOM during the event and shadow-DOM retargeting are handled correctly. Always calls the latest `handler`.
 
 ---
 
@@ -132,13 +161,13 @@ const Input = forwardRef((props, forwardedRef) => {
 
 `(node: T | null) => void` — merged callback ref.
 
-Handles null refs gracefully. Supports mixing callback refs and object refs.
+Handles `undefined` refs gracefully. Supports mixing callback refs and object refs, and honours React 19 ref cleanups: when a callback ref returns a cleanup function, it is called on detach instead of calling the ref with `null`.
 
 ---
 
 ## useScrollLock
 
-Locks page scroll by setting `overflow: hidden` on `document.body`. Restores original value on disable or unmount.
+Locks page scroll by setting `overflow: hidden` on `document.body`. Restores the original value on disable or unmount. Locks are reference-counted, so several concurrent locks (e.g. stacked modals) don't clobber each other — the original `overflow` is restored only when the last one releases.
 
 ```tsx
 import { useScrollLock } from '@vitus-labs/hooks'
@@ -184,8 +213,31 @@ function ResponsiveLayout() {
 |-----------|------|---------|-------------|
 | `params.throttleDelay` | `number` | `200` | Throttle delay (ms) |
 | `params.onChange` | `({ width, height }) => void` | — | Callback on resize |
-| `initialValues` | `{ width?, height? }` | — | Initial values before mount |
+| `initialValues` | `{ width?, height? }` | `{ width: 0, height: 0 }` | Initial values before mount (the real viewport is read in an effect after mount) |
 
 ### Returns
 
-`{ width: number; height: number }` — current viewport dimensions.
+`{ width: number; height: number }` — current viewport dimensions. Ticks that resolve to unchanged dimensions do not re-render, and `onChange` only fires on real changes.
+
+On React Native the hook reads `Dimensions.get('window')` and subscribes to its `change` event; `throttleDelay` is accepted for API compatibility but ignored.
+
+---
+
+## useWindowScroll
+
+Tracks the window scroll position. Updates are throttled to one per animation frame and the `scroll` listener is passive.
+
+```tsx
+import { useWindowScroll } from '@vitus-labs/hooks'
+
+function BackToTop() {
+  const { y } = useWindowScroll()
+
+  if (y < 400) return null
+  return <button onClick={() => window.scrollTo({ top: 0 })}>Back to top</button>
+}
+```
+
+### Returns
+
+`{ x: number; y: number }` — `{ x: 0, y: 0 }` on the server and until mount.

@@ -5,6 +5,19 @@ description: Base UI primitives for building React interfaces — Element, Text,
 
 `@vitus-labs/elements` provides the foundational building blocks for the UI system. Every higher-level component (rocketstyle, coolgrid) is built on top of these primitives.
 
+<Callout type="info" title="What's new in 2.9">
+Bug fixes from the November 2026 elements audit, with no API changes:
+
+- **Overlay**: with nested modals, only the topmost focus trap handles Tab. The trap skips `input[type="hidden"]` and controls inside `[hidden]` / `[inert]` subtrees.
+- **Overlay**: when centered content (`alignX="center"` / `alignY="center"`) would overflow, it now aligns to the trigger edge on the overflowing side, which pulls it back on-screen.
+- **Overlay**: a hover overlay no longer stays open after a nested overlay closes if the pointer left while the nested one was open.
+- **Overlay**: a closed click-to-open overlay listens for clicks on its trigger only. It adds a `document` listener only while it is open.
+- **List / Iterator**: in children mode, `false` / `null` children no longer count toward `first` / `last` / `position`, and items of a nested `.map()` array each get `itemProps` and their own position.
+- **Element**: `gap` margins are placed on the correct side for `reverseInline` / `reverseRows`.
+
+See the [Overlay](/docs/elements/overlay) and [List](/docs/elements/list) pages for details.
+</Callout>
+
 ## Installation
 
 ```package-install
@@ -12,6 +25,8 @@ description: Base UI primitives for building React interfaces — Element, Text,
 ```
 
 ## Components
+
+On React Native, `index.native.ts` exports Element, Text, List, Util and Provider. Overlay and Portal depend on `react-dom` and are web-only.
 
 | Component | Purpose |
 |-----------|---------|
@@ -60,69 +75,85 @@ Components accept CSS via `ExtendCss` in multiple formats:
 
 ## Try It Live
 
-<LiveCode code={`function FlexDemo() {
-  const [direction, setDirection] = React.useState('row')
-  const [gap, setGap] = React.useState(12)
-  const [alignItems, setAlignItems] = React.useState('center')
+<LiveCode code={`const Icon = styled.span\`
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: #e7f1ff;
+  color: #0d6efd;
+\`
 
-  const items = ['Element A', 'Element B', 'Element C']
+const Badge = styled.span\`
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #0d6efd;
+  color: #fff;
+  font-size: 12px;
+\`
+
+const Chip = ({ label, first }) => (
+  <Element
+    tag="li"
+    label={label}
+    css={(css) => css\`
+      padding: 4px 10px;
+      border-radius: 6px;
+      background: \${first ? '#d1fae5' : '#f1f3f5'};
+    \`}
+  />
+)
+
+function ElementsDemo() {
+  const [direction, setDirection] = React.useState('inline')
+  const [alignX, setAlignX] = React.useState('left')
 
   return (
-    <div style={{ fontFamily: 'system-ui' }}>
-      <div style={{ display: 'flex', gap: 16, marginBottom: 16, flexWrap: 'wrap' }}>
-        <label style={{ fontSize: 13 }}>
-          Direction:
-          <select value={direction} onChange={(e) => setDirection(e.target.value)}
-            style={{ marginLeft: 4, padding: '4px 8px', borderRadius: 4, border: '1px solid #ccc' }}>
-            <option value="row">inline (row)</option>
-            <option value="column">rows (column)</option>
-          </select>
-        </label>
-        <label style={{ fontSize: 13 }}>
-          Gap: {gap}px
-          <input type="range" min={0} max={32} value={gap}
-            onChange={(e) => setGap(Number(e.target.value))}
-            style={{ marginLeft: 4 }} />
-        </label>
-        <label style={{ fontSize: 13 }}>
-          Align:
-          <select value={alignItems} onChange={(e) => setAlignItems(e.target.value)}
-            style={{ marginLeft: 4, padding: '4px 8px', borderRadius: 4, border: '1px solid #ccc' }}>
-            <option value="flex-start">top / left</option>
-            <option value="center">center</option>
-            <option value="flex-end">bottom / right</option>
-            <option value="stretch">stretch</option>
-          </select>
-        </label>
-      </div>
-      <div style={{
-        display: 'flex',
-        flexDirection: direction,
-        gap: gap,
-        alignItems: alignItems,
-        padding: 16,
-        borderRadius: 8,
-        border: '2px dashed #ccc',
-        minHeight: 120,
-      }}>
-        {items.map((item, i) => (
-          <div key={i} style={{
-            padding: '12px 20px',
-            borderRadius: 6,
-            background: ['#dbeafe', '#fce7f3', '#d1fae5'][i],
-            color: ['#1e40af', '#be185d', '#065f46'][i],
-            fontWeight: 500,
-            fontSize: 14,
-          }}>
-            {item}
-          </div>
-        ))}
-      </div>
+    <div>
+      <p>
+        direction{' '}
+        <select value={direction} onChange={(e) => setDirection(e.target.value)}>
+          {['inline', 'rows', 'reverseInline', 'reverseRows'].map((v) => <option key={v}>{v}</option>)}
+        </select>{' '}
+        alignX{' '}
+        <select value={alignX} onChange={(e) => setAlignX(e.target.value)}>
+          {['left', 'center', 'right', 'spaceBetween'].map((v) => <option key={v}>{v}</option>)}
+        </select>
+      </p>
+
+      <Element
+        block
+        direction={direction}
+        alignX={alignX}
+        alignY="center"
+        gap={12}
+        beforeContent={<Icon>★</Icon>}
+        content={<strong>Inbox</strong>}
+        afterContent={<Badge>3</Badge>}
+        css={(css) => css\`
+          padding: 12px;
+          border: 1px dashed #adb5bd;
+          border-radius: 8px;
+        \`}
+      />
+
+      <List
+        rootElement
+        tag="ul"
+        // no before/after: a simple Element lays out its children with contentDirection
+        contentDirection="inline"
+        css={(css) => css\`list-style: none; padding: 0; gap: 8px;\`}
+        data={['Element', 'Text', 'List', 'Overlay']}
+        valueName="label"
+        component={Chip}
+        itemProps={(item, { first }) => ({ first })}
+      />
     </div>
   )
 }
 
-render(<FlexDemo />)
+render(<ElementsDemo />)
 `} noInline />
 
 ## Quick Example
@@ -219,14 +250,14 @@ Data object shape for object arrays in List's `data` prop:
 
 ```tsx
 type ObjectValue = Partial<{
-  id: SimpleValue       // Fallback key (priority 1)
-  key: SimpleValue      // Fallback key (priority 2)
+  key: SimpleValue      // Fallback key (priority 1)
+  id: SimpleValue       // Fallback key (priority 2)
   itemId: SimpleValue   // Fallback key (priority 3)
   component: ElementType // Per-item component override
 }> & Record<string, unknown>
 ```
 
-The `component` property is consumed by the iterator and not passed to the rendered component. All other properties are spread as props.
+The fallback keys are used only when no `itemKey` is given; if none is present the array index is used. The `component` property is consumed by the iterator and not passed to the rendered component. All other properties are spread as props.
 
 ### PropsCallback
 
@@ -295,6 +326,8 @@ import type {
   ExtendCss,
   Responsive,
   ResponsiveBoolType,
+  ContentBoolean,
+  InnerRef,
   VLStatic,
   PropsCallback,
   ObjectValue,

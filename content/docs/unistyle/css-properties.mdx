@@ -1,9 +1,13 @@
 ---
 title: CSS Properties
-description: 170+ CSS property mappings with unit conversion, shorthands, and special handlers.
+description: 250+ CSS property mappings with unit conversion, shorthands, and special handlers.
 ---
 
 Unistyle maps theme properties to CSS through a descriptor-based system. Each CSS property has a descriptor that defines how to process the value.
+
+The property map (`propertyMap.ts`) has **257 descriptors**: 191 `simple`, 47 `convert`, 6 `convert_fallback`, 6 `edge`, 1 `border_radius` and 6 `special`. Together they emit about 250 distinct CSS properties from roughly 300 theme keys, counting every edge/corner key such as `marginX` or `borderRadiusTopLeft`.
+
+In development, a theme key that no descriptor reads logs a one-time warning (`unknown theme key "paddng"`) instead of silently rendering nothing.
 
 ## Descriptor Types
 
@@ -31,9 +35,9 @@ Numbers are converted to rem using `rootSize`. String values pass through unchan
 // → font-size: 2em; gap: auto;
 ```
 
-**Properties:** `fontSize`, `gap`, `rowGap`, `columnGap`, `gridAutoRows`, `gridAutoColumns`
+**Properties (47):** length-valued properties such as `fontSize`, `letterSpacing`, `wordSpacing`, `textIndent`, `gap`, `rowGap`, `columnGap`, `flexBasis`, `gridAutoRows`, `gridAutoColumns`, the logical margin/padding/inset properties, `inlineSize` / `blockSize` and their min/max variants, `outlineWidth`, `outlineOffset`, `scrollMargin`, `scrollPadding`, `borderSpacing`, `perspective`, `columnWidth` and more. See the **C** rows in the reference below.
 
-> `lineHeight` and `letterSpacing` are `simple` properties (no conversion). Numbers pass through unchanged so `lineHeight: 1.5` becomes `line-height: 1.5` (a multiplier, not `1.5rem`).
+> Unitless properties are `simple`: `lineHeight`, `flexGrow`, `flexShrink`, `order`, `zIndex`, `opacity`, `gridColumnStart` / `gridRowStart`, `fontWeight`, `columnCount`. Numbers pass through unchanged, so `lineHeight: 1.5` becomes `line-height: 1.5` (a multiplier, not `1.5rem`).
 
 ### `convert_fallback` — Fallback Chain + Conversion
 
@@ -163,11 +167,12 @@ Understanding when values are converted:
 |-------|-------------|-----------------|
 | `16` (number) | `1rem` (16/rootSize) | `16px` |
 | `0` (zero) | `0` (unitless) | `0` (unitless) |
-| `'16px'` (string with unit) | `'16px'` (unchanged) | `'16px'` (unchanged) |
+| `'16px'` (px string) | `1rem` (px → rem) | `'16px'` (unchanged) |
+| `'2em'`, `'50%'` (other units) | unchanged | unchanged |
 | `'auto'` (keyword) | `'auto'` (unchanged) | `'auto'` (unchanged) |
 | `null` / `undefined` | Skipped | Skipped |
 
-Only the **convert**, **convert_fallback**, and **edge** descriptor types perform unit conversion. **simple** descriptors pass values through unchanged.
+Only the **convert**, **convert_fallback**, **edge** and **border_radius** descriptor types perform unit conversion. **simple** descriptors pass values through unchanged. `borderWidth*` edge keys convert to `px` instead of `rem`; `borderStyle*` and `borderColor*` are not converted.
 
 ## Complete Property Reference
 
@@ -244,7 +249,7 @@ Every property supported by unistyle, organized by category. The **Type** column
 | Prop | CSS Property | Type |
 |------|-------------|------|
 | `flex` | `flex` | S |
-| `flexBasis` | `flex-basis` | S |
+| `flexBasis` | `flex-basis` | C |
 | `flexDirection` | `flex-direction` | S |
 | `flexFlow` | `flex-flow` | S |
 | `flexGrow` | `flex-grow` | S |
@@ -276,7 +281,7 @@ Every property supported by unistyle, organized by category. The **Type** column
 | `gridAutoRows` | `grid-auto-rows` | C |
 | `gridAutoFlow` | `grid-auto-flow` | S |
 | `gridColumn` | `grid-column` | S |
-| `gridColumnStart` | `grid-column-start` | C |
+| `gridColumnStart` | `grid-column-start` | S |
 | `gridColumnEnd` | `grid-column-end` | S |
 | `gridColumnGap` | `grid-column-gap` | C |
 | `gridRow` | `grid-row` | S |
@@ -293,8 +298,8 @@ Every property supported by unistyle, organized by category. The **Type** column
 | `font` | `font` | S |
 | `fontFamily` | `font-family` | S |
 | `fontSize` | `font-size` | C |
-| `fontSizeAdjust` | `font-size-adjust` | C |
-| `fontStretch` | `font-stretch` | C |
+| `fontSizeAdjust` | `font-size-adjust` | S |
+| `fontStretch` | `font-stretch` | S |
 | `fontStyle` | `font-style` | S |
 | `fontVariant` | `font-variant` | S |
 | `fontWeight` | `font-weight` | S |
@@ -303,23 +308,23 @@ Every property supported by unistyle, organized by category. The **Type** column
 | `fontVariationSettings` | `font-variation-settings` | S |
 | `fontOpticalSizing` | `font-optical-sizing` | S |
 | `lineHeight` | `line-height` | S |
-| `letterSpacing` | `letter-spacing` | S |
-| `wordSpacing` | `word-spacing` | S |
+| `letterSpacing` | `letter-spacing` | C |
+| `wordSpacing` | `word-spacing` | C |
 | `textAlign` | `text-align` | S |
 | `textAlignLast` | `text-align-last` | S |
 | `textDecoration` | `text-decoration` | S |
 | `textDecorationColor` | `text-decoration-color` | S |
 | `textDecorationLine` | `text-decoration-line` | S |
 | `textDecorationStyle` | `text-decoration-style` | S |
-| `textDecorationThickness` | `text-decoration-thickness` | S |
-| `textUnderlineOffset` | `text-underline-offset` | S |
+| `textDecorationThickness` | `text-decoration-thickness` | C |
+| `textUnderlineOffset` | `text-underline-offset` | C |
 | `textEmphasis` | `text-emphasis` | S |
 | `textEmphasisColor` | `text-emphasis-color` | S |
 | `textEmphasisStyle` | `text-emphasis-style` | S |
 | `textTransform` | `text-transform` | S |
 | `textShadow` | `text-shadow` | S |
 | `textOverflow` | `text-overflow` | S |
-| `textIndent` | `text-indent` | S |
+| `textIndent` | `text-indent` | C |
 | `textJustify` | `text-justify` | S |
 | `textWrap` | `text-wrap` | S |
 | `textRendering` | `text-rendering` | S |
@@ -358,7 +363,7 @@ Every property supported by unistyle, organized by category. The **Type** column
 
 **Border radius (corner shorthand):** `borderRadius`, `borderRadiusTop`, `borderRadiusBottom`, `borderRadiusLeft`, `borderRadiusRight`, `borderRadiusTopLeft`, `borderRadiusTopRight`, `borderRadiusBottomLeft`, `borderRadiusBottomRight` — type **BR** with rem conversion.
 
-**Border other:** `borderSpacing` (S), `borderImage` (S), `borderImageOutset` (S), `borderImageRepeat` (S), `borderImageSlice` (S), `borderImageSource` (S), `borderImageWidth` (S).
+**Border other:** `borderSpacing` (C), `borderCollapse` (S), `borderImage` (S), `borderImageOutset` (S), `borderImageRepeat` (S), `borderImageSlice` (S), `borderImageSource` (S), `borderImageWidth` (S).
 
 **Logical borders:** `borderInline`, `borderBlock`, `borderInlineStart`, `borderInlineEnd`, `borderBlockStart`, `borderBlockEnd` — all type **S**.
 
@@ -374,9 +379,9 @@ Every property supported by unistyle, organized by category. The **Type** column
 | `isolation` | `isolation` | S |
 | `outline` | `outline` | S |
 | `outlineColor` | `outline-color` | S |
-| `outlineOffset` | `outline-offset` | S |
+| `outlineOffset` | `outline-offset` | C |
 | `outlineStyle` | `outline-style` | S |
-| `outlineWidth` | `outline-width` | S |
+| `outlineWidth` | `outline-width` | C |
 | `backfaceVisibility` | `backface-visibility` | S |
 
 ### Animations & Transforms
@@ -413,8 +418,8 @@ Every property supported by unistyle, organized by category. The **Type** column
 | `scrollSnapType` | `scroll-snap-type` | S |
 | `scrollSnapAlign` | `scroll-snap-align` | S |
 | `scrollSnapStop` | `scroll-snap-stop` | S |
-| `scrollMargin` | `scroll-margin` | S |
-| `scrollPadding` | `scroll-padding` | S |
+| `scrollMargin` | `scroll-margin` | C |
+| `scrollPadding` | `scroll-padding` | C |
 | `overscrollBehavior` | `overscroll-behavior` | S |
 | `overscrollBehaviorX` | `overscroll-behavior-x` | S |
 | `overscrollBehaviorY` | `overscroll-behavior-y` | S |
@@ -459,7 +464,7 @@ Every property supported by unistyle, organized by category. The **Type** column
 | Prop | CSS Property | Type |
 |------|-------------|------|
 | `shapeOutside` | `shape-outside` | S |
-| `shapeMargin` | `shape-margin` | S |
+| `shapeMargin` | `shape-margin` | C |
 | `shapeImageThreshold` | `shape-image-threshold` | S |
 
 ### Columns
@@ -467,7 +472,7 @@ Every property supported by unistyle, organized by category. The **Type** column
 | Prop | CSS Property | Type |
 |------|-------------|------|
 | `columnCount` | `column-count` | S |
-| `columnWidth` | `column-width` | S |
+| `columnWidth` | `column-width` | C |
 | `columnRule` | `column-rule` | S |
 | `columns` | `columns` | S |
 
@@ -484,7 +489,7 @@ Every property supported by unistyle, organized by category. The **Type** column
 | `clear` | `clear` | S |
 | `clip` | `clip` | S |
 | `clipPath` | `clip-path` | S |
-| `perspective` | `perspective` | S |
+| `perspective` | `perspective` | C |
 | `perspectiveOrigin` | `perspective-origin` | S |
 | `quotes` | `quotes` | S |
 | `tabSize` | `tab-size` | S |

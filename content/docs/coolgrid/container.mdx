@@ -10,10 +10,10 @@ Container is the outermost grid wrapper. It establishes the grid context, applie
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
 | `children` | `ReactNode` | — | Grid content (typically Rows) |
-| `component` | `ComponentType` | `'div'` | Custom wrapper element |
+| `component` | `ComponentType` | `config.component` (`'div'`) | Custom wrapper element |
 | `css` | `ExtraStyles` | — | Extra CSS for the container |
-| `width` | `ContainerWidth \| function` | From theme | Override max-width |
-| `columns` | `ValueType` | `12` | Total columns in grid |
+| `width` | `ContainerWidth \| function` | From theme | Override max-width (numbers converted to rem) |
+| `columns` | `ValueType` | `theme.grid.columns` | Total columns in grid |
 | `size` | `ValueType` | — | Default column size (cascades) |
 | `gap` | `ValueType` | — | Column gap (cascades) |
 | `padding` | `ValueType` | — | Column padding (cascades) |
@@ -53,15 +53,18 @@ Container renders as a flex column container:
 display: flex;
 flex-direction: column;
 width: 100%;
-margin: 0 auto;
+margin-right: auto;
+margin-left: auto;
 box-sizing: border-box;
+/* per breakpoint, from the resolved width: */
+max-width: 33.75rem; /* e.g. sm: 540 with rootSize 16 */
 ```
 
 ## Width Resolution
 
 Container max-width is resolved from (highest priority first):
 
-1. `width` prop
+1. `width` prop (a function receives the theme widths)
 2. `theme.grid.container`
 3. `theme.coolgrid.container`
 

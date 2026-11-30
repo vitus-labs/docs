@@ -1,9 +1,9 @@
 ---
 title: Styler
-description: CSS-in-JS engine for Vitus Labs UI System — 4.82 KB gzipped, React 19 SSR via <style precedence>, regression-gated competitive bench.
+description: CSS-in-JS engine for Vitus Labs UI System — ~7.0 KB min+gz, React 19 SSR via <style precedence>, regression-gated competitive bench.
 ---
 
-`@vitus-labs/styler` is a CSS-in-JS engine with a styled-components-compatible API: tagged template literals, `styled.tag` shorthand, `as` polymorphism, `$`-prefixed transient props, refs, theming, keyframes, `createGlobalStyle`, and SSR. The engine has a static/dynamic split with multi-tier caching and uses React 19's `<style precedence>` for SSR streaming.
+`@vitus-labs/styler` is a CSS-in-JS engine with a styled-components-compatible API: tagged template literals, `styled.tag` shorthand, `as` polymorphism, `$`-prefixed transient props, refs, theming, keyframes, `createGlobalStyle`, component selectors, `styled(StyledComponent)` extension, and SSR. The engine has a static/dynamic split with multi-tier caching and uses React 19's `<style precedence>` for SSR streaming.
 
 ## Installation
 
@@ -15,50 +15,95 @@ description: CSS-in-JS engine for Vitus Labs UI System — 4.82 KB gzipped, Reac
 
 ## Key Features
 
-- **4.82 KB gzipped** (12.21 KB minified, fresh build) — full SSR engine with `@layer`, at-rule splitting, and concurrent-mode-safe injection.
+- **~7.0 KB min+gz** (React external; ~18.9 KB minified) — full SSR engine with `@layer`, at-rule splitting, and concurrent-mode-safe injection.
 - **Static/dynamic split** — templates with no function interpolations compute their class name once at module load; subsequent renders return a pre-built ReactElement with no resolve / hash / `createElement` work.
 - **FNV-1a hashing** — deterministic class names (`vl-<base36>`), automatic dedup. Hash loop is 4-char-unrolled for ~+15-46% throughput vs the per-char loop.
-- **CSS-in-CSS composition** — nest `css\`…\`` results inside `styled\`…\`` or other `css\`…\``. Static nested results are memoized per-instance (one resolve, reused across every consumer's render).
-- **React 19 SSR** — `<style precedence="medium">` on server, `useInsertionEffect` into a single shared `<style data-vl>` element on client. No manual `collectStyles` / `ServerStyleSheet` boilerplate.
+- **CSS-in-CSS composition** — nest ``css`…` `` results inside ``styled`…` `` or other ``css`…` ``. Static nested results are memoized per-instance (one resolve, reused across every consumer's render).
+- **React 19 SSR** — `<style precedence="medium">` on server (referenced `@keyframes` ride along), `useInsertionEffect` into a single shared `<style data-vl>` element on client. No manual `collectStyles` / `ServerStyleSheet` boilerplate.
+- **Component selectors** — interpolate a static styled component (`${Button}:hover &`) to target its class.
+- **Extension folding** — `styled(StyledComponent)` folds base + extension into one component; the extension wins.
 - **Transient props** — `$`-prefixed props consumed by styles but never forwarded to DOM.
-- **Polymorphic `as` prop** — render as any element or component without breaking ref forwarding.
+- **Polymorphic `as` prop** — render as any element or component; `ref` is a regular prop (React 19), so it reaches whatever is rendered.
 - **Specificity boost** — `boost: true` doubles the selector to (0,2,0) for library-component overrides.
 - **@layer support** — opt in via `createSheet({ layer: 'components' })`.
-- **Bounded cache** — `maxCacheSize` (default 10,000) with 10% oldest-first eviction.
+- **Bounded lookup caches** — `maxCacheSize` (default 10,000) with 10% oldest-first eviction of the cssText lookup caches. Rules already in the DOM are never evicted.
 - **Every tag works** — `styled.div`, `styled.p`, `styled.section`, `styled('my-element')` all hit the same `Proxy` handler. **Zero bytes per tag** added to the bundle.
 - **CI-gated perf** — every PR runs the [bench workflow](https://github.com/vitus-labs/ui-system/blob/main/.github/workflows/bench.yml) which fails on >10% regression vs main on the same runner.
 
+## What's new in 2.9
+
+<Callout title="2.9 is a minor release for styler — check the migration notes">
+Two changes can alter existing output, which is why `@vitus-labs/styler` got a **minor** bump:
+
+1. **`styled(StyledComponent)` now folds into one component.** The base template is followed by the extension in a single rule, so the extension's declarations deterministically win. If an extension relied on the base winning a specificity tie, move that declaration into the extension (or drop it from the extension).
+2. **The injected context `theme` is no longer forwarded to custom component targets** by dynamic styled components (this matches the static path). A wrapped component that read `props.theme` should call [`useTheme()`](/docs/styler/theming#usetheme-hook) instead. An explicitly passed `theme` prop is still forwarded.
+</Callout>
+
+**2.9.0**
+
+- **`styled(StyledComponent)` folding** — styled-components v6 semantics: one component, one rule (base first, extension after), `$`-transient props reach the base's interpolations, and `${Base}` selectors still match extensions. `styled(NonStyledComponent)` and wrappers that hoist statics (e.g. attrs / rocketstyle components) are unchanged. See [Extending Styled Components](#extending-styled-components).
+- **`createGlobalStyle` is mount-scoped and ref-counted** — rules are inserted when the first instance mounts and removed when the last one unmounts; a dynamic global that changes value (A → B → A) replaces its previous rules instead of leaving stale ones in effect.
+- **SSR / hydration fixes** — `@keyframes` referenced by a component or global style are shipped inside its `<style precedence>` tag (they were missing from SSR HTML); hydration reads every token of a merged `data-href="vl-a vl-b"` tag, so SSR rules are no longer duplicated on the client; `useCSS` no longer grows a shared server buffer (it emits no CSS on the server).
+- **Cache eviction** — `maxCacheSize` now only trims the cssText lookup caches; the set of rules already in the DOM is never evicted (evicting it re-inserted live rules, duplicating them and reordering the cascade).
+
+**2.8.0**
+
+- **Component selectors** — `${Button} { … }` resolves to the class of a static styled component; using a dynamic one throws a clear error. See [Component Selectors](#component-selectors).
+- **Function themes** — `<ThemeProvider theme={(outer) => ({ ...outer, x })}>`. See [Theming](/docs/styler/theming#function-themes).
+- **Prop forwarding** — `styled.svg` keeps SVG attributes (`viewBox`, `d`, `fill`, `stroke*`, …), every `on[A-Z]*` handler is forwarded when it is a function, `inert` / `popover*` / `suppressHydrationWarning` are allowed, and a custom `shouldForwardProp` is honoured for component targets too.
+- **Global CSS** — `@import` / `@charset` are inserted first and no longer break `insertRule`; boosted and unboosted identical CSS get distinct class names.
+- Dynamic styled components without a `ThemeProvider` pass an empty `theme` object to interpolations (never `undefined`), and don't forward it to wrapped components.
+
 ## Try It Live
 
-<LiveCode code={`function StyledDemo() {
-  const [color, setColor] = React.useState('#0d6efd')
+<LiveCode code={`// A reusable static fragment
+const base = css\`
+  border: none;
+  padding: 10px 18px;
+  font: 500 14px system-ui, sans-serif;
+  color: #fff;
+  cursor: pointer;
+  transition: transform 0.15s ease;
+
+  &:hover {
+    transform: translateY(-2px);
+  }
+\`
+
+// Dynamic: reads the theme and $transient props (never forwarded to the DOM)
+const Button = styled.button\`
+  \${base};
+  border-radius: \${(p) => p.theme.radius}px;
+  background: \${(p) => p.$color ?? p.theme.primary};
+  opacity: \${(p) => (p.$muted ? 0.5 : 1)};
+\`
+
+function ThemeInfo() {
+  const theme = useTheme()
+  return <code>theme = {JSON.stringify(theme)}</code>
+}
+
+function StyledDemo() {
+  const [primary, setPrimary] = React.useState('#0d6efd')
   const [radius, setRadius] = React.useState(8)
+  const [muted, setMuted] = React.useState(false)
 
   return (
-    <div style={{ fontFamily: 'system-ui' }}>
-      <div style={{ display: 'flex', gap: 12, marginBottom: 12 }}>
-        <label style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 14 }}>
-          Color:
-          <input type="color" value={color} onChange={(e) => setColor(e.target.value)} />
+    <ThemeProvider theme={{ primary, radius }}>
+      <p>
+        <input type="color" value={primary} onChange={(e) => setPrimary(e.target.value)} />{' '}
+        radius <input type="range" min={0} max={24} value={radius}
+          onChange={(e) => setRadius(Number(e.target.value))} />{' '}
+        <label>
+          <input type="checkbox" checked={muted} onChange={(e) => setMuted(e.target.checked)} /> $muted
         </label>
-        <label style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 14 }}>
-          Radius: {radius}px
-          <input type="range" min={0} max={24} value={radius} onChange={(e) => setRadius(Number(e.target.value))} />
-        </label>
-      </div>
-      <button style={{
-        background: color,
-        color: 'white',
-        border: 'none',
-        borderRadius: radius,
-        padding: '10px 20px',
-        fontSize: 14,
-        cursor: 'pointer',
-        fontWeight: 500,
-      }}>
-        Styled Button
-      </button>
-    </div>
+      </p>
+      <p>
+        <Button>theme.primary</Button>{' '}
+        <Button $color="#198754" $muted={muted}>$color + $muted</Button>
+      </p>
+      <ThemeInfo />
+    </ThemeProvider>
   )
 }
 
@@ -117,7 +162,7 @@ class CSSResult {
 - **No computation at creation time** — only stores references
 - **Resolved when consumed** by `styled`, `useCSS`, or `toString()`
 - **Instance check:** `value instanceof CSSResult` detects nested CSS for composition
-- **Thunk pattern:** When used as interpolation before engine init, returns a thunk resolved at render
+- **Pre-init `css` from `@vitus-labs/core`:** `config.css` called before `init()` returns a thunk; styler unwraps it when the template is created, so a static template built before `init()` stays static
 
 ### Interpolation Types
 
@@ -127,6 +172,7 @@ class CSSResult {
 | `CSSResult` (from another `css` call) | Recursively resolved and flattened |
 | `Interpolation[]` (array) | Each element resolved and concatenated |
 | `(props) => Interpolation` | Called at render time with `{ ...componentProps, theme }` |
+| Static styled component (`${Button}`) | Replaced with its class selector (`.vl-<hash>`) at creation — see [Component Selectors](#component-selectors) |
 | `true` / `false` | Converted to empty string (enables `${condition && css\`...\`}`) |
 | `null` / `undefined` | Converted to empty string |
 
@@ -138,6 +184,7 @@ type Interpolation =
   | null
   | undefined
   | CSSResult
+  | CSSEngineResult   // from @vitus-labs/core (e.g. unistyle's styles())
   | Interpolation[]   // recursive
   | ((props: { theme?: DefaultTheme; [key: string]: any }) => Interpolation)
 ```
@@ -145,7 +192,7 @@ type Interpolation =
 ### CSS Normalization
 
 Resolved CSS goes through a single-pass normalization that:
-- Strips `/* block comments */` and `// line comments` (preserves `://` in URLs)
+- Strips `/* block comments */` and `// line comments` (quoted strings and `url(...)` contents — e.g. `url(//cdn…)`, `content: "//"` — are preserved verbatim)
 - Collapses whitespace to single spaces
 - Removes redundant semicolons (after `{`, `}`, other `;`)
 
@@ -168,7 +215,7 @@ const Card = styled('section')`
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
 `
 
-// Wrap existing component
+// Wrap an existing (non-styled) component — it receives `className`
 const StyledButton = styled(MyButton)`
   cursor: pointer;
 `
@@ -225,9 +272,9 @@ const Box = styled.div`
 
 The `as` prop works in both static and dynamic paths and is never forwarded to the underlying element.
 
-### Ref Forwarding
+### Refs
 
-All styled components forward refs via `React.forwardRef`:
+Styled components take `ref` as a regular prop (React 19 — no `forwardRef` wrapper) and pass it to the rendered element or component:
 
 ```tsx
 const Input = styled.input`
@@ -253,7 +300,9 @@ const Input = styled('input', {
 // hasError used by styles but NOT forwarded to <input>
 ```
 
-`shouldForwardProp` only applies to **DOM elements** (string tags). When wrapping React components, all props are forwarded.
+`shouldForwardProp` applies to both DOM tags and wrapped components. With a custom filter on a DOM tag, the filter alone decides (it replaces the default HTML filter below).
+
+Without a custom filter, a **wrapped component** receives every prop except `as`, `$`-prefixed transient props and the context `theme` the engine injects (an explicitly passed `theme` prop is forwarded). Use `useTheme()` inside the wrapped component to read the theme.
 
 ### Default Prop Filtering
 
@@ -263,9 +312,11 @@ For DOM elements without custom `shouldForwardProp`:
 |--------------|-----------|
 | `$`-prefixed (e.g., `$color`) | No — transient props |
 | `as` | No — consumed for polymorphism |
+| `theme` | No |
 | `data-*` | Yes |
 | `aria-*` | Yes |
-| Known HTML attributes | Yes |
+| Known HTML and SVG attributes (`viewBox`, `d`, `fill`, `stroke*`, …, plus `inert`, `popover*`, `suppressHydrationWarning`) | Yes |
+| `on[A-Z]*` event handlers (incl. `*Capture`, media, pointer, toggle) | Yes — only when the value is a function |
 | Unknown props | No — prevents React warnings |
 
 ### Class Name Merging
@@ -288,6 +339,58 @@ const Override = styled('div', { boost: true })`
 // Generates: .vl-abc.vl-abc { color: red; }
 // Overrides inner library components regardless of CSS source order
 ```
+
+Boosted and unboosted copies of identical CSS get distinct class names, so both rules are inserted.
+
+### Component Selectors
+
+Interpolate a **static** styled component (no function interpolations) to use its generated class as a selector — in `styled`, `css` or `createGlobalStyle`:
+
+```tsx
+const Icon = styled.svg`
+  width: 16px;
+  transition: transform 0.2s;
+`
+
+const Button = styled.button`
+  display: inline-flex;
+  gap: 8px;
+
+  &:hover ${Icon} {
+    transform: translateX(2px);
+  }
+`
+// ${Icon} resolves to `.vl-<hash>` of Icon's class
+```
+
+A dynamic styled component has no stable class, so using it as a selector throws `[styler] styled(…) cannot be a selector (needs a static template)` at creation time. Selectors keep working through [extension](#extending-styled-components): an element rendered by an extension of `Icon` still carries `Icon`'s class.
+
+### Extending Styled Components
+
+Passing a styled component to `styled()` folds both templates into **one** component (styled-components v6 semantics) instead of nesting two:
+
+```tsx
+const Button = styled.button`
+  padding: 8px 16px;
+  color: ${(p) => (p.$danger ? 'crimson' : 'inherit')};
+`
+
+const PrimaryButton = styled(Button)`
+  background: #0d6efd;
+  color: white;
+`
+```
+
+- The base template is followed by the extension in a single rule, so the extension's declarations **deterministically win** (`color: white` above).
+- `$`-transient props reach the base's interpolations.
+- `shouldForwardProp` / `boost` options compose: the extension's filter runs first, then the base's (or the default HTML filter for a DOM tag).
+- `${Button}` selectors still match elements rendered by `PrimaryButton`.
+
+Wrapping a **non-styled** component — including components from `@vitus-labs/attrs` / `@vitus-labs/rocketstyle` that hoist styled statics — still creates a wrapper that passes `className` down.
+
+<Callout title="Migrating to 2.9">
+Before 2.9 the extension was a separate component with its own rule, so the cascade could let the base win a specificity tie. If you relied on that, move the declaration into the extension.
+</Callout>
 
 ## Static vs Dynamic Paths
 
@@ -315,8 +418,8 @@ const Box = styled.div`
 
 When **any interpolation is a function**:
 
-1. Theme accessed via `useTheme()` on every render
-2. CSS resolved with `{ ...componentProps, theme }`
+1. Theme accessed via `useTheme()` on every render (an empty `{}` without a `ThemeProvider`)
+2. CSS resolved with `{ ...componentProps, theme }` — the injected `theme` is never forwarded to the rendered element or wrapped component
 3. **useRef cache** — CSS string comparison avoids rehashing when content unchanged
 4. `useInsertionEffect` injects CSS synchronously before paint
 5. Dedup cache prevents duplicate style injection
@@ -354,6 +457,7 @@ const FadeInBox = styled.div`
 - **No dynamic interpolations** — keyframes are always static
 - Injected as `@keyframes vl-kf-<hash> { ... }` into the global sheet
 - Deduplicated by animation name
+- **SSR:** the `@keyframes` rule is shipped inside the `<style precedence>` tag of every component or global style that references it, so animations work in server-rendered HTML
 
 ## createGlobalStyle()
 
@@ -386,12 +490,14 @@ function App() {
 
 ### Behavior
 
-- Returns a React **component** (not a CSSResult)
+- Returns a React **component** (not a CSSResult); it renders nothing on the client
 - Component props are merged with theme for interpolation resolution
 - **Unscoped** — CSS injected without any `.vl-*` class wrapper
-- Static path: CSS resolved once at creation, component renders nothing on client
-- Dynamic path: CSS resolved per render, injected via `useInsertionEffect`
-- SSR: Renders `<style precedence="low">` — lower precedence than component styles (`medium`)
+- **Mount-scoped and ref-counted** — rules are inserted (via `useInsertionEffect`) when the first instance mounts and removed when the last instance unmounts, like styled-components
+- Static path: CSS resolved once at creation
+- Dynamic path: CSS resolved per render; when the value changes (A → B → A) the previous rules are released and replaced, never left in effect
+- `@import` / `@charset` rules are inserted at the top of the sheet
+- SSR: Renders `<style precedence="low">` — lower precedence than component styles (`medium`) — including any referenced `@keyframes`. Rules hydrated from SSR are kept on unmount
 - Deduplicated by hash of resolved CSS
 
 ## useCSS()
@@ -437,7 +543,11 @@ function Badge({ variant, children }) {
 }
 ```
 
-Theme is automatically merged from context. Same caching and injection mechanism as `styled()`.
+Theme is automatically merged from context. Same caching and injection mechanism as `styled()` on the client.
+
+<Callout type="warn" title="SSR">
+`useCSS` only returns a class name, so there is no element to carry a `<style precedence>` tag. On the server it returns the (deterministic) class name but **emits no CSS** — the rules are injected when the client hydrates. Use `styled()` for markup that must be styled in the server HTML.
+</Callout>
 
 ## CSS Nesting
 
@@ -490,7 +600,8 @@ Non-splittable at-rules (`@keyframes`, `@font-face`) are left in place.
 - Same CSS always produces the same FNV-1a hash → same class name
 - If two components generate identical CSS, the rule is injected **once** and both share the class name
 - Dynamic path uses a `useRef` cache per component instance — string comparison skips rehashing when CSS unchanged between renders
-- Global `StyleSheet` cache bounded by `maxCacheSize` (default 10,000) with 10% eviction on overflow
+- The cssText lookup caches (`insertCache`, `prepareCache`) are bounded by `maxCacheSize` (default 10,000) and the `normalizeCSS` cache by 2,000 entries; each evicts its oldest 10% on overflow
+- The set of rules already in the DOM is **never evicted** — evicting it would re-insert live rules (duplicates + cascade reorder)
 
 ## HMR Support
 
@@ -517,46 +628,45 @@ Fresh build of `@vitus-labs/styler` (rolldown, ESM, react externalized):
 
 | Build | Size |
 |---|---:|
-| Bundle (unminified) | 33.97 KB |
-| Minified | 12.21 KB |
-| **Gzipped** | **4.82 KB** |
+| Minified | 18.94 KB |
+| **Minified + gzipped** | **~7.0 KB** (6.98 KB) |
 
 Competitor numbers below are from each library's published artifact (read off bundlephobia / their dist files); they're a snapshot, not a regression-gated measurement:
 
 | Library | Gzipped |
 |---|---:|
 | [goober](https://github.com/cristianbote/goober) | ~1.3 KB |
-| **@vitus-labs/styler** | **4.82 KB** |
+| **@vitus-labs/styler** | **~7.0 KB** |
 | @emotion/react + styled | ~16.6 KB |
 | styled-components 6 | ~17.9 KB |
 
-If you need the smallest possible bundle and don't need SSR or full HTML-prop filtering, goober is the minimal option. styler's positioning is "full SSR + composition + dedup + caching in under 5 KB gzipped."
+If you need the smallest possible bundle and don't need SSR or full HTML-prop filtering, goober is the minimal option. styler's positioning is "full SSR + composition + dedup + caching in about 7 KB min+gz."
 
 ### What drives the size
 
 | Module | What it ships |
 |---|---|
 | `sheet.ts` | `StyleSheet` class, SSR hydration, `@media`/`@supports`/`@container` rule splitting, `@layer` wrapping, bounded cache + eviction, `prepare()` cache for `<style precedence>`, `onClear` broadcast hooks |
-| `styled.ts` | static/dynamic split, hot + WeakMap component cache, LRU-2 cssText cache per dynamic render, polymorphic `as` prop, SSR vs client branches |
+| `styled.ts` | static/dynamic split, `styled(StyledComp)` folding, component-selector metadata, hot + WeakMap component cache, LRU-2 cssText cache per dynamic render, polymorphic `as` prop, SSR vs client branches |
 | `forward.ts` | HTML attribute allowlist, transient (`$`-prefix) prop filter, `shouldForwardProp` option |
 | `resolve.ts` | tagged-template resolver, `normalizeCSS` single-pass scanner, `_isDynamic` / `_staticResolved` per-instance caches |
-| `globalStyle.ts` | `createGlobalStyle` (static + dynamic paths, SSR precedence) |
+| `globalStyle.ts` | `createGlobalStyle` (static + dynamic paths, mount-scoped ref-counting, SSR precedence) |
 | Other | `hash` (4-char-unrolled FNV-1a), `useCSS`, `keyframes`, `ThemeProvider`, `evict`, `css`, `shared`, `index` |
 
 ### Competitive bench (render-to-string + CSR)
 
-The canonical regression-gated suite is in-repo at [`packages/styler/benchmarks/css-perf.bench.tsx`](https://github.com/vitus-labs/ui-system/tree/main/packages/styler/benchmarks). Run with `bun run bench` from the styler package. Same-process tinybench, equivalent work (styled-components is wrapped in `ServerStyleSheet` so all three libraries serialize CSS on the SSR rows). Numbers below are 3-run medians on bun 1.3.13 / react 19.2.6.
+The canonical regression-gated suite is in-repo at [`packages/styler/benchmarks/css-perf.bench.tsx`](https://github.com/vitus-labs/ui-system/tree/main/packages/styler/benchmarks). Run with `bun run bench` from the styler package. Same-process tinybench, equivalent work (styled-components is wrapped in `ServerStyleSheet` so all three libraries serialize CSS on the SSR rows). Numbers below are from the package README (bun 1.3.14 / react 19.2.6, jsdom).
 
 | Scenario | styler ops/s | emotion ops/s | sc 6 ops/s | styler vs best competitor |
 |---|---:|---:|---:|---|
-| SSR static  (500 renders/tick) | **719** | 335 | 210 | **2.14×** vs emotion |
-| SSR dynamic (500 renders/tick) | **434** | 307 | 202 | **1.41×** vs emotion |
-| SSR themed  (500 renders/tick) | **363** | 286 | 184 | **1.27×** vs emotion |
-| CSR mount (100 mounts/tick) | **13912** | 13817 | 13702 | +1% vs emotion (tie) |
-| CSR update (100 updates/tick) | 13108 | 13032 | **13239** | −1% vs sc (tie) |
-| CSR many (50 distinct comps/tick) | **18933** | 18302 | 5705 | **3.32×** vs sc |
+| SSR static  (500 renders/tick) | **687.9** | 323.2 | 203.0 | **2.13×** vs emotion |
+| SSR dynamic (500 renders/tick) | **426.2** | 306.9 | 198.2 | **1.39×** vs emotion |
+| SSR themed  (500 renders/tick) | **348.9** | 247.2 | 161.7 | **1.41×** vs emotion |
+| CSR mount (100 mounts/tick) | **14,336** | 14,069 | 14,281 | +0.4% vs sc (tie) |
+| CSR update (100 updates/tick) | **13,547** | 13,388 | 13,403 | +1% vs sc (tie) |
+| CSR many (50 distinct comps/tick) | **19,611** | 18,338 | 5,788 | +7% vs emotion (**3.39×** vs sc) |
 
-The SSR gap is where styler's React 19 `<style precedence>` + static-element cache pay off — both emotion and styled-components have to serialize via heavier paths (sc explicitly via `ServerStyleSheet`, emotion via its own SSR plumbing). The CSR mount/update numbers are within ~1% across all three libraries because React's reconciler dominates the per-render cost.
+The SSR gap is where styler's React 19 `<style precedence>` + static-element cache pay off — both emotion and styled-components have to serialize via heavier paths (sc explicitly via `ServerStyleSheet`, emotion via its own SSR plumbing). The CSR mount/update numbers are within ~2% across all three libraries because React's reconciler dominates the per-render cost.
 
 A **>10% regression** on any styler row vs main on the same runner fails the [bench workflow](https://github.com/vitus-labs/ui-system/blob/main/.github/workflows/bench.yml). This caught a real regression during the 2.6.x perf round and forced a revert before merge.
 

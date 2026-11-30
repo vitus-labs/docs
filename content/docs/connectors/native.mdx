@@ -11,7 +11,11 @@ description: CSS engine adapter for React Native — parses CSS template literal
 @vitus-labs/connector-native
 ```
 
-**Peer dependencies:** `react`, `react-native`
+**Peer dependencies:** `@vitus-labs/core`, `react >= 19`, `react-native >= 0.76`
+
+<Callout title="What's new in 2.9">
+`parseCSS` now parses leading-dot and `+`-signed numbers (`.5` → `0.5`, `+2` → `2`) and skips balanced nested `{…}` blocks (`&:hover { … }`, `@media … { … }`) instead of letting their declarations corrupt the surrounding ones. See [CSS Parsing](#css-parsing).
+</Callout>
 
 ## Configuration
 
@@ -64,15 +68,24 @@ const dynamic = css`
 dynamic.resolve({ $size: 200, $color: 'red' }) // { width: 200, color: 'red' }
 ```
 
-**CSS Parsing:**
+The result is a plain object — `{ statics, dynamics, resolve(props) }` — not a CSS string. Static templates are parsed once; dynamic ones are parsed per distinct resolved CSS text (small per-template cache). A nested `css` result that has its own function interpolations makes the outer template dynamic too.
+
+### CSS Parsing
+
 - CSS property names are converted to camelCase (`background-color` → `backgroundColor`)
-- Numeric values are parsed to numbers (`100px` → `100`, `0.5` → `0.5`)
-- Color values, strings, and other non-numeric values stay as strings
-- Nested selectors (`&:hover`, `@media`) are ignored (not supported in RN)
+- `px` values become numbers (`100px` → `100`)
+- Plain numbers become numbers, including signed and leading-dot forms (`0.5`, `.5` → `0.5`, `-4`, `+2` → `2`)
+- `font-weight` always stays a string (`'700'`), as React Native requires
+- `rem` / `em` values are **not** converted (no root size on native) and stay strings; unitless `line-height` is kept as written (RN's `lineHeight` is absolute, not a multiplier) — use `px` for both
+- Color values, keywords and other non-numeric values stay as strings
+- `!important` is stripped
+- Multi-value box shorthands expand to RN longhands: `margin`, `padding`, `inset`, `border-width` (top/right/bottom/left), `border-radius` (per corner) and `gap` (`rowGap` / `columnGap`) — e.g. `padding: 8px 16px` → `paddingTop: 8, paddingRight: 16, …`. Values containing `(` or `/` are not split
+- `/* block */` comments and `//` line comments (at the start of a declaration) are stripped; `;` inside parentheses or quotes (`url(data:…;base64,…)`, `content: ";"`) does not split a declaration
+- Nested blocks (`&:hover { … }`, `@media … { … }`) are skipped entirely — RN style objects can't express them
 
 ### styled()
 
-Creates a React component that resolves the CSS template into a style object and applies it via the `style` prop. Works with any React Native component.
+Creates a React component that resolves the CSS template into a style object and applies it via the `style` prop. Works with any React Native component. Only the call form `styled(Component)` exists — there is no `styled.View` shorthand.
 
 ```tsx
 import { styled } from '@vitus-labs/connector-native'
@@ -95,7 +108,7 @@ const Label = styled(Text)`
 </Box>
 ```
 
-**Prop filtering:** By default, `as`, `$`-prefixed, and `data-*` props are not forwarded to the underlying component. Customize with `shouldForwardProp`:
+**Prop filtering:** By default, `as`, `$`-prefixed, and `data-*` props are not forwarded to the underlying component; everything else is. `children` and `style` are always passed through. Replace the default filter with `shouldForwardProp`:
 
 ```tsx
 const Custom = styled(View, {
@@ -105,16 +118,22 @@ const Custom = styled(View, {
 `
 ```
 
-**Style merging:** An explicit `style` prop is merged with the template styles (explicit wins):
+**Style merging:** An explicit `style` prop (object or nested array) is merged with the template styles (explicit wins):
 
 ```tsx
 <Box style={{ backgroundColor: 'red' }} />
 // backgroundColor overrides #f0f0f0 from the template
 ```
 
+**Theme:** dynamic templates receive the context theme as `props.theme` for resolution only — it is not forwarded to the RN component. An explicitly passed `theme` prop takes precedence and is forwarded as-is.
+
+**Re-renders:** components with dynamic interpolations subscribe to `useWindowDimensions()`, so responsive styles update on rotation / resize. Fully static templates skip the hook (and the theme read) and never re-render for dimension changes.
+
+`ref` is a regular prop (React 19) and is passed to the underlying component.
+
 ### ThemeProvider & useTheme
 
-Works identically to the web connectors — provides a theme object via React context:
+Provides a theme object via React context (exported as both `ThemeProvider` and `provider`; `useTheme()` returns `{}` without a provider). Unlike styler's `ThemeProvider`, the native provider takes a theme **object** only — function themes are not supported:
 
 ```tsx
 import { ThemeProvider, useTheme } from '@vitus-labs/connector-native'
@@ -142,7 +161,7 @@ This is passed to `init()` and used automatically by `@vitus-labs/unistyle` when
 **How it works:**
 - Base breakpoint (value `0`) — styles always apply
 - Other breakpoints — styles apply only when `Dimensions.get('window').width >= breakpointValue`
-- Uses `Dimensions` API from `react-native` for current screen width
+- The width is checked lazily when the style is resolved, not when the breakpoint function is called, so upstream caches (e.g. unistyle's) never bake in a stale width; combined with the `useWindowDimensions()` subscription in `styled`, responsive styles follow rotation / resize
 
 ## Differences from Web Connectors
 
@@ -153,17 +172,20 @@ This is passed to `init()` and used automatically by `@vitus-labs/unistyle` when
 | CSS nesting (`&:hover`) | Supported | Ignored (no CSS in RN) |
 | `keyframes` | Supported | Not available |
 | `createGlobalStyle` | Supported | Not available |
-| `as` prop | Polymorphic element | Not forwarded |
+| `as` prop | Polymorphic element | Not supported (not forwarded) |
+| `data-*` props | Forwarded to DOM | Not forwarded |
+| `styled.tag` shorthand | Yes | No — `styled(Component)` only |
+| Function themes | Yes | No |
 | Transient `$` props | Not forwarded to DOM | Not forwarded to component |
 | `shouldForwardProp` | Supported | Supported |
 
 ## Supported CSS Properties
 
-The CSS parser handles standard React Native style properties:
+The parser does not validate property names — every declaration is camelCased and passed through, so use properties React Native supports:
 
 - **Layout:** `width`, `height`, `padding`, `margin`, `flex`, `align-items`, `justify-content`, etc.
 - **Visual:** `background-color`, `border-radius`, `border-width`, `opacity`, etc.
 - **Typography:** `font-size`, `font-weight`, `color`, `line-height`, `text-align`, etc.
-- **Transform:** `transform` values are parsed but must use RN-compatible syntax
+- **Transform:** `transform` is kept as a string — it must use syntax React Native accepts
 
-Properties not supported by React Native's style system are silently ignored.
+Properties React Native doesn't know are passed through unchanged; React Native decides whether to warn or ignore them.
