@@ -191,8 +191,8 @@
         "text": "It builds TypeScript libraries: no HTML entry, no dev server, no HMR. For an app use Vite, or Next.js with `@vitus-labs/tools-nextjs`."
       },
       {
-        "title": "Node 20 or older",
-        "text": "The package declares `node >= 22`. On older Node, stay on your current bundler until you upgrade."
+        "title": "Node 22 or older",
+        "text": "The package declares `node >= 24`. On Node 22, use tools-rolldown 2.9 until you upgrade."
       }
     ]
   },
@@ -257,9 +257,9 @@
       "match": "\"vl_rolldown_build-watch\": \"./lib/bin/run-watch.js\""
     },
     {
-      "claim": "Requires Node.js >= 22",
+      "claim": "Requires Node.js >= 24",
       "path": "tools:packages/rolldown/package.json",
-      "match": "\"node\": \">= 22\""
+      "match": "\"node\": \">= 24\""
     },
     {
       "claim": "Build tool for TypeScript libraries; Rolldown alternative to tools-rollup",
