@@ -28,11 +28,13 @@ Neither was on purpose. We didn't notice either, because the result looked good.
 | smaller than Emotion | 2.4× | 1.7× |
 | faster on the server than styled-components | up to 3.4× | 3.4×, on a whole page |
 | faster on the server than Emotion, one component | up to 2.1× | about 1.5× |
-| faster in the browser | a tie | a tie, with one exception |
+| faster in the browser than styled-components | a tie | 1.8×, on an update |
 
 <BundleSize />
 
-The exception: when many different components appear for the first time, Styler and Emotion are about three times as fast as styled-components.
+<Note>
+**Correction, 23 December.** This post first said that the browser is a tie. Then we found out that our browser test [had never rendered a component](/blog/the-benchmark-that-rendered-nothing). The row above has the new number.
+</Note>
 
 The server number came out almost the same, and that was luck. One mistake worked in our favour. The other, development mode, slowed everybody down and hid part of the difference. Two wrongs happened to make a right.
 
@@ -59,4 +61,4 @@ On a whole page, Emotion comes out slower than styled-components. On a single co
 - What does "2× faster" mean in milliseconds? Twice as fast as nothing is nothing.
 - Is there a row where they lose?
 
-The scripts are [in the repository](https://github.com/vitus-labs/ui-system/tree/main/packages/styler/benchmarks): `bun run bench:page` renders the page, `bun run bench:size` measures the download. If you find a mistake in the way we use another library, [open an issue](https://github.com/vitus-labs/ui-system/issues), and we'll measure again and change this page.
+The scripts are [in the repository](https://github.com/vitus-labs/ui-system/tree/main/packages/styler/benchmarks): `bun run bench:page` renders the page on the server, `bun run bench:browser` in your browser, and `bun run bench:size` measures the download. If you find a mistake in the way we use another library, [open an issue](https://github.com/vitus-labs/ui-system/issues), and we'll measure again and change this page.

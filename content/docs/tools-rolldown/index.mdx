@@ -280,6 +280,10 @@ Enabled by default. Each JS build writes an interactive HTML report from [rollup
 
 `template` defaults to `'network'` and accepts any rollup-plugin-visualizer template (e.g. `'treemap'`, `'sunburst'`). Set `visualise: false` to turn it off.
 
+<Callout type="warn" title="Keep the report out of npm">
+The report is about 200 kB and sits inside `lib`. If you publish that folder, leave the report out in `package.json`: `"files": ["lib", "!lib/analysis"]`. Check with `npm pack --dry-run`.
+</Callout>
+
 ## Sourcemaps
 
 JS-bundle sourcemap generation mirrors rolldown's native `output.sourcemap` API:

@@ -1,0 +1,86 @@
+---
+title: Our benchmark never rendered a single component
+accent: never rendered
+description: We told everyone that our CSS engine is no faster in the browser. The test behind it measured nothing at all. How we found out, and the real numbers.
+date: 2026-12-23
+topic: story
+mark: styler
+figure: '0 / 100'
+order: 63
+cta: { label: How the engine works, href: /docs/styler }
+---
+
+For months we said the same thing about speed in the browser: it's a tie. Styler, styled-components and Emotion all took the same time. Even a plain `div` without any styling library was no faster.
+
+We had an explanation, too. React does most of the work, so the styling hardly matters. It sounded right. It was even a bit modest.
+
+This was the test:
+
+```ts nocheck
+root.render(page)
+root.unmount()
+```
+
+## What this code does
+
+`root.render()` doesn't render. It puts work on a list, and React gets to it a moment later. `root.unmount()` takes it off the list again.
+
+We put a counter into the component and ran the test 100 times. The counter said 0.
+
+So we had measured how fast React can do nothing. No wonder it was a tie.
+
+This is how you make it wait:
+
+```ts
+import type { ReactNode } from 'react'
+import { flushSync } from 'react-dom'
+import { createRoot } from 'react-dom/client'
+
+export const mount = (page: ReactNode) => {
+  const root = createRoot(document.createElement('div'))
+  flushSync(() => root.render(page))
+  root.unmount()
+}
+```
+
+Under that mistake sat a second one. The libraries were loaded before our simulated browser existed, so all of them thought they were on a server.
+
+## What it had cost us
+
+This benchmark runs in CI. On 3 June 2026 it warned us about a pull request:
+
+```text
+❌ Regression detected on 1 scenario(s):
+csr-many styler regressed -10.0% (22231 → 20000 ops/s)
+```
+
+We merged it anyway. Within an hour we had a fix for the line we suspected, and a good explanation of how JavaScript engines store objects.
+
+For this post we ran that exact test again, both versions, eight times each. The "slow" version was 1.8% faster. The line we had fixed never ran in it. We had explained noise.
+
+## The clue we ignored
+
+In August we added the plain `div` to the test, to see how much of the time belongs to React. It came last.
+
+Doing nothing can't be slower than doing something. We saw the number, wrote it down and decided that the test was a bit noisy. It wasn't noisy. It was broken, and it was telling us so.
+
+Then we did it again. We wrote a new test for this post, in a real browser this time, and plain React came last once more: 1.28 ms, with Styler at 0.50. This time we looked. The plain page had its 1,000 elements directly at the root, where React places them one by one. In the same tree as the others, it took 0.44 ms.
+
+## The real numbers
+
+<BrowserTime />
+
+It isn't a tie. For an update of 1,000 elements, Styler adds 0.08 ms to what React needs anyway, styled-components adds 0.30 and Emotion 0.85. Safari's and Firefox's engines give the same order.
+
+All that time we had been telling people that we're no faster than the others.
+
+It's still nothing you would feel. A screen shows a new picture every 16 milliseconds, and any of these fits into that many times over. Choose an engine for how it works, not for this chart.
+
+## Four rules we have now
+
+1. **Count before you measure.** The test checks how many elements it has rendered, and stops if the number is wrong.
+2. **The version that does nothing has to win.** If it doesn't, the test is broken.
+3. **Run the same thing against itself.** When we repaired the test, our bot compared two identical versions and reported that one is 11% slower. It had run each of them once. Now they take turns for ten rounds, and a warning needs eight of them to agree.
+4. **An explanation isn't a check.** We had a good one for the tie and a good one for the 10%. Both were about things that never happened.
+
+If you have a benchmark with React in it, put a `console.count()` into the component and run it once. It takes ten seconds. It would have saved us half a year.

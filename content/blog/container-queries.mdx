@@ -1,0 +1,76 @@
+---
+title: A card that looks at its box, not at the window
+accent: not at the window
+description: A media query asks how wide the screen is. Your card only cares how wide its column is. Container queries answer that, and three traps are worth knowing.
+date: 2026-12-23
+topic: guides
+mark: styler
+figure: '@container'
+order: 23
+cta: { label: Write styles with Styler, href: /docs/styler }
+---
+
+You build a card. On a wide screen the picture goes to the left, on a phone it goes on top. A media query, done.
+
+Then somebody puts the card into a sidebar. The screen is wide, so the picture goes to the left, in a column with room for half of it.
+
+The card asked the wrong question. It doesn't matter how wide the *window* is. It matters how much room the card has.
+
+<Demo id="container-card">Drag the slider. The window stays the same, and the card still changes.</Demo>
+
+## The code
+
+```tsx
+import { styled } from '@vitus-labs/styler'
+
+export const Box = styled.div`
+  container-type: inline-size;
+`
+
+export const Card = styled.article`
+  display: grid;
+  gap: 16px;
+
+  @container (min-width: 320px) {
+    grid-template-columns: 120px 1fr;
+  }
+`
+```
+
+`Box` says "you may ask me how wide I am". `Card` asks. This is plain CSS. The browser does all the work, and no JavaScript runs when the size changes.
+
+## Three traps
+
+**A box can't ask itself.** The query looks at the nearest container *around* the element. If you put `container-type` on the card itself, its own query skips it. You need two elements, and that is why `Box` exists.
+
+**A container forgets its content.** With `inline-size`, the browser stops using the content to work out the width. In a normal column you won't notice. In a flex row, a box without a width can shrink to zero. Give it `flex: 1` or a width.
+
+**No variables in the condition.** `@container (min-width: var(--card))` doesn't work. A constant in the template does, because it's plain text by the time the browser sees it:
+
+```tsx
+import { styled } from '@vitus-labs/styler'
+
+const WIDE = '320px'
+
+export const Card = styled.article`
+  @container (min-width: ${WIDE}) {
+    grid-template-columns: 120px 1fr;
+  }
+`
+```
+
+## Sizes that follow the box
+
+Inside a container you also get units. `1cqi` is one percent of its width, so a heading can grow with the card:
+
+```css
+h3 { font-size: clamp(16px, 5cqi, 24px); }
+```
+
+## When the window is the right question
+
+Keep media queries for things that are about the page: how many columns it has, whether the menu is a button. And for what a person prefers, like dark mode or less motion.
+
+Our own [responsive props](/blog/responsive-props) and the [grid](/docs/coolgrid) use media queries, so they look at the window, too. That's right for a page layout. For a component that somebody will put anywhere, write a container query.
+
+All current browsers have had them since February 2023.

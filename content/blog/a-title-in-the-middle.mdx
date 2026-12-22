@@ -1,0 +1,72 @@
+---
+title: A title that is really in the middle
+accent: really in the middle
+description: Back on the left, two actions on the right, a title between them. You centre it, and it still ends up off centre. Two ways to fix it, one without JavaScript.
+date: 2026-12-23
+topic: interface
+mark: elements
+figure: '← = →'
+order: 45
+cta: { label: Meet Element, href: /docs/elements/element }
+---
+
+Every app has this bar: *Back* on the left, a few actions on the right, the title in between. You centre the title. A designer looks at it and says it's not in the middle.
+
+They're right. The title is in the middle of the space *that is left over*. The actions are wider than *Back*, so that space isn't in the middle of the bar.
+
+<Demo id="centred-title">The dashed line is the real middle. Tick the box to move the title onto it.</Demo>
+
+## The CSS way
+
+If you're writing one header, use a grid with two equal sides:
+
+```css
+.bar {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+}
+
+.bar > :last-child { justify-self: end; }
+```
+
+Both sides get the same share, however wide their content is. So the middle is the middle. There's no JavaScript, it's right on the first paint, and you should try this first.
+
+It has one weak spot. The bar always needs three children. When there's no *Back* on the start page, the title moves into the first column. You have to leave an empty element there.
+
+## The component way
+
+Often the bar isn't a one-off. It's a component used on thirty screens, with *Back* on some of them and actions on others. [`Element`](/docs/elements/element) has a slot on each side for that, and one prop to balance them:
+
+```tsx
+import { Element } from '@vitus-labs/elements'
+import type { ReactNode } from 'react'
+
+type Props = { back?: ReactNode; actions?: ReactNode; children: ReactNode }
+
+export const TopBar = ({ back, actions, children }: Props) => (
+  <Element
+    tag="header"
+    block
+    equalBeforeAfter
+    beforeContent={back}
+    afterContent={actions}
+    contentAlignX="center"
+    afterContentAlignX="right"
+  >
+    {children}
+  </Element>
+)
+```
+
+`equalBeforeAfter` measures both sides and gives them the width of the larger one. If one side is empty, it does nothing, and the title simply takes the room. When the bar changes its size, it measures again.
+
+It also works top to bottom. With `direction="rows"`, it balances heights.
+
+## What it costs
+
+It measures, so it needs JavaScript. On a page from a server, the title sits off centre until the script has run. For a header at the top of a landing page, take the grid. For an app that's already running, you won't see it.
+
+## The other limit
+
+Neither way can do magic. If one side is very wide, making the other one just as wide leaves little for the title. On a phone, a title that's slightly off centre is better than one that ends in three dots. When space is short, stop centring and align it to the left.

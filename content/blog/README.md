@@ -33,5 +33,6 @@ installed packages. Every block needs a language (`tree` for file trees and diag
 ## Components
 
 - `<Demo id="toasts">Caption.</Demo>`: a live example with a link to its source
-- `<PageTime />`, `<BundleSize />`: charts from `content/benchmarks.json`
+- `<PageTime />`, `<BrowserTime />`, `<BundleSize />`: charts from `content/benchmarks.json`
+- `<CommitsPerYear />`: a chart from `content/history.json`
 - `<Note>…</Note>`: a limit or a requirement

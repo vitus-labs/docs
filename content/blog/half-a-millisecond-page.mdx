@@ -48,7 +48,7 @@ For one visitor, no. The network is a hundred times slower than any of these num
 
 It matters where renders add up. On a server that answers a thousand requests a second, one millisecond per page is a whole CPU core.
 
-And in the browser? No difference worth talking about. Mounting and updating are a tie between the three, because React does most of the work there. Only when many different components appear for the first time are Styler and Emotion about three times as fast as styled-components. If your app feels slow after it has loaded, look somewhere else first.
+And in the browser? The order is the same, and the gaps are even smaller. An update of those 1,000 elements takes 0.29 ms with Styler, 0.51 with styled-components and 1.06 with Emotion. You won't feel that. If your app feels slow after it has loaded, look somewhere else first.
 
 ## Check it yourself
 

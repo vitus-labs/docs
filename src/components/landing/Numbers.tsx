@@ -8,7 +8,7 @@ const x = (n: number) => `${n.toFixed(1)}×`
 
 /** Three claims, each with the numbers it comes from (content/benchmarks.json). */
 export function Numbers() {
-  const { page, sizeKb } = benchmarks
+  const { page, browser, sizeKb } = benchmarks
   return (
     <Section id="numbers">
       <SectionHead
@@ -68,8 +68,9 @@ export function Numbers() {
         </div>
       </div>
       <Lead size="md" className="vl-number-note">
-        Where it isn&apos;t faster: mounting and updating in the browser is a tie with both, because
-        React does most of the work there. And goober is smaller, at {sizeKb.goober} KB. Synthetic benchmarks, run by us;{' '}
+        In the browser the lead is there, but too small to feel: updating those 1,000 elements takes{' '}
+        {browser.styler.update} ms, with styled-components {browser.styledComponents.update}. And goober is smaller,
+        at {sizeKb.goober} KB. Synthetic benchmarks, run by us;{' '}
         <Link href="/blog/run-our-benchmarks" style={{ textDecoration: 'underline', textUnderlineOffset: 3 }}>
           see how we measure
         </Link>

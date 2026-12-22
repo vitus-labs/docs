@@ -1,0 +1,76 @@
+---
+title: A theme your editor can finish for you
+accent: your editor
+description: A few lines of types give you autocomplete for every colour and space in your theme, and an error for the ones that don't exist.
+date: 2026-12-22
+topic: guides
+mark: styler
+figure: 'theme.'
+order: 18
+cta: { label: Read about theming, href: /docs/styler/theming }
+---
+
+A typo in a theme key is a quiet bug. `theme.color.brnad` is `undefined`, the declaration disappears, and the button is transparent on one page until somebody notices.
+
+TypeScript can catch that, if you tell it once what your theme looks like.
+
+## Let the theme describe itself
+
+Don't write the type by hand. Take it from the object, so there is nothing to keep in sync:
+
+```ts title="src/ui/theme.ts"
+export const theme = {
+  rootSize: 16,
+  breakpoints: { xs: 0, sm: 576, md: 768, lg: 992 },
+  color: { ink: '#111827', brand: '#2563eb', danger: '#dc2626' },
+  space: { sm: 8, md: 16, lg: 24 },
+} as const
+
+type Theme = typeof theme
+
+declare module '@vitus-labs/styler' {
+  interface DefaultTheme extends Theme {}
+}
+
+declare module '@vitus-labs/rocketstyle' {
+  interface ThemeDefault extends Theme {}
+}
+```
+
+The two declarations at the end hand your type to our packages: the first one for styled components, the second for Rocketstyle callbacks. The names are mirrored, for historical reasons. If you use only one of the packages, you need only one of the blocks. (TypeScript complains about a block for a package that nothing in your project imports.)
+
+## What changes
+
+In a styled component, `theme.` now opens a list:
+
+```tsx title="src/ui/Title.tsx"
+import { styled } from '@vitus-labs/styler'
+
+const Title = styled.h2`
+  color: ${({ theme }) => theme.color.brand};
+  margin-bottom: ${({ theme }) => theme.space.md}px;
+`
+```
+
+And `theme.color.brnad` is a red line in your editor instead of a transparent button in production. `useTheme()` and global styles know it too.
+
+In a Rocketstyle component, `t` is your theme in every step of the chain:
+
+```tsx title="src/ui/Badge.tsx"
+import { Element } from '@vitus-labs/elements'
+import { rocketstyle } from '@vitus-labs/rocketstyle'
+
+export const Badge = rocketstyle()({ name: 'Badge', component: Element })
+  .theme((t) => ({ paddingX: t.space.sm, color: t.color.ink }))
+  .states((t) => ({ danger: { color: t.color.danger } }))
+```
+
+## Names that survive a redesign
+
+Types make a rename safe, so use that. Three habits help:
+
+- **Name the job, not the colour.** `brand` survives a rebrand. `blue600` doesn't.
+- **Use the same scale everywhere.** `space.md` for padding, gaps and margins. If a value isn't on the scale, ask why.
+- **Delete what nothing uses.** Remove a key and see if TypeScript complains. If it stays quiet, the key was dead.
+
+It takes five minutes, and it is the cheapest test your styles will ever have.

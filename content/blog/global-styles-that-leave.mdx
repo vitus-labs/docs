@@ -1,0 +1,74 @@
+---
+title: Global styles that clean up after themselves
+accent: clean up after themselves
+description: A global stylesheet stays until the page reloads. As a component, it leaves when the component does. Try it by outlining every element on this page.
+date: 2026-12-23
+topic: guides
+mark: styler
+figure: '* { }'
+order: 24
+cta: { label: Read about createGlobalStyle, href: /docs/styler#createglobalstyle }
+---
+
+Most styles belong to a component. A few belong to everybody: the font of the page, the reset, the colour behind it all. They go into a global stylesheet, and once it's loaded, it stays.
+
+Usually that's what you want. Sometimes you want a global style *for a while*.
+
+<Demo id="outline-everything">Tick it and look around. Then untick it.</Demo>
+
+That is one rule for every element on this page. When you switch it off, the rule is removed. It isn't overridden or hidden. It's gone.
+
+## A style as a component
+
+```tsx
+import { createGlobalStyle } from '@vitus-labs/styler'
+import { useState } from 'react'
+
+const Outlines = createGlobalStyle`
+  * { outline: 1px solid tomato; }
+`
+
+export function DebugLayout() {
+  const [on, setOn] = useState(false)
+  return (
+    <label>
+      <input type="checkbox" checked={on} onChange={(e) => setOn(e.target.checked)} /> Outlines
+      {on && <Outlines />}
+    </label>
+  )
+}
+```
+
+`Outlines` renders nothing you can see. While it's on the page, so is its CSS. You turn it on and off with the same `&&` you use for everything else.
+
+By the way, keep this one. When a page scrolls sideways and you can't find out why, it shows the guilty element in a second.
+
+## What else it's good for
+
+- **Printing.** A print stylesheet that exists only on the invoice page.
+- **A page in another colour.** The body turns dark while a video is open.
+- **Somebody else's widget.** A chat bubble that sits on top of your button, on one page only.
+
+It can take props, like any component. When a value changes, the old rule is replaced:
+
+```tsx
+import { createGlobalStyle } from '@vitus-labs/styler'
+
+const PageColour = createGlobalStyle`
+  body { background: ${(props) => props.colour}; }
+`
+
+export const VideoPage = () => <PageColour colour="#0a0b0d" />
+```
+
+## Two of the same
+
+What if two components on the page both render `<Outlines />`, and one of them leaves? The rule stays until the last one is gone. The engine counts them, so you don't have to.
+
+<Note>
+If your server renders the page, a global style that was in its HTML stays, even after the component leaves. For something that has to go away on a server-rendered page, turn it on after an interaction, or put an attribute on `body` and write the rule against that.
+</Note>
+
+## When not to use it
+
+If you can name the elements, style the elements. A global rule reaches into every component on the page, including those you'll write next year. That's fine for five minutes of debugging, and a bad way to change the colour of a button.

@@ -1,0 +1,98 @@
+---
+title: From one hook to an npm package, without a bundler config
+accent: without a bundler config
+description: Your package.json already says which files your package has. A build tool can read it and make them. One small hook, from a folder to a finished package.
+date: 2026-12-23
+topic: guides
+mark: tools-rolldown
+figure: 'src → npm'
+order: 25
+cta: { label: See the build tool, href: /docs/tools-rolldown }
+---
+
+You have a hook that you copy from project to project. It should be a package. Then you look at what that takes: a bundler, its config, a plugin for types, and an `exports` field nobody understands on the first try.
+
+Most of that says the same thing twice. Your `package.json` lists the files you ship. The bundler config lists them again.
+
+[tools-rolldown](/docs/tools-rolldown) reads the first list and skips the second.
+
+## The hook
+
+```ts title="src/index.ts"
+import { useEffect } from 'react'
+
+/** Sets the title of the page while the component is mounted. */
+export function useTitle(title: string) {
+  useEffect(() => {
+    const before = document.title
+    document.title = title
+    return () => {
+      document.title = before
+    }
+  }, [title])
+}
+```
+
+## The package.json
+
+```json title="package.json"
+{
+  "name": "use-title",
+  "version": "1.0.0",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./lib/index.d.ts",
+      "import": "./lib/index.js"
+    }
+  },
+  "files": ["lib", "!lib/analysis", "!lib/**/*.map"],
+  "sideEffects": false,
+  "scripts": {
+    "build": "vl_rolldown_build",
+    "prepack": "npm run build"
+  },
+  "peerDependencies": { "react": ">=19" }
+}
+```
+
+Three lines are worth a second look.
+
+- **`exports`** is the build config. It says: one JavaScript file and one file with types. The tool makes exactly those two.
+- **`peerDependencies`** means "bring your own React". A second copy of React in an app breaks hooks, so never put it into `dependencies`.
+- **`prepack`** builds before every publish. You can't ship last week's code by accident.
+
+## Build it
+
+You need Node 24 or newer, and a `tsconfig.json` in the folder.
+
+```bash
+npm install --save-dev @vitus-labs/tools-rolldown typescript react @types/react
+npm run build
+```
+
+It takes about half a second. In `lib` you get readable JavaScript with your comment still in it, and the types.
+
+## Look before you publish
+
+This is the step most people skip:
+
+```bash
+npm pack --dry-run
+```
+
+It lists what would go to npm and publishes nothing. When we did it for this post, our first try was 54.3 kB, for a hook of twelve lines.
+
+The build also writes a report that shows what's in the bundle. It's handy on your computer, and it was 99% of the package. `"!lib/analysis"` in `files` leaves it out. After that, the package was 642 bytes.
+
+If that command shows something you don't recognise, like tests, screenshots or an `.env` file, `files` is the place to fix it.
+
+## Then publish
+
+```bash
+npm publish
+```
+
+## Do you need this at all?
+
+For one file, `tsc` alone does the job. TypeScript can write the JavaScript and the types without any bundler. A build tool starts to pay off when you have several entry points, a version for [React Native](/blog/react-native-second-time), or a CommonJS file for older projects. With this one, each of them is another line in `exports`.

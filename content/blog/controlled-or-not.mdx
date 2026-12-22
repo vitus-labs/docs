@@ -1,0 +1,87 @@
+---
+title: "Controlled or not: let the parent decide"
+accent: let the parent decide
+description: An input works with value or with defaultValue. Your own components can do both, too. Three bugs in the usual version, and a hook that doesn't have them.
+date: 2026-12-23
+topic: interface
+mark: hooks
+figure: 'value?'
+order: 46
+cta: { label: See useControllableState, href: "/docs/hooks/state#usecontrollablestate" }
+---
+
+An `<input>` can do something most of our own components can't. Give it `defaultValue`, and it looks after itself. Give it `value`, and you're in charge.
+
+That's a good deal for whoever uses it. In a quick form they write one line. When they need to react to every change, they take over, and it's still the same component.
+
+<Demo id="stepper">The same component twice. The first one counts alone. The second one asks its parent, who allows 1 to 4.</Demo>
+
+## The usual way
+
+Most people start like this:
+
+```tsx nocheck
+function Counter({ value, defaultValue = 0, onChange }) {
+  const [count, setCount] = useState(value ?? defaultValue)
+
+  useEffect(() => {
+    if (value !== undefined) setCount(value)
+  }, [value])
+  // …
+}
+```
+
+It copies the value from the parent into its own state. That works in the demo and has three bugs.
+
+1. **It's late.** The effect runs after the component has rendered. So it renders the old value first and the new one right after.
+2. **It can't take no for an answer.** Say the parent allows 4 at most. You press plus at 4, the component shows 5, and the parent keeps 4. Its `value` hasn't changed, so the effect doesn't run. The screen says 5, the parent says 4.
+3. **It miscounts.** With `setCount(count + 1)`, two changes in one event both start from the same old number, and one of them gets lost.
+
+## One source at a time
+
+The way out is not to copy. If there's a `value`, use it. If there isn't, use your own state. [`useControllableState`](/docs/hooks/state#usecontrollablestate) does that:
+
+```tsx
+import { useControllableState } from '@vitus-labs/hooks'
+
+type Props = {
+  value?: number
+  defaultValue?: number
+  onChange?: (value: number) => void
+}
+
+export function Counter({ value, defaultValue = 0, onChange }: Props) {
+  const [count, setCount] = useControllableState({ value, defaultValue, onChange })
+
+  return (
+    <button type="button" onClick={() => setCount((n) => n + 1)}>
+      {count}
+    </button>
+  )
+}
+```
+
+Inside, you use it like `useState`. Outside, both of these work:
+
+```tsx nocheck
+<Counter defaultValue={3} />
+<Counter value={tickets} onChange={(n) => setTickets(Math.min(n, 4))} />
+```
+
+`onChange` is called in both cases, so a parent can listen without taking over.
+
+## The trap that stays
+
+"There is a `value`" means that it isn't `undefined`. Now think of data that is still loading:
+
+```tsx nocheck
+<Counter value={cart?.count} onChange={save} />
+```
+
+Before `cart` arrives, `value` is `undefined`. So the component counts for itself, and starts obeying a moment later. React's own inputs have the same trap, and they warn you about it.
+
+Say what you mean while you wait: `value={cart?.count ?? 0}`. Or don't show the counter yet.
+
+## Not every component needs this
+
+It's worth it for the pieces that many people will use in many places: tabs, switches, menus, steppers. For a component with one parent, pick one way and keep it simple. You can add the other when somebody asks.
