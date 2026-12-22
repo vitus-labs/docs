@@ -333,6 +333,8 @@
   }
 }
 
+.vl-landing .vl-hero-ctas > * { max-width: 100%; }
+@media (max-width: 359px) { .vl-landing .vl-hero-ctas.vl-hero-ctas > * { padding-left: 16px; padding-right: 16px; } }
 .vl-landing .vl-hero-ctas {
   display: flex;
   gap: 12px;
@@ -434,7 +436,7 @@
 .vl-landing .vl-hv-label {
   position: absolute;
   font-family: var(--vl-font-mono);
-  font-size: 10px;
+  font-size: 11px;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--vl-fg-muted);
@@ -467,7 +469,7 @@
   animation-delay: -1s;
 }
 .vl-landing .vl-hv-label.l3 {
-  bottom: 18%;
+  bottom: 22%; /* between .l4 and the disc, also when the drawing is small */
   left: -2%;
   animation-delay: -2s;
 }
@@ -1096,7 +1098,7 @@
   text-transform: uppercase;
   color: var(--vl-fg-muted);
 }
-.vl-product .vl-crumbs a { color: var(--vl-fg-muted); text-decoration: none; }
+.vl-product .vl-crumbs a { padding: 4px 0; margin: -4px 0; color: var(--vl-fg-muted); text-decoration: none; }
 .vl-product .vl-crumbs a:hover { color: var(--vl-accent-text); }
 
 /* Spec card (hero right) */
@@ -1202,7 +1204,7 @@
 .vl-landing .vl-diff-label { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
 .vl-landing .vl-diff-tag {
   font-family: var(--vl-font-mono);
-  font-size: 10px;
+  font-size: 11px;
   letter-spacing: 0.16em;
   text-transform: uppercase;
   padding: 4px 8px;
@@ -1235,11 +1237,11 @@
   font-size: 12px;
   color: var(--vl-fg-muted);
 }
-.vl-product .vl-demo-status code { background: none; padding: 0; color: var(--vl-fg); }
+.vl-product .vl-demo-status code { font-size: 1em; background: none; padding: 0; color: var(--vl-fg); }
 .vl-product .vl-demo-status .tag {
   padding: 3px 8px;
   border-radius: 999px;
-  font-size: 10px;
+  font-size: 11px;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   border: 1px solid var(--vl-border);
@@ -1291,6 +1293,7 @@
   text-decoration: none;
   transition: background-color 0.15s, color 0.15s;
 }
+.vl-product .vl-api-item > :first-child { min-width: 0; overflow-wrap: anywhere; }
 .vl-product .vl-api-item::after { content: '→'; color: var(--vl-fg-muted); opacity: 0; transition: opacity 0.15s, transform 0.15s; }
 .vl-product .vl-api-item:hover { background: var(--vl-surface-2); color: var(--vl-accent-text); }
 .vl-product .vl-api-item:hover::after { opacity: 1; transform: translateX(2px); }
@@ -1298,7 +1301,7 @@
 .vl-product .vl-api-item.is-type { color: var(--vl-fg-muted); }
 .vl-product .vl-api-item small {
   margin-left: auto;
-  font-size: 10px;
+  font-size: 11px;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--vl-fg-muted);
@@ -1335,6 +1338,7 @@
 }
 
 /* Recipes */
+.vl-product .vl-recipes p { max-width: 640px; }
 .vl-product .vl-recipes { display: flex; flex-direction: column; gap: clamp(40px, 6vw, 72px); }
 
 /* FAQ */
@@ -1386,7 +1390,9 @@
   color: var(--vl-fg-muted);
 }
 @media (min-width: 900px) { .vl-product .vl-sources li { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); } }
+.vl-product .vl-sources li > * { min-width: 0; overflow-wrap: anywhere; }
 .vl-product .vl-sources li a {
+  padding: 3px 0;
   font-family: var(--vl-font-mono);
   font-size: 12px;
   color: var(--vl-fg);
@@ -1413,6 +1419,65 @@
 }
 .vl-product .vl-cat-nav a:hover { color: var(--vl-accent-text); padding-left: 6px; }
 .vl-product .vl-cat-nav small { font-family: var(--vl-font-mono); font-size: 12px; color: var(--vl-fg-muted); }
+/* Releases: version on the left, changes on the right */
+.vl-product .vl-releases { display: flex; flex-direction: column; gap: clamp(40px, 5vw, 64px); margin: 0; padding: 0; list-style: none; }
+.vl-product .vl-releases > li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+  padding-top: clamp(24px, 3vw, 40px);
+  border-top: 1px solid var(--vl-border);
+  scroll-margin-top: 72px;
+}
+.vl-product .vl-releases > li:first-child { padding-top: 0; border-top: 0; }
+.vl-product .vl-releases header { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; align-self: start; }
+.vl-product .vl-releases header a { color: inherit; text-decoration: none; }
+.vl-product .vl-releases header a:hover { color: var(--vl-accent-text); }
+.vl-product .vl-release-meta { display: flex; align-items: center; gap: 12px; margin: 0; font-size: 14px; color: var(--vl-fg-muted); }
+.vl-product .vl-release-level {
+  padding: 4px 10px;
+  border: 1px solid var(--vl-border);
+  border-radius: 999px;
+  font-family: var(--vl-font-mono);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.vl-product .vl-release-level.is-minor { border-color: var(--vl-accent-text); color: var(--vl-accent-text); }
+.vl-product .vl-release-level.is-major { border-color: var(--vl-accent); background: var(--vl-accent); color: var(--vl-ink-0); }
+.vl-product .vl-releases ul { min-width: 0; }
+.vl-product .vl-releases > li > ul { display: flex; flex-direction: column; gap: 32px; margin: 0; padding: 0; list-style: none; }
+.vl-product .vl-release-tags { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0 0 10px; font-family: var(--vl-font-mono); font-size: 12px; }
+.vl-product .vl-release-tags span { padding: 3px 8px; border-radius: var(--vl-r-sm); background: var(--vl-surface-2); color: var(--vl-fg); }
+.vl-product .vl-release-tags a { padding: 3px 4px; color: var(--vl-fg-muted); text-decoration: none; }
+.vl-product .vl-release-tags a:hover { color: var(--vl-accent-text); }
+.vl-product .vl-release-text {
+  --color-fd-foreground: var(--vl-fg);
+  --color-fd-muted-foreground: var(--vl-fg-muted);
+  --color-fd-border: var(--vl-border);
+  --color-fd-card: var(--vl-surface);
+  max-width: 720px;
+  min-width: 0;
+  font-size: 15px;
+  line-height: 1.65;
+  color: var(--vl-fg);
+}
+.vl-product .vl-release-text :is(p, ul, ol) { margin: 0.6em 0; }
+.vl-product .vl-release-text ul { padding-left: 1.3em; list-style: disc; }
+.vl-product .vl-release-text :not(pre) > code { font-size: 0.86em; overflow-wrap: anywhere; }
+@media (min-width: 900px) {
+  .vl-product .vl-releases > li { grid-template-columns: 220px minmax(0, 720px); gap: clamp(48px, 6vw, 104px); }
+  .vl-product .vl-releases header { position: sticky; top: 88px; flex-direction: column; align-items: flex-start; }
+}
+/* For lists that keep growing: new links fill the row before they add one.
+   Never fewer than two columns, so a phone gets half the height too. */
+.vl-product .vl-cat-nav.is-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(200px, 50% - 12px), 1fr));
+  column-gap: 24px;
+  border-top: 0;
+}
+.vl-product .vl-cat-nav.is-grid a { border-top: 1px solid var(--vl-border); border-bottom: 0; }
 .vl-product .vl-demo-toggle > :first-child { width: 76px; flex: none; }
 @media (max-width: 559px) {
   .vl-product .vl-demo-toggle > :first-child { width: 100%; margin-bottom: 2px; }
@@ -1499,7 +1564,7 @@
 }
 .vl-landing .vl-number h3 { font-size: 18px; font-weight: 500; line-height: 1.35; }
 .vl-landing .vl-number-foot { margin-top: auto; }
-.vl-landing .vl-number-note { margin-top: 20px; max-width: 860px; }
+.vl-landing .vl-number-note { margin-top: 20px; max-width: 680px; }
 @media (min-width: 900px) { .vl-landing .vl-numbers { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 
 /* Home: motion pair and starting points */
@@ -1520,7 +1585,7 @@
 }
 .vl-landing .vl-path .vl-cmd { border-radius: 16px; }
 .vl-landing .vl-path > :last-child { margin-top: auto; }
-.vl-landing .vl-path-link { color: var(--vl-fg); font-size: 14px; font-weight: 500; text-decoration: underline; text-decoration-color: var(--vl-accent); text-underline-offset: 4px; }
+.vl-landing .vl-path-link { padding: 2px 0; color: var(--vl-fg); font-size: 14px; font-weight: 500; text-decoration: underline; text-decoration-color: var(--vl-accent); text-underline-offset: 4px; }
 .vl-landing .vl-path-link:hover { color: var(--vl-accent-text); }
 .vl-landing .vl-section-more { margin-top: 32px; }
 
@@ -1535,4 +1600,12 @@
 @media (min-width: 900px) {
   .vl-landing .vl-footer-cols { grid-template-columns: 1.6fr repeat(4, minmax(0, 1fr)); }
   .vl-landing .vl-footer-brand { grid-column: auto; }
+}
+
+/* The site menu has six links: they fit from 768px, not from 640px as the
+   layout assumes. Until then they stay in the dropdown. */
+@media (min-width: 640px) and (max-width: 767px) {
+  #nd-nav ul.max-sm\:hidden { display: none; }
+  #nd-nav a.sm\:hidden { display: inline-flex; }
+  #nd-nav .sm\:flex-row { flex-direction: column; align-items: stretch; }
 }

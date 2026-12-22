@@ -11,7 +11,8 @@ const Stat = ({ value, label }: Stat) => (
     direction="rows"
     alignX="left"
     gap={8}
-    css="flex: 1 1 120px;"
+    /* two by two where four don't fit, never three and one */
+    css="flex: 1 1 120px; @media (max-width: 639px), (min-width: 900px) and (max-width: 1199px) { flex-basis: 40%; }"
     beforeContent={
       <Text
         tag="span"

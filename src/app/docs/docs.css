@@ -102,7 +102,7 @@ html:has(#nd-docs-layout) ::selection {
   margin-top: 22px;
   margin-bottom: 4px;
   font-family: var(--vl-font-mono);
-  font-size: 10.5px;
+  font-size: 11px;
   font-weight: 500;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -140,7 +140,7 @@ html:has(#nd-docs-layout) [data-radix-scroll-area-viewport] button[data-state] {
 /* ---------- 4. TOC ---------- */
 #nd-toc #toc-title {
   font-family: var(--vl-font-mono);
-  font-size: 10.5px;
+  font-size: 11px;
   font-weight: 500;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -275,7 +275,7 @@ html.dark #nd-toc a[data-active='true'] {
 }
 .vl-docs-stats dt {
   font-family: var(--vl-font-mono);
-  font-size: 10.5px;
+  font-size: 11px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--color-fd-muted-foreground);
@@ -305,7 +305,13 @@ html.dark #nd-toc a[data-active='true'] {
   font-size: 15.5px;
   line-height: 1.7;
 }
+/* Text stops at about 90 characters a line. Code and tables use the full width. */
+.vl-docs-body > :is(p, ul, ol, blockquote),
+.vl-docs-body [style*='--callout-color'] :is(p, ul, ol) {
+  max-width: 42rem;
+}
 .vl-docs-body :is(h2, h3, h4) {
+  overflow-wrap: anywhere;
   font-weight: 600;
   text-wrap: balance;
 }
@@ -334,6 +340,7 @@ html.dark #nd-toc a[data-active='true'] {
   text-decoration-thickness: 2px;
 }
 .vl-docs-body :not(pre) > code {
+  overflow-wrap: break-word;
   padding: 0.12em 0.38em;
   font-size: 0.84em;
   border-radius: 6px;
@@ -360,12 +367,15 @@ html:not(.dark) .vl-docs-body ul > li::marker {
 }
 .vl-docs-body thead th {
   font-family: var(--vl-font-mono);
-  font-size: 10.5px;
+  font-size: 11px;
   font-weight: 500;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--color-fd-muted-foreground);
   background: var(--color-fd-muted);
+}
+.vl-docs-body thead th code {
+  font-size: 1em;
 }
 .vl-docs-body tbody tr {
   transition: background-color 0.12s ease;
@@ -531,7 +541,7 @@ html:not(.dark) #nd-page [role='tab'][data-state='active'] > div:last-child {
   align-items: center;
   gap: 6px;
   font-family: var(--vl-font-mono);
-  font-size: 10.5px;
+  font-size: 11px;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--color-fd-muted-foreground);
@@ -550,7 +560,7 @@ html:not(.dark) #nd-page [role='tab'][data-state='active'] > div:last-child {
 }
 .vl-docs-pager-trail {
   font-family: var(--vl-font-mono);
-  font-size: 10.5px;
+  font-size: 11px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--color-fd-muted-foreground);
@@ -596,7 +606,7 @@ html:not(.dark) #nd-page [role='tab'][data-state='active'] > div:last-child {
 .vl-docs-path-index {
   margin: 0;
   font-family: var(--vl-font-mono);
-  font-size: 10.5px;
+  font-size: 11px;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--vl-docs-accent-ink);
@@ -705,7 +715,7 @@ html:not(.dark) #nd-page [role='tab'][data-state='active'] > div:last-child {
   padding: 2px 7px;
   border-radius: 999px;
   font-family: var(--vl-font-mono);
-  font-size: 10px;
+  font-size: 11px;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--vl-docs-accent-ink);

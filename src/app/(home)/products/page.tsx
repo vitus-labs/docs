@@ -65,7 +65,7 @@ export default function ProductsIndex() {
         </div>
         <Section spacing="none">
           <Row gap={{ xs: 32, md: 48 }} css="align-items: flex-end; position: relative; z-index: 1;">
-            <Col size={{ xs: 12, lg: 8 }} css="gap: 0;">
+            <Col size={{ xs: 12, md: 8 }} css="gap: 0;">
               <Eyebrow css="margin-bottom: 24px;">
                 — {total} products · v{facts.version}
               </Eyebrow>
@@ -79,7 +79,7 @@ export default function ProductsIndex() {
                 hooks. Take one product or all of them: they are tested and released together.
               </Lead>
             </Col>
-            <Col size={{ xs: 12, lg: 4 }}>
+            <Col size={{ xs: 12, md: 4 }}>
               <nav className="vl-cat-nav" aria-label="Product groups">
                 {groups.map((g) => (
                   <a key={g.id} href={`#${g.id}`}>

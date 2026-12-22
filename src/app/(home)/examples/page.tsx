@@ -28,13 +28,15 @@ export default function ExamplesPage() {
         </div>
         <Section spacing="none">
           <Row gap={{ xs: 32, md: 48 }} css="align-items: flex-end; position: relative; z-index: 1;">
-            <Col size={{ xs: 12, lg: 8 }} css="gap: 0;">
+            <Col size={{ xs: 12, md: 7 }} css="gap: 0;">
               <Eyebrow css="margin-bottom: 24px;">— {EXAMPLES.length} live examples</Eyebrow>
-              <Heading tag="h1" size="display" id="examples-title" css="margin-bottom: 28px;">
+              <Heading tag="h1" size="display" id="examples-title">
                 Use it here.
                 <br />
                 <em>Copy it there.</em>
               </Heading>
+            </Col>
+            <Col size={{ xs: 12, md: 5 }} css="gap: 0;">
               <Lead size="xl" css="margin-bottom: 32px;">
                 Every example runs on this page, and the code beside it is the file that runs.
                 They need the one-time setup from <Link href="/docs/getting-started">Getting Started</Link>.
@@ -47,8 +49,8 @@ export default function ExamplesPage() {
                 <ButtonLink href="/products">All products</ButtonLink>
               </div>
             </Col>
-            <Col size={{ xs: 12, lg: 4 }}>
-              <nav className="vl-cat-nav" aria-label="Examples">
+            <Col size={12}>
+              <nav className="vl-cat-nav is-grid" aria-label="Examples">
                 {EXAMPLES.map((e) => (
                   <a key={e.id} href={`#${e.id}`}>
                     <span>{e.title}</span>

@@ -113,7 +113,7 @@ export async function ProductPage({
             <span>{category.name}</span>
           </nav>
           <Row gap={{ xs: 40, lg: 64 }} css="align-items: flex-end;">
-            <Col size={{ xs: 12, lg: 7 }} css="gap: 0;">
+            <Col size={{ xs: 12, md: 7 }} css="gap: 0;">
               <Eyebrow css="margin-bottom: 24px;">
                 — {category.name} · {pkgLabel}
               </Eyebrow>
@@ -133,7 +133,7 @@ export async function ProductPage({
                 </ButtonLink>
               </div>
             </Col>
-            <Col size={{ xs: 12, lg: 5 }}>
+            <Col size={{ xs: 12, md: 5 }}>
               <Card variant="terminal" className="vl-spec">
                 <div className="vl-window-head">
                   <span className="dots" aria-hidden>
