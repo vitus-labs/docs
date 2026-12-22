@@ -1,0 +1,77 @@
+---
+title: Stop writing wrapper components for default props
+accent: wrapper components
+description: A component that only sets defaults shouldn't need a file, a type and a ref. Chain them, extend them, and keep the original untouched.
+date: 2026-12-22
+topic: guides
+mark: attrs
+figure: 'a + b + c'
+order: 15
+cta: { label: Learn Attrs, href: /docs/attrs }
+---
+
+Somewhere in your code there is a component like this:
+
+```tsx nocheck
+export const SubmitButton = ({ children = 'Save', type = 'submit', ...props }: ButtonProps) => (
+  <Button type={type} variant="primary" {...props}>
+    {children}
+  </Button>
+)
+```
+
+It does nothing except set three defaults. It still needs a type, somebody has to remember where `{...props}` goes, and the next one is a wrapper around this wrapper.
+
+[Attrs](/products/attrs) makes "the same component with other defaults" one expression:
+
+```tsx
+import { attrs } from '@vitus-labs/attrs'
+import { Element } from '@vitus-labs/elements'
+
+export const Bar = attrs({ name: 'Bar', component: Element }).attrs({
+  block: true,
+  contentDirection: 'inline',
+  contentAlignX: 'spaceBetween',
+})
+
+export const PageHeader = Bar.attrs({ tag: 'header' })
+```
+
+`PageHeader` is a `Bar`, which is an `Element`. Each step returns a new component. `Bar` stays what it was.
+
+## The order is one sentence
+
+Defaults first, later defaults win over earlier ones, and what you pass wins over everything.
+
+```tsx nocheck
+<PageHeader contentAlignX="left" /> // your value, not the default
+<PageHeader tag={undefined} /> // still a header: undefined doesn't count
+<PageHeader tag={null} /> // null does, because you wrote it on purpose
+```
+
+That second line fixes a small, common bug. With `{...props}`, passing `undefined` by accident erases the default.
+
+## Defaults that depend on props
+
+Give it a function and it receives the props:
+
+```tsx
+import { attrs } from '@vitus-labs/attrs'
+import { Text } from '@vitus-labs/elements'
+
+export const Heading = attrs({ name: 'Heading', component: Text }).attrs<{
+  level?: 1 | 2 | 3
+}>(({ level = 2 }) => ({ tag: `h${level}` as const }), { filter: ['level'] })
+```
+
+`<Heading level={3}>` renders an `h3`. The `filter` keeps `level` from ending up in your HTML.
+
+## Two more things the chain can carry
+
+`.statics()` puts data on the component, available as `Heading.meta`. `.compose()` adds higher-order components by name, so a later step can replace or remove one. Both come out of the same chain and stay typed.
+
+## Is it worth a package?
+
+For two wrappers, no. Write the function.
+
+It starts to matter when you have a family: a base, a row, a card row, a card row that is a link. With functions, each layer adds a render, a type and a chance to drop a ref. With a chain the number of layers stays the same, however many steps you add. Give a step its own name with `.config({ name: 'PageHeader' })`, and React DevTools shows it.

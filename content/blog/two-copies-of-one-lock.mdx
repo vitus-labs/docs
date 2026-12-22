@@ -1,0 +1,60 @@
+---
+title: Two copies of a scroll lock, and a page that scrolls
+accent: a page that scrolls
+description: Close a drawer under an open modal and the page behind starts moving. The bug was two correct counters, and the fix is one line of JavaScript.
+date: 2026-12-22
+topic: interface
+mark: hooks
+figure: '1 + 1 = 1'
+order: 44
+cta: { label: See the scroll lock hook, href: "/docs/hooks/dom#usescrolllock" }
+---
+
+Here is a bug you can only make by being careful.
+
+You open a drawer. The page behind it must not scroll, so the drawer sets `overflow: hidden` on the body. From the drawer you open a modal. It locks the page, too. Then the drawer closes, while the modal is still open, and the page behind the modal scrolls.
+
+## The counter that wasn't enough
+
+The first version of any scroll lock saves the old value and puts it back:
+
+```ts nocheck
+const before = document.body.style.overflow
+document.body.style.overflow = 'hidden'
+// later
+document.body.style.overflow = before
+```
+
+With two locks, closing the lower one first unlocks everything. So you add a counter: only the last one to leave turns off the light. We had that counter.
+
+We had it twice. The hooks package has a `useScrollLock`, and the Overlay in the elements package has its own, because those two packages don't depend on each other. In our story, the drawer used one and the modal used the other. Each counted to one. Each was correct.
+
+## Two copies are normal
+
+You could say: then share the module. That fixes our case and leaves the general one. Two versions of a package in one app is an ordinary Tuesday for npm. A bundler can duplicate a module without telling you. Any state that lives in a module lives once *per copy*.
+
+But there's only one `document.body`. State about the page has to live where there is one of it:
+
+```ts
+type Lock = { count: number; overflow: string }
+
+const store = globalThis as unknown as Record<symbol, Lock | undefined>
+const KEY = Symbol.for('my-app.scroll-lock')
+
+export const lock: Lock = (store[KEY] ??= { count: 0, overflow: '' })
+```
+
+`Symbol.for` gives everyone who asks with the same name the same symbol. Whichever copy loads first creates the object, and the others find it. Now there's one counter, no matter how many copies are counting.
+
+## Where else this bites
+
+The question to ask is: is there one of this per page, or one per module?
+
+- **Focus traps.** With two open, only the top one may react to Tab. Ours share a stack the same way.
+- **Escape.** One key press should close one thing.
+- **Announcements** for screen readers, if two parts write into the same region.
+- **Ids** that must be unique in the document. React's `useId` handles those.
+
+It isn't a place for ordinary app state. A global is a promise to every version of your code, so keep it to a counter or a list, and give it a name that nobody else will pick.
+
+If you want to check your own app: open two layers that lock the page, close the *lower* one first, and try to scroll.

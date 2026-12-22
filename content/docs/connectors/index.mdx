@@ -169,13 +169,13 @@ init({ css: engineCss, styled: engineStyled, provider: engineProvider })
 | Connector | Platform | Size (gzipped) | When to Use |
 |-----------|----------|----------------|-------------|
 | **connector-styler** | Web | ~7.1 KB (engine) + ~0.2 KB (adapter) | New projects; built-in engine, no external dep |
-| **connector-styled-components** | Web | ~17.9 KB (engine) + ~0.2 KB (adapter) | Existing styled-components codebase |
-| **connector-emotion** | Web | ~16.6 KB (engine) + ~0.7 KB (adapter) | Existing Emotion codebase |
+| **connector-styled-components** | Web | ~13.5 KB (engine) + ~0.2 KB (adapter) | Existing styled-components codebase |
+| **connector-emotion** | Web | ~11.7 KB (engine) + ~0.7 KB (adapter) | Existing Emotion codebase |
 | **[connector-native](/docs/connectors/native)** | React Native | ~2 KB | React Native applications |
 
 Sizes are minified + gzipped with React external. Engine figures for styled-components / Emotion (`@emotion/react` + `@emotion/styled`) are the same snapshot used on the [styler page](/docs/styler#bundle-size).
 
-Per-scenario `ops/sec` numbers comparing all three engines via the in-repo bench live on the [styler page](/docs/styler#competitive-bench-render-to-string--csr).
+How fast the three engines render a page is on the [styler page](/docs/styler#rendering).
 
 ### Web Connector Compatibility
 

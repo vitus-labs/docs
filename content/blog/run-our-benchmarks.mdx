@@ -1,0 +1,62 @@
+---
+title: We measured our benchmarks again, and lost some
+accent: lost some
+description: Our README said 2.5 times smaller. The fair number is 1.9. What was wrong with the test, how we measure now, and how to check any benchmark.
+date: 2026-12-22
+topic: engineering
+mark: styler
+figure: '2.5 → 1.9'
+order: 51
+cta: { label: See Styler, href: /products/styler }
+---
+
+Before we wrote about speed on this blog, we ran our own benchmarks again and tried to break them. It worked. Some of the numbers we had been showing were too good.
+
+## What was wrong
+
+**We measured development builds.** styled-components and Emotion ship long warnings and extra checks for developers, which disappear in production. Our test left them in. So the others looked bigger and slower than they are for your users.
+
+**We created too many style sheets.** For server rendering, styled-components wants one sheet per page. Our test made one for every element. That's not how anybody uses it.
+
+Neither was on purpose. We didn't notice either, because the result looked good. That is how it goes with benchmarks. When a result looks wrong, you look for the mistake. When it looks good, you publish it.
+
+## The corrected numbers
+
+| Styler is… | We said | Fair |
+| --- | --- | --- |
+| smaller than styled-components | 2.5× | 1.9× |
+| smaller than Emotion | 2.4× | 1.7× |
+| faster on the server than styled-components | up to 3.4× | 3.4×, on a whole page |
+| faster on the server than Emotion, one component | up to 2.1× | about 1.5× |
+| faster in the browser | a tie | a tie, with one exception |
+
+<BundleSize />
+
+The exception: when many different components appear for the first time, Styler and Emotion are about three times as fast as styled-components.
+
+The server number came out almost the same, and that was luck. One mistake worked in our favour. The other, development mode, slowed everybody down and hid part of the difference. Two wrongs happened to make a right.
+
+goober is the smallest by far, and we aren't close. It also does less. If size is all you care about, use goober.
+
+The server numbers got a new test: a whole page instead of one component, because a page is what a server renders.
+
+<PageTime />
+
+On a whole page, Emotion comes out slower than styled-components. On a single component, it's faster. Both are true, and that's a good reason not to trust a single number.
+
+## How we measure now
+
+1. **Production mode**, like your users have it.
+2. **Each library the way its documentation says**, with one sheet per page where one is expected.
+3. **A floor.** We measure React without any styles too, so you see how much of the time is not about styling at all.
+4. **The same thing against itself.** We run one version twice. If the two results differ by three percent, a difference of three percent between two libraries means nothing.
+5. **Instructions, not just time.** A laptop is busy with other things. When we compare two versions of our own code, we also count the instructions the processor executes, because that barely depends on what else is running.
+
+## Questions for any benchmark, including ours
+
+- Who wrote it, and what do they sell?
+- Is it a production build?
+- What does "2× faster" mean in milliseconds? Twice as fast as nothing is nothing.
+- Is there a row where they lose?
+
+The scripts are [in the repository](https://github.com/vitus-labs/ui-system/tree/main/packages/styler/benchmarks): `bun run bench:page` renders the page, `bun run bench:size` measures the download. If you find a mistake in the way we use another library, [open an issue](https://github.com/vitus-labs/ui-system/issues), and we'll measure again and change this page.

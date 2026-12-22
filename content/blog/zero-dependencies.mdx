@@ -1,0 +1,52 @@
+---
+title: 15 packages, zero third-party dependencies
+accent: zero third-party dependencies
+description: None of our packages brings another library along. Why we removed the last outside dependency, what we wrote instead, and what we keep testing.
+date: 2026-12-22
+topic: engineering
+mark: core
+figure: '{ }'
+order: 54
+cta: { label: Get started, href: /docs/getting-started }
+---
+
+Install a small UI library and look at your lockfile. There's the library, and there are the eleven things it brought along. Each has its own maintainer, its own release schedule and its own bad day.
+
+Ours bring nothing along. The `dependencies` list is empty in all 15.
+
+## The last one
+
+For a long time there was one exception, `react-is`. It's tiny, it's made by the React team, and it answers a simple question: is this value something React can render? We used it in two small functions.
+
+It also had a practical flaw. `react-is` has to match your version of React. With one version in our packages and another in your app, it can give the wrong answer, and then a component doesn't render and nothing says why.
+
+So we wrote the check ourselves. It is a short list of the element types React knows.
+
+## Isn't that worse?
+
+It can be. Copying code to be "dependency-free" means you own its bugs. React will add a new element type one day, and our list won't have it.
+
+That is why the list has a test. It compares our answer with React's own exports and with `react-is`, which is still there, as a development tool. When React learns something new, our build turns red before your app does. It already paid off: our check accepts `<Activity>`, which `react-is` doesn't recognise.
+
+That's the deal we would recommend: if you replace a dependency, keep it around as a judge.
+
+## What we didn't replace
+
+Peer dependencies are still there, on purpose. React is one. So is the CSS engine you connect. Those are your choices, and you should have exactly one copy of each.
+
+And our own tools are full of dependencies: the bundler, the test runner, the linter. They run on our computers and never reach yours.
+
+## What it gives you
+
+- **Shorter audits.** A security warning in your project isn't there because of us.
+- **No version fights.** We can't disagree with another library about which `lodash` you should have.
+- **Less to download.** You only get code that one of the packages uses.
+
+## Check any library
+
+```bash
+npm view @vitus-labs/styler dependencies
+npm view some-other-library dependencies
+```
+
+An empty answer means none. If the list is long, that isn't bad in itself. But every line is somebody you're trusting, so it's worth knowing their names.

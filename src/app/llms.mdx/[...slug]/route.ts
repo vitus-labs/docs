@@ -1,4 +1,5 @@
 import { notFound } from 'next/navigation'
+import { getPost, getPosts } from '@/lib/blog'
 import { getLLMText, markdownSlug } from '@/lib/llm'
 import { source } from '@/lib/source'
 
@@ -12,7 +13,8 @@ export async function GET(
 ) {
   const slug = [...(await params).slug]
   slug[slug.length - 1] = slug[slug.length - 1].replace(/\.md$/, '')
-  const page = source.getPage(slug[0] === 'index' && slug.length === 1 ? [] : slug)
+  const page =
+    slug[0] === 'blog' ? getPost(slug[1]) : source.getPage(slug[0] === 'index' && slug.length === 1 ? [] : slug)
   if (!page) notFound()
 
   return new Response(await getLLMText(page), {
@@ -21,5 +23,8 @@ export async function GET(
 }
 
 export function generateStaticParams() {
-  return source.getPages().map((page) => ({ slug: markdownSlug(page.slugs) }))
+  return [
+    ...source.getPages().map((page) => ({ slug: markdownSlug(page.slugs) })),
+    ...getPosts().map((post) => ({ slug: ['blog', `${post.slug}.md`] })),
+  ]
 }

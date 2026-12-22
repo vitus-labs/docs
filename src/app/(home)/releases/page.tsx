@@ -1,13 +1,14 @@
 import { Markdown } from 'fumadocs-core/content/md'
 import type { Metadata } from 'next'
+import { ogImage, pageMeta } from '@/lib/meta'
 import { dropRelativeLinks, getReleases } from '@/lib/releases'
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMeta({
   title: 'Releases',
-  description:
-    'Every Vitus Labs UI-system release — all 15 packages ship together at one version.',
-  alternates: { canonical: '/releases' },
-}
+  description: 'Every Vitus Labs UI-system release — all 15 packages ship together at one version.',
+  path: '/releases',
+  image: ogImage('releases'),
+})
 
 const GITHUB_RELEASES = 'https://github.com/vitus-labs/ui-system/releases'
 

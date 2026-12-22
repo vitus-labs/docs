@@ -19,7 +19,7 @@
   },
   "stats": [
     { "value": "{{stylerKb}} KB", "label": "min+gz, React external" },
-    { "value": "2.0–3.4×", "label": "SSR renders vs styled-components" },
+    { "value": "3.4×", "label": "faster server page than styled-components" },
     { "value": "0", "label": "style collectors to set up for SSR" }
   ],
   "why": {
@@ -194,7 +194,7 @@
     },
     {
       "q": "What does the {{stylerKb}} KB cover?",
-      "a": "The full API, minified and gzipped, with React externalized: the same basis as the styled-components (17.89 KB) and Emotion (16.59 KB) figures in the package's comparison table."
+      "a": "The full API, minified and gzipped, with React externalized: the same basis as the styled-components (13.45 KB) and Emotion (11.67 KB) figures in the package's comparison table."
     },
     {
       "q": "Can two different CSS strings get the same class?",
@@ -209,8 +209,8 @@
   },
   "sources": [
     { "claim": "Bundle size {{stylerKb}} KB min+gz (facts.stylerKb is parsed from this README headline)", "path": "npm:@vitus-labs/styler/README.md", "match": "KB** gzipped" },
-    { "claim": "Size basis: full API, minified + gzipped, React externalized; styled-components 17.89 KB, Emotion 16.59 KB", "path": "npm:@vitus-labs/styler/README.md", "match": "Bundle sizes are the full API minified + gzipped with React externalized" },
-    { "claim": "SSR throughput 2.0–3.4× styled-components; client mount/update a statistical tie (author benchmark)", "path": "npm:@vitus-labs/styler/README.md", "match": "styler leads SSR by **2.0–3.4× over styled-components**" },
+    { "claim": "Size basis: full API, minified + gzipped, React externalized; styled-components 13.45 KB, Emotion 11.67 KB", "path": "site:content/benchmarks.json", "match": "\"styledComponents\": 13.45" },
+    { "claim": "One page of 1,000 elements: styler 0.49 ms, styled-components 1.69 ms (3.4×); client mount/update a tie (author benchmark)", "path": "site:content/benchmarks.json", "match": "\"styledComponents\": 1.69" },
     { "claim": "Benchmark harness that produced the SSR/CSR numbers", "path": "ui-system:packages/styler/benchmarks/css-perf.bench.tsx" },
     { "claim": "Static templates resolved once at creation; class, rules and <style> element cached", "path": "npm:@vitus-labs/styler/README.md", "match": "resolved **once at component creation time**" },
     { "claim": "SSR: each component emits <style href precedence='medium'>", "path": "ui-system:packages/styler/src/styled.ts", "match": "precedence: 'medium'" },

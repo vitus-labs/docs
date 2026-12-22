@@ -1,0 +1,58 @@
+---
+title: Meet the React UI system you can take apart
+accent: you can take apart
+description: 15 small packages for styling, layout, motion and hooks. Use one of them, or use them all. A short tour of Vitus Labs.
+date: 2026-12-22
+topic: news
+mark: ui-system
+order: 1
+cta: { label: See every product, href: /products }
+---
+
+Most UI kits ask you to decide on day one: their buttons, their theme, their CSS engine, all of it. Two years later you want to change one of those, and you find out they were never separate things.
+
+Vitus Labs starts from the other end. It is 15 packages that each do one job and connect through one small core. You can use the grid without the buttons, the animations without the theme, and you can swap the CSS engine under all of them without touching a component.
+
+## What you can do with it
+
+Here is a whole button system. Three looks, three sizes, typed props, one definition:
+
+<Demo id="button-system">Click any of the nine. They come from one component.</Demo>
+
+There is no `if (variant === …)` in there. Each look is a plain object, and TypeScript knows which names exist. That part is called [Rocketstyle](/products/rocketstyle), and it is the package people usually stay for.
+
+The rest fills in what an interface needs around it:
+
+- [Styler](/products/styler) turns CSS into class names. It has the API you know from styled-components, in 7 KB.
+- [Elements](/products/elements) gives you `Element`, `Text`, `List`, `Overlay` and `Portal`, the shapes every component is made of.
+- [Unistyle](/products/unistyle) makes any CSS property responsive with an array or an object.
+- [Coolgrid](/products/coolgrid) is the 12-column grid.
+- [Kinetic](/products/kinetic) animates things in, out and around, on plain CSS transitions.
+- [Hooks](/products/hooks) has 36 hooks, from focus traps to debounced values.
+
+## Why the parts stay apart
+
+No component imports a CSS engine. They all ask the core for `css` and `styled`, and you tell the core once which engine answers:
+
+```tsx title="src/init.ts"
+import { init } from '@vitus-labs/core'
+import * as connector from '@vitus-labs/connector-styler'
+
+init({ ...connector, component: 'div', textComponent: 'span' })
+```
+
+There are connectors for our own engine, styled-components, Emotion and React Native. If your app already runs on one of those, you keep it. Your components don't know the difference.
+
+The packages don't bring other libraries along either. None of the 15 has a third-party runtime dependency.
+
+## Who it is for
+
+You will like it if you are building a design system, if you have more than a few components with variants, or if the same components should run on the web and in React Native.
+
+It is not a set of finished components with a look of its own. You bring the look. It needs React 19. And if you want styles that are fully extracted at build time, a tool like vanilla-extract fits better. We keep [a page about when to pick something else](/docs/why#when-not-to-use-it), because a wrong choice helps nobody.
+
+## Start small
+
+Pick the one thing that annoys you this week. A list that jumps, a button with too many conditions, a modal that loses the keyboard. Each has [a live example with its full source](/examples), and each package installs on its own.
+
+This site uses the same packages, so this page is also a demo.

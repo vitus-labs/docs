@@ -3,6 +3,7 @@ import type { Metadata, Viewport } from 'next'
 import { Geist, Geist_Mono } from 'next/font/google'
 import type { ReactNode } from 'react'
 import { facts } from '@/lib/facts'
+import { pageMeta, SITE_URL } from '@/lib/meta'
 // Note: the ui-system engine is NOT initialised here. @vitus-labs/core calls
 // createContext at module scope, which doesn't exist in the react-server
 // graph. Every src/ui module imports './init' instead (client + SSR graphs).
@@ -23,17 +24,23 @@ const geistMono = Geist_Mono({
   display: 'swap',
 })
 
-const STATS_LINE = `${facts.packages} packages · ${facts.stylerKb} KB CSS-in-JS engine · ${facts.hooks} hooks · ${facts.presets} motion presets`
-
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://vitus-labs.com'
+// The home page, and the fallback for pages that set nothing themselves.
+const home = pageMeta({
+  title: 'Vitus Labs — Composable React engine',
+  absoluteTitle: true,
+  description: `A modular React ecosystem — ${facts.packages} packages, a ${facts.stylerKb} KB CSS-in-JS engine, ${facts.cssProps}+ CSS prop descriptors, ${facts.hooks} hooks and ${facts.presets} motion presets. Build, style, and ship React apps faster.`,
+  path: '/',
+})
 
 export const metadata: Metadata = {
+  ...home,
+  // Each page names its own canonical URL.
+  alternates: undefined,
   metadataBase: new URL(SITE_URL),
   title: {
     template: '%s | Vitus Labs',
     default: 'Vitus Labs — Composable React engine',
   },
-  description: `A modular React ecosystem — ${facts.packages} packages, a ${facts.stylerKb} KB CSS-in-JS engine, ${facts.cssProps}+ CSS prop descriptors, ${facts.hooks} hooks and ${facts.presets} motion presets. Build, style, and ship React apps faster.`,
   applicationName: 'Vitus Labs',
   authors: [{ name: 'Vít Bokisch', url: 'https://github.com/vitus-labs' }],
   keywords: [
@@ -52,20 +59,6 @@ export const metadata: Metadata = {
     'kinetic',
   ],
   category: 'technology',
-  openGraph: {
-    type: 'website',
-    locale: 'en_US',
-    url: SITE_URL,
-    siteName: 'Vitus Labs',
-    title: 'Vitus Labs — Composable React engine',
-    description: `${STATS_LINE}. One ecosystem, zero glue code.`,
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: 'Vitus Labs — Composable React engine',
-    description: `${STATS_LINE}.`,
-    creator: '@vitus_labs',
-  },
   robots: {
     index: true,
     follow: true,

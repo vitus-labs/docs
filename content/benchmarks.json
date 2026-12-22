@@ -1,0 +1,21 @@
+{
+  "measured": "2026-12-22",
+  "machine": "Apple M3 Max",
+  "node": "26.1.0",
+  "react": "19.3.1",
+  "versions": { "styler": "2.10.0", "styled-components": "6.7.0", "emotion": "11.14" },
+  "page": {
+    "what": "One page of 1,000 elements from 40 styled components, rendered with renderToString in production mode. Median milliseconds.",
+    "plainReact": 0.34,
+    "styler": 0.49,
+    "styledComponents": 1.69,
+    "emotion": 1.96
+  },
+  "sizeKb": {
+    "what": "Everything each library exports, minified and gzipped, production build, React not included.",
+    "styler": 7.04,
+    "goober": 1.29,
+    "emotion": 11.67,
+    "styledComponents": 13.45
+  }
+}

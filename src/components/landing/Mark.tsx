@@ -1,3 +1,6 @@
+import { GlyphShapes } from '@/components/brand/Glyph'
+import { MARK } from '@/lib/brand'
+
 type MarkVariant = 'solid' | 'outline' | 'minimal'
 
 type Props = {
@@ -63,9 +66,7 @@ export function Mark({
       className={className}
       aria-hidden
     >
-      <path d="M8 18 L92 18 L74 44 L26 44 Z" fill={color} />
-      <path d="M26 50 L74 50 L60 72 L40 72 Z" fill={color} />
-      <path d="M40 78 L60 78 L50 94 Z" fill={accent} />
+      <GlyphShapes glyph={MARK} fg={color} accent={accent} />
     </svg>
   )
 }

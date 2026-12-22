@@ -1,0 +1,133 @@
+---
+title: A design system in an afternoon
+accent: in an afternoon
+description: Tokens, one provider, one shared factory, then a button and a card. The six files that turn a pile of components into a system.
+date: 2026-12-22
+topic: guides
+mark: rocketstyle
+figure: '6 files'
+order: 11
+cta: { label: Follow the full guide, href: /docs/guides/building-a-design-system }
+---
+
+A design system sounds like a quarter of work and a Figma file with 90 pages. The useful core of one is smaller: names for your colours and spaces, and components that only use those names. You can have that by dinner.
+
+Here are the six files, in five steps.
+
+## 1. Pick the engine
+
+```ts title="src/ui/init.ts"
+import * as connector from '@vitus-labs/connector-styler'
+import { init } from '@vitus-labs/core'
+
+init({ ...connector, component: 'div', textComponent: 'span' })
+```
+
+Every component file imports this one, so it doesn't matter which loads first.
+
+## 2. Write down the names
+
+The theme is a plain object. `rootSize` and `breakpoints` have a meaning to us; the rest is your vocabulary.
+
+```ts title="src/ui/theme.ts"
+export const theme = {
+  rootSize: 16,
+  breakpoints: { xs: 0, sm: 576, md: 768, lg: 992, xl: 1200 },
+  space: { sm: 8, md: 16, lg: 24 },
+  radius: { md: 8, lg: 14 },
+  color: {
+    ink: '#111827',
+    paper: '#ffffff',
+    line: '#e5e7eb',
+    brand: '#2563eb',
+    danger: '#dc2626',
+  },
+} as const
+
+type Theme = typeof theme
+
+declare module '@vitus-labs/rocketstyle' {
+  interface ThemeDefault extends Theme {}
+}
+```
+
+The last lines tell TypeScript about your names, so your editor [can finish them for you](/blog/typed-theme).
+
+Resist naming thirty greys now. Start with the ones on your most used screen. A colour earns its name the second time you need it.
+
+## 3. Provide it
+
+```tsx title="src/ui/Provider.tsx"
+import './init'
+import { Provider } from '@vitus-labs/rocketstyle'
+import { Provider as UnistyleProvider } from '@vitus-labs/unistyle'
+import type { ReactNode } from 'react'
+import { theme } from './theme'
+
+export const UIProvider = ({ children }: { children: ReactNode }) => (
+  <Provider provider={UnistyleProvider} theme={theme} mode="light">
+    {children}
+  </Provider>
+)
+```
+
+## 4. Make the factory
+
+This is the file that makes it a system. Every component starts from it, so they all share the same groups of props and the same way of turning a theme into CSS.
+
+```ts title="src/ui/rocket.ts"
+import { rocketstyle } from '@vitus-labs/rocketstyle'
+import { makeItResponsive, styles } from '@vitus-labs/unistyle'
+
+export const rs = rocketstyle({ useBooleans: true })
+
+export const themeToCss = (css: any) => css`
+  ${({ $rocketstyle }: any) => makeItResponsive({ theme: $rocketstyle, styles, css })};
+`
+```
+
+With `useBooleans` people can write `<Button primary lg>` as well as `<Button state="primary" size="lg">`. It's on by default; set it to `false` if you want one way only.
+
+## 5. Build two components
+
+```tsx title="src/ui/Button.tsx"
+import './init'
+import { Element } from '@vitus-labs/elements'
+import { rs, themeToCss } from './rocket'
+
+export const Button = rs({ name: 'Button', component: Element })
+  .attrs({ tag: 'button', type: 'button', contentAlignX: 'center' })
+  .theme((t) => ({ borderRadius: t.radius.md, fontWeight: 600, cursor: 'pointer' }))
+  .states((t) => ({
+    primary: { backgroundColor: t.color.brand, color: t.color.paper },
+    danger: { backgroundColor: t.color.danger, color: t.color.paper },
+  }))
+  .sizes((t) => ({
+    md: { fontSize: 15, paddingX: t.space.md, paddingY: t.space.sm },
+    lg: { fontSize: 17, paddingX: t.space.lg, paddingY: t.space.md },
+  }))
+  .styles(themeToCss)
+```
+
+```tsx title="src/ui/Card.tsx"
+import './init'
+import { Element } from '@vitus-labs/elements'
+import { rs, themeToCss } from './rocket'
+
+export const Card = rs({ name: 'Card', component: Element })
+  .attrs({ tag: 'article', block: true })
+  .theme((t) => ({
+    padding: { xs: t.space.md, md: t.space.lg },
+    border: `1px solid ${t.color.line}`,
+    borderRadius: t.radius.lg,
+  }))
+  .styles(themeToCss)
+```
+
+Look at what is missing: hex codes. A component can only say `t.color.brand`, and there is one place that decides what brand means. That is the whole trick of a design system.
+
+## What to do tomorrow
+
+Replace the buttons on one screen. Not on all of them. You will find a look you forgot, add a line for it, and the second screen will go faster than the first.
+
+When the names feel stable, [generate the Storybook from them](/blog/stories-that-write-themselves). The full guide adds hover states, dark mode and typed exports.

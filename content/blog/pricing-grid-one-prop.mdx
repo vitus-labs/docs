@@ -1,0 +1,90 @@
+---
+title: Three pricing cards, one responsive prop
+accent: one responsive prop
+description: Stacked on a phone, three across on a laptop. Build the most common layout on the web with a 12-column grid and a single line of responsive code.
+date: 2026-12-22
+topic: guides
+mark: coolgrid
+figure: '1 → 3'
+order: 14
+cta: { label: Learn Coolgrid, href: /docs/coolgrid }
+---
+
+Three cards in a row, and one under the other on a phone. Every product page has this layout, and everybody has written it a few times too often.
+
+## One prop decides
+
+Here it is with one responsive prop:
+
+<Demo id="pricing-cards">Make the window narrow to see the cards stack.</Demo>
+
+The part that does the layout is this:
+
+```tsx
+import { Col, Container, Row } from '@vitus-labs/coolgrid'
+
+const plans = ['Hobby', 'Team', 'Studio']
+
+export const Pricing = () => (
+  <Container columns={12} gap={16} width="100%">
+    <Row>
+      {plans.map((plan) => (
+        <Col key={plan} size={{ xs: 12, sm: 4 }}>
+          {plan}
+        </Col>
+      ))}
+    </Row>
+  </Container>
+)
+```
+
+Read `size` out loud: twelve of twelve columns on the smallest screen, four of twelve from `sm`. That is the whole responsive code.
+
+## Set it once, higher up
+
+When every column has the same size, say it on the container instead. Rows and columns inherit from above, and any level can override:
+
+```tsx
+import { Col, Container, Row } from '@vitus-labs/coolgrid'
+
+const products = ['Lamp', 'Chair', 'Desk', 'Shelf']
+
+export const Shop = () => (
+  <Container columns={12} gap={16} width="100%" size={{ xs: 12, sm: 6, lg: 3 }}>
+    <Row>
+      {products.map((name) => (
+        <Col key={name}>{name}</Col>
+      ))}
+    </Row>
+  </Container>
+)
+```
+
+One, two, then four across. The columns don't say anything about it.
+
+## Hide a column
+
+A size of `0` removes the column at that width. That's a sidebar that isn't there on phones:
+
+```tsx
+import { Col, Row } from '@vitus-labs/coolgrid'
+
+export const Layout = () => (
+  <Row columns={12}>
+    <Col size={{ xs: 0, md: 3 }}>Sidebar</Col>
+    <Col size={{ xs: 12, md: 9 }}>Content</Col>
+  </Row>
+)
+```
+
+## Shouldn't I use CSS grid?
+
+Often, yes. If the layout is two-dimensional, or if "as many as fit" is good enough, `grid-template-columns: repeat(auto-fill, minmax(240px, 1fr))` is one line and needs no library.
+
+A column grid earns its place when a designer works in twelfths, when columns have different widths at different sizes, or when the same layout has to run in React Native, where CSS grid doesn't exist. Coolgrid measures the row there and gives each column a width in pixels. The layout code is the same. Text goes inside a `Text` component there.
+
+<Note>
+
+Without `columns` on the container, on the row or in the theme, `size` has nothing to divide by and the columns fall back to automatic width. Coolgrid exports a default `theme` with 12 columns if you'd rather set it in the provider.
+
+</Note>

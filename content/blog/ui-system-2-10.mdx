@@ -1,0 +1,66 @@
+---
+title: "2.10: every CSS property, lists that slide, real springs"
+accent: real springs
+description: Version 2.10 adds 208 CSS properties to themes, slides list items to their new place, brings springs without JavaScript and fixes Tab in Safari.
+date: 2026-12-22
+topic: news
+mark: ui-system
+figure: '2.10'
+order: 2
+cta: { label: Read the full changelog, href: /releases }
+---
+
+Version 2.10 of the UI system is out. All 15 packages move together, so upgrading is one version number. Here is what you get.
+
+## Lists slide instead of jumping
+
+Remove a row from a list and the rows under it jump up. It takes one frame, and it always looks like a mistake. In 2.10 they slide:
+
+<Demo id="sliding-list">Shuffle it, or tick something off.</Demo>
+
+If you already use `kinetic(…).group()`, you have this after the upgrade. No code to change. To set the timing, pass `move`; to go back to jumping, pass `false`:
+
+```tsx
+import { fade, kinetic } from '@vitus-labs/kinetic'
+
+const Slow = kinetic('ul').preset(fade).group({ move: '500ms ease-out' })
+const Jumpy = kinetic('ul').preset(fade).group({ move: false })
+```
+
+[How it works, and what it does when you interrupt it](/blog/lists-that-slide).
+
+## Springs the browser runs
+
+`spring()` turns a damped spring into a CSS easing. The browser plays it, so there is no JavaScript running on each frame. `withSpring()` puts one on any preset:
+
+```tsx
+import { kinetic } from '@vitus-labs/kinetic'
+import { fadeUp, withSpring } from '@vitus-labs/kinetic-presets'
+
+const Card = kinetic('div').preset(withSpring(fadeUp, { bounce: 0.5 }))
+```
+
+[Race one against ease-out](/blog/real-springs-in-css).
+
+## Every standard CSS property has a theme key
+
+Unistyle gained 208 properties, among them `scrollMarginTop`, `maskImage`, `strokeWidth`, `anchorName`, `viewTransitionName` and `cornerShape`. If CSS has it, your theme can say it, and it can be responsive.
+
+Two fixes came with it. `backgroundImage` accepts gradients now (they used to be wrapped in `url()` and dropped by the browser). And a specific property always beats its shorthand, whatever order you write them in: `fontSize` wins over `font`.
+
+## Tab stays in the dialog in Safari
+
+By default, Safari skips buttons and links when you press Tab. Our focus trap didn't expect that, so in Safari every second Tab left the dialog. Now Tab and Shift+Tab reach everything inside it. [The longer story](/blog/safari-tab-focus-trap) is worth reading if you have written a focus trap yourself.
+
+## Smaller if you use one preset
+
+Importing a single animation preset adds 0.3 KB to your bundle. Before, one import pulled in all 122.
+
+## Before you upgrade
+
+Nothing breaks, but two things look different:
+
+- Presets that move now land softly instead of stopping on `ease-out`. The durations are the same.
+- The bouncy presets (`springIn`, `popIn`, the `bounceIn…` family) are real springs. They take 0.5 to 0.7 seconds to settle, so `onAfterEnter` fires a little later than before.
+
+If your versions start with `^2`, an ordinary `npm update` or `bun update` brings it in. Then open the page with your longest list and delete something.

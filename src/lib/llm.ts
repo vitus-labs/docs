@@ -1,10 +1,10 @@
 import type { InferPageType } from 'fumadocs-core/source'
+import type { Post } from '@/lib/blog'
+import { SITE_URL } from '@/lib/meta'
 import type { source } from '@/lib/source'
 
 type Page = InferPageType<typeof source>
 
-export const SITE_URL =
-  process.env.NEXT_PUBLIC_SITE_URL ?? 'https://vitus-labs.com'
 export const GITHUB_DOCS = 'https://github.com/vitus-labs/docs'
 
 /**
@@ -21,10 +21,12 @@ export const markdownSlug = (slugs: string[]): string[] => {
 export const markdownUrl = (page: Page): string =>
   `/llms.mdx/${markdownSlug(page.slugs).join('/')}`
 
+export const blogMarkdownUrl = (slug: string) => `/llms.mdx/blog/${slug}.md`
+
 export const githubSourceUrl = (page: Page): string =>
   `${GITHUB_DOCS}/blob/main/content/docs/${page.path}`
 
-export async function getLLMText(page: Page): Promise<string> {
+export async function getLLMText(page: Page | Post): Promise<string> {
   const processed = await page.data.getText('processed')
   return `# ${page.data.title} (${SITE_URL}${page.url})
 

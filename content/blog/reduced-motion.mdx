@@ -1,0 +1,80 @@
+---
+title: Animations that know when to stop
+accent: know when to stop
+description: Some people get dizzy from moving interfaces, and their system tells you so. What to do with that setting, beyond switching everything off.
+date: 2026-12-22
+topic: motion
+mark: kinetic
+figure: '0 ms'
+order: 34
+cta: { label: Read about motion settings, href: "/docs/kinetic#accessibility" }
+---
+
+Every major operating system has a switch for less motion. On a Mac it's called "Reduce motion". People turn it on because large movements on a screen make them dizzy or sick. Your site can read it.
+
+Most sites that care do this:
+
+```css
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+```
+
+It's better than nothing. But if your code waits for the end of an animation, it now waits forever, because no animation means no `transitionend`. The dialog that should disappear after fading out stays on the page, invisible, on top of everything.
+
+## Skip the movement, keep the events
+
+With reduced motion, [Kinetic](/products/kinetic) goes straight to the end: the element is there, or it's gone. The callbacks still run, in the same order:
+
+```tsx
+import { kinetic, slideUp } from '@vitus-labs/kinetic'
+
+const Dialog = kinetic('div').preset(slideUp)
+
+export const Confirm = ({ open, onClosed }: { open: boolean; onClosed: () => void }) => (
+  <Dialog show={open} onAfterLeave={onClosed}>
+    Delete this project?
+  </Dialog>
+)
+```
+
+`onClosed` is called whether or not anything moved. There's nothing to configure, and no second code path to test. If someone flips the switch while something is moving, that finishes at once.
+
+## In your own code
+
+`useReducedMotion()` gives you the setting, and updates when it changes:
+
+```tsx
+import { useReducedMotion } from '@vitus-labs/hooks'
+import { useEffect, useRef } from 'react'
+
+export function Hero() {
+  const reduced = useReducedMotion()
+  const video = useRef<HTMLVideoElement>(null)
+
+  useEffect(() => {
+    if (reduced) video.current?.pause()
+    else video.current?.play().catch(() => {}) // the browser may say no
+  }, [reduced])
+
+  return <video ref={video} src="/intro.mp4" muted loop playsInline controls />
+}
+```
+
+Note what isn't there: `autoPlay`. The server can't know the setting, so the first render says `false`, and the hook corrects itself right after loading. An `autoPlay` in the HTML would have started the video by then, and removing the attribute doesn't stop it. For CSS animations that run on load, use the media query.
+
+## What counts as motion
+
+Reduced doesn't have to mean frozen. What makes people ill is movement across the screen: sliding panels, zoom, parallax, things that spin. A colour that changes on hover is fine. A short fade usually is too.
+
+A good order to check your own site:
+
+1. Anything that starts by itself, like autoplaying video or a carousel.
+2. Anything that covers a large part of the screen.
+3. Anything tied to scrolling.
+4. Everything else.
+
+You can test it without changing your computer: in Chrome's DevTools, open the Rendering panel and emulate `prefers-reduced-motion`. Then click through your app once. It takes two minutes, and you'll know if a dialog gets stuck.

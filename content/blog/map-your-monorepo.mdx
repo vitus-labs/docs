@@ -1,0 +1,48 @@
+---
+title: Draw your monorepo before you refactor it
+accent: before you refactor it
+description: One command maps which package depends on which, finds the cycles and tells you what breaks when you change one. For any workspace.
+date: 2026-12-22
+topic: guides
+mark: tools-atlas
+figure: 'a → b → a'
+order: 21
+cta: { label: Learn Atlas, href: /docs/tools-atlas }
+---
+
+"Can we split this package?" is easy to ask and hard to answer. The dependencies are spread over twenty `package.json` files, and the picture in your head is from last spring.
+
+Atlas draws the real one. Run it at the root of your repository:
+
+```bash
+npm i -D @vitus-labs/tools-atlas
+npx vl_atlas
+```
+
+It opens an interactive page with your packages and the lines between them, and writes a report next to it. It reads `packages/*` by default; pass `-w 'packages/*' 'apps/*'` if you keep apps next to them. It works in any workspace, whether you use our other packages or not. It needs Node 24.
+
+## Four questions it answers
+
+**What breaks if I change this?** For each package you see how many others depend on it, directly or through others. If `utils` has fourteen dependents, a "small cleanup" isn't one.
+
+**Why does the build order feel wrong?** Usually a cycle: A needs B, B needs C, C needs A. Atlas lists each cycle once. They are often a single import in the wrong direction, and cheap to fix once you can see them.
+
+**Which versions disagree?** If two packages ask for different versions of the same library, your users may download both. The report lists each library with the versions and who asks for them.
+
+**Where is the risk?** It reads the last 90 days of your git history. A package that changes often and has many dependents is a hotspot. That's the one that deserves better tests.
+
+## Read the score with care
+
+Every package gets a score from 0 to 100, with the reasons next to it. A cycle costs 20 points, a long dependency chain costs 10. Use it to compare packages with each other and to see a trend. As a target for a team, it would only teach people to please a script.
+
+## Put it where decisions happen
+
+The report is Markdown, so it fits into a pull request or a wiki. `--report json` gives you the same data for a script:
+
+```bash
+npx vl_atlas --no-open --report json
+```
+
+It also makes a good first file to hand to an AI assistant. "Here is how our packages depend on each other" saves it a lot of guessing.
+
+Before your next refactoring meeting, run it and put the picture on the screen. The discussion gets shorter.

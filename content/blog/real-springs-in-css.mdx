@@ -1,0 +1,63 @@
+---
+title: Real springs, and no JavaScript per frame
+accent: Real springs
+description: CSS can play a physical spring now. Race one against ease-out, set the bounce, and see why the browser should do the work.
+date: 2026-12-22
+topic: motion
+mark: kinetic
+figure: 'linear()'
+order: 31
+cta: { label: See the spring options, href: /docs/kinetic-presets/factories }
+---
+
+`ease-out` slows down and stops. Things in the real world overshoot a little and settle. The difference is small, and you can feel it:
+
+<Demo id="spring">Press Move, then try another bounce.</Demo>
+
+Springs used to mean JavaScript: calculate a position 60 times a second and write it into the page. It looks great until the page is busy. Then the animation is the first thing that stutters.
+
+## CSS learned to draw any curve
+
+The `linear()` easing takes a list of points and connects them. Give it enough points and it can follow any curve, including one that goes past the end and comes back:
+
+```css
+.card {
+  transition: transform 577ms linear(0, 0.0343, 0.1197, /* … */ 1);
+}
+```
+
+Nobody wants to write that list. So `spring()` calculates it, once, from the formula of a damped spring:
+
+```tsx
+import { createScale, spring } from '@vitus-labs/kinetic-presets'
+
+const { duration, easing } = spring({ bounce: 0.4 })
+
+export const pop = createScale({ from: 0.8, ...spring({ bounce: 0.5 }) })
+```
+
+You get a duration and an easing: two plain CSS values. They work in a preset, in a style sheet, anywhere a transition goes. While it plays, there is no JavaScript running.
+
+## Two numbers
+
+- **`bounce`** goes from `0`, no overshoot, to `0.9`, which is a rubber ball. Below `0.3` it feels like quality. Above `0.6` it feels like a game.
+- **`duration`** is the length of one swing, so how quick the spring feels. The returned duration is longer, because it runs until the spring has settled.
+
+To put a spring on a preset you already use:
+
+```tsx
+import { kinetic } from '@vitus-labs/kinetic'
+import { scaleIn, withSpring } from '@vitus-labs/kinetic-presets'
+
+export const Badge = kinetic('span').preset(withSpring(scaleIn, { bounce: 0.6 }))
+```
+
+It springs in and leaves normally. A bounce on the way out only makes people wait.
+
+## Where it stops
+
+A CSS transition starts from rest. If you interrupt a spring half way, the next one starts at the right place, but without the speed it had. For a card, nobody sees it. For something you throw with a finger, you want a library that tracks velocity in JavaScript.
+
+`linear()` works in Chrome and Edge since 113, Firefox since 112 and Safari since 17.2. When `spring()` runs in an older browser, it returns a simple curve with one overshoot instead.
+
+Put one on the smallest thing you have, a badge or a check mark. Big panels should land softly.

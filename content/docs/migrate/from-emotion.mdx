@@ -10,7 +10,7 @@ You can bring Vitus Labs into an Emotion codebase in two ways:
 | Your existing components | Unchanged (including `css` prop and object styles) | Rewritten to tagged templates where needed |
 | Vitus components (elements, rocketstyle, coolgrid, …) | Render through `@emotion/styled` | Render through `@vitus-labs/styler` |
 | SSR setup | Unchanged | Removed: React 19 `<style precedence>` handles it |
-| CSS engine in the bundle | `@emotion/react` + `@emotion/styled` (16.59 KB min+gz) | styler (7.05 KB min+gz) |
+| CSS engine in the bundle | `@emotion/react` + `@emotion/styled` (11.67 KB min+gz) | styler (7.04 KB min+gz) |
 
 Sizes are minified + gzipped with React external (from the [styler bundle-size table](/docs/styler#bundle-size)).
 

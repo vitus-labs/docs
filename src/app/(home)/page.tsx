@@ -4,6 +4,7 @@ import { Demo } from '@/components/landing/Demo'
 import { Ecosystem } from '@/components/landing/Ecosystem'
 import { Features } from '@/components/landing/Features'
 import { Footer } from '@/components/landing/Footer'
+import { FromTheBlog } from '@/components/landing/FromTheBlog'
 import { Hero } from '@/components/landing/Hero'
 import { Limits } from '@/components/landing/Limits'
 import { Motion } from '@/components/landing/Motion'
@@ -28,6 +29,7 @@ export default function HomePage() {
       <Features />
       <Ecosystem />
       <Limits />
+      <FromTheBlog />
       <Paths />
       <Footer />
     </div>

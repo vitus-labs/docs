@@ -1,0 +1,89 @@
+---
+title: CSS-in-JS in the Next.js App Router, without a registry
+accent: without a registry
+description: React 19 can carry your styles to the head by itself. What that removes from a Next.js setup, and the short files that remain.
+date: 2026-12-22
+topic: guides
+mark: styler
+figure: '<style>'
+order: 16
+cta: { label: Read the server rendering guide, href: /docs/guides/ssr-and-static-export }
+---
+
+If you have set up CSS-in-JS in the App Router, you have written a registry. A client component that creates a style sheet, hooks into `useServerInsertedHTML`, flushes the styles for each chunk and clears itself again. You copied it from the docs, and nobody on the team wants to touch it.
+
+React 19 can do that job, if your library lets it. Styler does, so there's no registry to write.
+
+## What React does now
+
+Render a `<style>` with an `href` and a `precedence`, anywhere in the tree, and React moves it to the `<head>`. If ten components render the same one, it appears once. It works while the page streams, too.
+
+```tsx
+export const Notice = () => (
+  <>
+    <style href="notice" precedence="medium">{`.notice { color: tomato }`}</style>
+    <p className="notice">Saved</p>
+  </>
+)
+```
+
+[Styler](/products/styler) builds on exactly this. Each styled component renders its own `<style>` on the server, named by its class. There is no sheet to collect, so there is nothing to hand from request to request, and nothing to flush.
+
+## Three short files
+
+**One file picks the engine.** It has no output; importing it is enough.
+
+```ts title="src/ui/init.ts"
+import * as connector from '@vitus-labs/connector-styler'
+import { init } from '@vitus-labs/core'
+
+init({ ...connector, component: 'div', textComponent: 'span' })
+```
+
+**One client file provides the theme.**
+
+```tsx nocheck title="src/ui/Providers.tsx"
+'use client'
+
+import './init'
+import { Provider } from '@vitus-labs/unistyle'
+import type { ReactNode } from 'react'
+import { theme } from './theme'
+
+export const UIProvider = ({ children }: { children: ReactNode }) => (
+  <Provider theme={theme}>{children}</Provider>
+)
+```
+
+**Your layout uses it.** The layout itself stays a server component.
+
+```tsx nocheck title="src/app/layout.tsx"
+import type { ReactNode } from 'react'
+import { UIProvider } from '@/ui/Providers'
+
+export default function Layout({ children }: { children: ReactNode }) {
+  return (
+    <html lang="en">
+      <body>
+        <UIProvider>{children}</UIProvider>
+      </body>
+    </html>
+  )
+}
+```
+
+That's the setup. No plugin in `next.config`, no compiler flag, no registry.
+
+## Two rules
+
+**Import the UI system from client files only.** `@vitus-labs/core` creates a React context when it loads, and server components can't do that. "Client component" doesn't mean "not rendered on the server": Next.js renders them there first, and their HTML arrives with its styles.
+
+**Keep functions on the client side.** A server component can render your `<Button>`, but it can't pass it a function, and that includes styling callbacks. Put those in the client file.
+
+## Static export works the same
+
+With `output: 'export'`, the pages are rendered at build time by the same code. The `.html` files contain the CSS they need. This site is one of those exports. View the source of this page and search for `data-precedence`.
+
+## What it costs
+
+Server time is a fair question, since styles now render with every page. We measured a page with 1,000 styled elements: [half a millisecond](/blog/half-a-millisecond-page).

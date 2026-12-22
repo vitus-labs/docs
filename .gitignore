@@ -39,3 +39,6 @@ coverage/
 
 # CI source checkouts for product-page source verification
 .vl/
+
+# scripts/check-blog-code.mjs
+.blog-check

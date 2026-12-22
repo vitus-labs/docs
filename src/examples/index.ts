@@ -48,6 +48,22 @@ export const EXAMPLES: Example[] = [
     Component: dynamic(() => import('./Toasts').then((m) => m.Toasts)),
   },
   {
+    id: 'sliding-list',
+    file: 'SlidingList',
+    title: 'A list that slides',
+    text: 'Sort it, shuffle it, finish a task. Rows that stay slide to their new place, and no code here measures them.',
+    uses: ['kinetic', 'styler'],
+    Component: dynamic(() => import('./SlidingList').then((m) => m.SlidingList)),
+  },
+  {
+    id: 'spring',
+    file: 'SpringRace',
+    title: 'A spring next to ease-out',
+    text: 'spring() returns a duration and a CSS easing. Drag the bounce and race it against ease-out.',
+    uses: ['kinetic', 'hooks', 'styler'],
+    Component: dynamic(() => import('./SpringRace').then((m) => m.SpringRace)),
+  },
+  {
     id: 'accordion',
     file: 'Accordion',
     title: 'Accordion',

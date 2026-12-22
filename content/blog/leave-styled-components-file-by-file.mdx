@@ -1,0 +1,72 @@
+---
+title: Change your CSS engine one file at a time
+accent: one file at a time
+description: Start with your existing styled-components app, add new components next to the old ones, and switch engines later, or never.
+date: 2026-12-22
+topic: guides
+mark: connectors
+figure: 'A → B'
+order: 17
+cta: { label: Open the migration guide, href: /docs/migrate/from-styled-components }
+---
+
+"Rewrite the styling" is a sentence that ends projects. Months of work, no visible result, and a branch nobody can merge.
+
+First, whether you need to. styled-components is an active project: version 6.7 came out in November and version 7 is in alpha. If it works for you, stay. This post is for teams that want something it doesn't give them, such as variants, a grid or a smaller download, and don't want to stop the world for it.
+
+## Step 1: add, don't replace
+
+Our components don't contain a CSS engine. They ask for one. So let them use the one you have:
+
+```ts nocheck title="src/init.ts"
+import { init } from '@vitus-labs/core'
+import * as connector from '@vitus-labs/connector-styled-components'
+
+init({ ...connector, component: 'div', textComponent: 'span' })
+```
+
+Now `Element`, the grid and your Rocketstyle components render through styled-components. Same style sheet, same server setup. For the theme, [swap your `ThemeProvider` for ours](/docs/migrate/from-styled-components#4-provide-the-theme-through-a-vitus-provider). It hands the same object to styled-components, so your old components don't notice.
+
+You can stop here. Plenty of value, no migration. The connector for [Emotion](/docs/migrate/from-emotion) works the same way.
+
+## Step 2: find out what a switch would take
+
+If you want the smaller engine too, look before you start. Most files need one changed line. This finds the others:
+
+```bash
+grep -rnE "\.attrs\(|\.withConfig\(|styled\.[a-z0-9]+<|withTheme|Theme(Consumer|Context|Provider)|StyleSheetManager|ServerStyleSheet|forwardedAs" src
+```
+
+Each hit has a known answer. The common ones:
+
+| You have | You write |
+| --- | --- |
+| `import styled from 'styled-components'` | `import { styled } from '@vitus-labs/styler'` |
+| `.withConfig({ shouldForwardProp })` | `styled(tag, { shouldForwardProp })` |
+| `styled.div<Props>` | `styled.div`, without the type argument |
+| `withTheme(Component)` | `useTheme()` inside it |
+| `ServerStyleSheet` | nothing, [React 19 does it](/blog/nextjs-css-in-js-no-registry) |
+| a nested `ThemeProvider` with a partial theme | a function theme that extends the outer one |
+
+Three changes are quiet, so look for them on purpose. styled-components merges nested themes, and Styler replaces them. `forwardedAs` does nothing. And a component you wrap with `styled()` doesn't get the theme as a prop. The rest show up as an error.
+
+## Step 3: switch, file by file
+
+Both engines can live in one app. They write separate class names, so you can move one folder per pull request, and each one is small enough to review.
+
+The theme is the one thing they don't share. While both are in use, wrap the app in Styler's `ThemeProvider` too, with the same theme.
+
+```diff
+- import styled, { css } from 'styled-components'
++ import { styled, css } from '@vitus-labs/styler'
+```
+
+When nothing imports the old one, change the connector in `init.ts`, delete the server registry and remove the package.
+
+## What you get for it
+
+<BundleSize />
+
+On the server, a page of 1,000 styled elements takes about a third of the time. In the browser, mounting and updating is a tie, because React does most of the work there. [How we measured](/blog/run-our-benchmarks), with the script.
+
+If those numbers don't solve a problem you have, step 1 is still a good place to be.

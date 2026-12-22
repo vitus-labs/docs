@@ -167,26 +167,23 @@ The result is memoized on `[theme, outer]`, so define the function outside rende
 
 ### Module Augmentation
 
-Define a `DefaultTheme` interface for type-safe theme access across all styled components:
+Extend the `DefaultTheme` interface with the type of your theme, in the file that defines it:
 
-```tsx title="src/theme.d.ts"
+```tsx title="src/theme.ts"
+export const theme = {
+  colors: { primary: '#0d6efd', secondary: '#6c757d', background: '#fff', text: '#212529' },
+  spacing: { sm: 8, md: 16, lg: 24 },
+  borderRadius: 4,
+}
+
+type Theme = typeof theme
+
 declare module '@vitus-labs/styler' {
-  export interface DefaultTheme {
-    colors: {
-      primary: string
-      secondary: string
-      background: string
-      text: string
-    }
-    spacing: {
-      sm: number
-      md: number
-      lg: number
-    }
-    borderRadius: number
-  }
+  interface DefaultTheme extends Theme {}
 }
 ```
+
+If you prefer a separate declaration file, don't call it `theme.d.ts`: TypeScript ignores that file when there is a `theme.ts` next to it.
 
 Once augmented, all interpolation functions receive typed `props.theme`:
 
@@ -206,7 +203,7 @@ The base interface is intentionally empty to allow augmentation:
 export interface DefaultTheme {}
 ```
 
-This is the recommended pattern — augment once in a declaration file, and all styled components, `useTheme()` calls, and `createGlobalStyle` interpolations get full type safety.
+This is the recommended pattern — augment it once, and all styled components, `useTheme()` calls, and `createGlobalStyle` interpolations get full type safety.
 
 ## Theme in Global Styles
 

@@ -23,6 +23,11 @@ export function baseOptions(): BaseLayoutProps {
         active: 'url',
       },
       {
+        text: 'Blog',
+        url: '/blog',
+        active: 'nested-url',
+      },
+      {
         text: 'Releases',
         url: '/releases',
         active: 'url',

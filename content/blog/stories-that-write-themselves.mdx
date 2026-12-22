@@ -1,0 +1,80 @@
+---
+title: Storybook pages that write themselves
+accent: write themselves
+description: Your component already knows its states and sizes. Let it generate the stories, the controls and the overview of every look.
+date: 2026-12-22
+topic: guides
+mark: rocketstories
+figure: '*.stories'
+order: 20
+cta: { label: Learn Rocketstories, href: /docs/rocketstories }
+---
+
+A story file lists every variant of a component. So does the component. You write the list twice, and from the next change on, one of them is wrong. It's rarely the component.
+
+A [Rocketstyle](/products/rocketstyle) component can be asked what it has. [Rocketstories](/docs/rocketstories) asks, and writes the stories:
+
+```tsx nocheck title="src/ui/Button.stories.tsx"
+import { init } from '@vitus-labs/rocketstories'
+import { ThemeDecorator } from '../../.storybook/ThemeDecorator'
+import { theme } from './theme'
+import { Button } from './Button'
+
+const storyOf = init({ theme, decorators: [ThemeDecorator] })
+const stories = storyOf(Button).attrs({ children: 'Save' })
+
+export default stories.init
+export const Default = stories.main()
+export const States = stories.dimension('state')
+export const Sizes = stories.dimension('size')
+```
+
+- `Default` is the playground: the component with a control for each group of looks, plus toggles for hover, focus, pressed and active.
+- `States` shows every state next to each other.
+- `Sizes` does the same for sizes.
+
+Add a `ghost` state to the button. It's in the overview when you save the file.
+
+<Note>
+
+Storybook can't read `export default stories.init` by itself. [`@vitus-labs/tools-storybook`](/docs/tools-storybook) adds the part that can: start Storybook with its `vl_stories` command, or [add its indexer](/docs/tools-storybook/api) to your own config.
+
+</Note>
+
+## The theme needs a decorator
+
+Storybook renders components outside your app, so nothing provides the theme. Write this once and use it everywhere:
+
+```tsx nocheck title=".storybook/ThemeDecorator.tsx"
+import { Provider } from '@vitus-labs/rocketstyle'
+import { Provider as UnistyleProvider } from '@vitus-labs/unistyle'
+import type { ComponentType } from 'react'
+import { theme } from '../src/ui/theme'
+
+export const ThemeDecorator = (Story: ComponentType) => (
+  <Provider provider={UnistyleProvider} theme={theme} mode="light">
+    <Story />
+  </Provider>
+)
+```
+
+## Write the ones that matter by hand
+
+Generated stories cover "what does it look like?". They can't know how you use it. For that there's `render`:
+
+```tsx nocheck
+export const InADialog = stories.render((props) => (
+  <footer>
+    <Button {...props}>Cancel</Button>
+    <Button {...props} state="danger">Delete project</Button>
+  </footer>
+))
+```
+
+That's where your time should go: the button in a footer, with a long label, next to another button.
+
+## Components without Rocketstyle
+
+They work as well. You get the default story, your own controls and lists. The automatic overview of looks needs a component that knows its looks.
+
+Try it on your most changed component. If its story file is longer than the component, you'll delete most of it.

@@ -1,0 +1,66 @@
+---
+title: Hooks you can delete from your project
+accent: you can delete
+description: Every codebase has its own useDebounce and useClickOutside, each with a small bug. Eight you can replace today, and what the copies get wrong.
+date: 2026-12-22
+topic: interface
+mark: hooks
+figure: 'use −8'
+order: 42
+cta: { label: See all 36 hooks, href: /docs/hooks }
+---
+
+Look into your `hooks` folder. There's a `useDebounce`, copied from a blog post in 2021. A `useClickOutside` from the project before. A `useLocalStorage` that somebody fixed once and nobody dares to open.
+
+They work, mostly. Here is a search field with one of ours:
+
+<Demo id="live-search">Type fast. It filters when you pause.</Demo>
+
+## What the copies get wrong
+
+**`useLocalStorage`** often reads storage during the first render. On a server-rendered page that's a hydration mismatch: the server said "light", the browser says "dark", and React complains. Ours gives both the same first value, then updates. It also follows changes from other tabs.
+
+**`useMediaQuery`** has the same problem, for the same reason, with the same solution.
+
+**`useDebouncedCallback`** has to keep the newest arguments, call the newest function, and stop when the component is gone. Most copies do one of the three.
+
+**`useClickOutside`** sounds trivial until the click removes the thing you clicked. Many copies then think you clicked outside.
+
+**`useScrollLock`** usually saves `overflow` and restores it later. Open two dialogs, close them in the wrong order, and the page never scrolls again. Ours counts.
+
+**`useFocusTrap`** [forgets Safari](/blog/safari-tab-focus-trap).
+
+**`useElementSize`** should measure with `ResizeObserver` and not on window resize, because an element can change its size while the window doesn't.
+
+**`useCopyToClipboard`** needs the "Copied" flag that goes away by itself. That timer has to be cleaned up.
+
+## Same shape everywhere
+
+```tsx
+import { useCopyToClipboard, useDebouncedValue, useToggle } from '@vitus-labs/hooks'
+import { useState } from 'react'
+
+export function Invite({ link }: { link: string }) {
+  const [open, toggle] = useToggle(false)
+  const [copied, copy] = useCopyToClipboard()
+  const [name, setName] = useState('')
+  const search = useDebouncedValue(name, 300)
+
+  return (
+    <div>
+      <button type="button" onClick={toggle}>{open ? 'Close' : 'Invite'}</button>
+      {open && <input aria-label="Name" value={name} onChange={(e) => setName(e.target.value)} />}
+      <button type="button" onClick={() => copy(link)}>{copied ? 'Copied' : 'Copy link'}</button>
+      <p>Searching for {search}</p>
+    </div>
+  )
+}
+```
+
+There are 36 of them. 21 also run in React Native, where the DOM ones don't make sense.
+
+## Keep your own when it says something
+
+`usePermissions`, `useCart`, `useCurrentTeam`: those belong to you, they describe your product. The generic ones don't. Nobody will ever praise your debounce, and somebody will have to fix it.
+
+A small exercise for a quiet Friday: take one hook from the list, replace it, and run your tests. If something changes, you have probably found a bug in the old one.
