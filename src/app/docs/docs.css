@@ -690,9 +690,11 @@ html:not(.dark) #nd-page [role='tab'][data-state='active'] > div:last-child {
   font-weight: 500;
   color: var(--color-fd-foreground);
 }
-.vl-docs-pkg-scope,
-.vl-docs-pkg-name {
+.vl-docs-pkg-scope {
   white-space: nowrap;
+}
+.vl-docs-pkg-name {
+  overflow-wrap: anywhere;
 }
 .vl-docs-pkg-scope {
   color: var(--color-fd-muted-foreground);

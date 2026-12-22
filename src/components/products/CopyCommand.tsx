@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { Fragment, useState } from 'react'
 
 /** Install command with a copy button — the only client JS in the hero. */
 export function CopyCommand({ command }: { command: string }) {
@@ -10,7 +10,14 @@ export function CopyCommand({ command }: { command: string }) {
       <span className="vl-cmd-prompt" aria-hidden>
         $
       </span>
-      <code className="vl-cmd-text">{command}</code>
+      <code className="vl-cmd-text">
+        {command.split(' ').map((word, i) => (
+          <Fragment key={word}>
+            {i > 0 && ' '}
+            <span>{word}</span>
+          </Fragment>
+        ))}
+      </code>
       <button
         type="button"
         className="vl-cmd-copy"

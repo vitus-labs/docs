@@ -14,8 +14,8 @@ import {
 } from 'react'
 import { t } from './tokens'
 
-/** features: 3-col hairline grid · packages: 4-col cards · tiles: 4-col hairline grid · cards: 3-col cards · pairs: 2-col cards */
-type Layout = 'features' | 'packages' | 'tiles' | 'cards' | 'pairs'
+/** catalog: 3-col cards, `wide` ones span two · features: 3-col hairline grid · packages: 4-col cards · tiles: 4-col hairline grid · cards: 3-col cards · pairs: 2-col cards */
+type Layout = 'catalog' | 'features' | 'packages' | 'tiles' | 'cards' | 'pairs'
 
 // Engine-agnostic styled (core's lazy delegate → styler).
 const GridBox = config.styled('div')`
@@ -32,6 +32,16 @@ const GridBox = config.styled('div')`
     overflow: hidden;
     @media (min-width: 560px) { grid-template-columns: repeat(2, 1fr); }
     @media (min-width: 1100px) { grid-template-columns: repeat(4, 1fr); }
+  `
+      : $layout === 'catalog'
+        ? `
+    grid-template-columns: 1fr;
+    gap: 12px;
+    @media (min-width: 640px) { grid-template-columns: repeat(2, 1fr); }
+    @media (min-width: 1000px) {
+      grid-template-columns: repeat(3, 1fr);
+      & > [data-wide] { grid-column: span 2; }
+    }
   `
       : $layout === 'pairs'
         ? `
@@ -84,10 +94,13 @@ export function Stagger({
   children,
   layout,
   interval = 60,
+  wide,
 }: {
   children: ReactNode
   layout: Layout
   interval?: number
+  /** Per child: span two columns (`catalog` layout, desktop only). */
+  wide?: boolean[]
 }) {
   const ref = useRef<HTMLDivElement>(null)
   const reduced = useReducedMotion()
@@ -119,7 +132,7 @@ export function Stagger({
   const items = Children.toArray(children)
     .filter(isValidElement)
     .map((child, i) => (
-      <div key={child.key ?? i} data-stagger-item="">
+      <div key={child.key ?? i} data-stagger-item="" data-wide={wide?.[i] ? '' : undefined}>
         {child}
       </div>
     ))

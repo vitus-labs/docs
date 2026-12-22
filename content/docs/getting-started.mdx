@@ -30,23 +30,87 @@ init({
 
 `@vitus-labs/elements` lists `@vitus-labs/unistyle` as a peer dependency, so install it alongside.
 
-Import this file early in your app entry point (e.g., `_app.tsx`, `layout.tsx`, or `main.tsx`).
+Import this file before anything renders. Where it goes depends on your framework:
 
 ## Framework Integration
 
 ### Next.js (App Router)
 
-```tsx title="src/app/layout.tsx"
+Layouts and pages are server components, and the UI system runs in client components. So `init` is imported from files that start with `'use client'`, never from `layout.tsx` itself.
+
+Create a provider. It also carries your theme:
+
+```tsx title="src/ui/UIProvider.tsx"
+'use client'
+
 import '@/init' // Initialize vitus-labs
+import { Provider } from '@vitus-labs/unistyle'
+
+const theme = {
+  rootSize: 16,
+  breakpoints: { xs: 0, sm: 576, md: 768, lg: 992, xl: 1200 },
+}
+
+export function UIProvider({ children }: { children: React.ReactNode }) {
+  return <Provider theme={theme}>{children}</Provider>
+}
+```
+
+Render it in the layout:
+
+```tsx title="src/app/layout.tsx"
+import { UIProvider } from '@/ui/UIProvider'
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
-      <body>{children}</body>
+      <body>
+        <UIProvider>{children}</UIProvider>
+      </body>
     </html>
   )
 }
 ```
+
+Put your own components in client files as well, and import `init` there too. Calling it more than once is safe:
+
+```tsx title="src/ui/Card.tsx"
+'use client'
+
+import '@/init'
+import { Element } from '@vitus-labs/elements'
+
+export function Card({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <Element
+      tag="article"
+      css={(css) => css`
+        gap: 12px;
+        padding: 24px;
+        border-radius: 8px;
+        border: 1px solid #e0e0e0;
+      `}
+    >
+      <h2>{title}</h2>
+      {children}
+    </Element>
+  )
+}
+```
+
+Server components can now use it like any other component, and the HTML arrives already styled:
+
+```tsx title="src/app/page.tsx"
+import { Card } from '@/ui/Card'
+
+export default function Page() {
+  return <Card title="Hello">Rendered on the server.</Card>
+}
+```
+
+<Callout type="error" title="createContext is not a function">
+This error means a server component imports the UI system, directly or through another file. Add `'use client'` to the file that imports it. More in [SSR & Static Export](/docs/guides/ssr-and-static-export#2-keep-it-out-of-server-components).
+</Callout>
 
 ### Vite
 
@@ -182,6 +246,8 @@ render(<Greeting />)
 
 ## What's Next?
 
+- See [live examples](/examples) you can copy: buttons, a menu, a modal, toasts
+- Something not working? Try [Troubleshooting](/docs/troubleshooting)
 - Learn about the [styling engine](/docs/styler) — high-performance CSS-in-JS
 - Explore [Elements](/docs/elements) — base UI primitives
 - Build composable components with [Rocketstyle](/docs/rocketstyle)

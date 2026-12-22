@@ -43,13 +43,13 @@ All layout props across Element, Text, and List support responsive values in thr
 
 ```tsx
 // Single value
-<Element gap={10} />
+<Element beforeContent={icon} gap={10}>Inbox</Element>
 
 // Array (mobile-first, one per breakpoint)
-<Element gap={[8, 12, 16, 20]} />
+<Element beforeContent={icon} gap={[8, 12, 16, 20]}>Inbox</Element>
 
 // Breakpoint object
-<Element gap={{ xs: 8, md: 12, lg: 16 }} />
+<Element beforeContent={icon} gap={{ xs: 8, md: 12, lg: 16 }}>Inbox</Element>
 ```
 
 Arrays and breakpoint objects need unistyle's `Provider` (or coolgrid's re-export) with a `breakpoints` map at the app root. Core's `Provider` passes `breakpoints` through but builds none of the media queries these values are split into.
@@ -167,9 +167,8 @@ function Card({ icon, title, items }) {
   return (
     <Element
       tag="article"
-      direction="rows"
-      gap={16}
       css={(css) => css`
+        gap: 16px;
         padding: 24px;
         border-radius: 8px;
         border: 1px solid #e0e0e0;
@@ -184,8 +183,7 @@ function Card({ icon, title, items }) {
         component={({ children }) => <Text>{children}</Text>}
         data={items}
         valueName="children"
-        gap={4}
-        direction="rows"
+        css="gap: 4px;"
       />
     </Element>
   )

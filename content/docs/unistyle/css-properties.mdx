@@ -148,6 +148,14 @@ CSS Logical Properties are also supported:
 | `clearFix` | `&::after { clear: both; content: ''; display: table; }` |
 | `extendCss` | Custom CSS (function or string) |
 
+<Callout type="warn" title="backgroundImage takes a plain URL">
+`backgroundImage` always adds the `url()` around your value (checked on 2.9.3). Pass `'/photo.png'`, not `'url(/photo.png)'`. For a gradient, or for several layers, use `background`:
+
+```tsx
+{ background: 'linear-gradient(45deg, tomato, gold)' }
+```
+</Callout>
+
 ```tsx
 { fullScreen: true }
 // → position: fixed; top: 0; left: 0; right: 0; bottom: 0;
@@ -158,6 +166,36 @@ CSS Logical Properties are also supported:
 { extendCss: (css) => css`&:hover { opacity: 0.8; }` }
 // → &:hover { opacity: 0.8; }
 ```
+
+## Properties without a key
+
+The property map covers the properties most components need, not all of CSS. An unknown key is skipped, and in development you get a console warning that names it.
+
+These common ones have no key in 2.9.3:
+
+| Area | Properties |
+|------|------------|
+| SVG | `fill`, `stroke`, `stroke-width` and the rest of the `stroke-*` family |
+| Masks | the `mask` shorthand, `mask-composite`, `mask-mode`, `mask-origin`, `mask-clip` (`maskImage`, `maskSize`, `maskPosition` and `maskRepeat` do have keys) |
+| Scrolling | `scroll-margin-top` and the other sides, `scroll-padding-top` and the other sides, `overflow-anchor` |
+| Text | `font-variant-numeric`, `font-synthesis`, `text-decoration-skip-ink`, `text-wrap-style`, `unicode-bidi` |
+| Transitions | `transition-behavior`, `view-transition-name`, `animation-timeline`, `animation-range` |
+| Layout | `column-span`, `column-fill`, `contain-intrinsic-size`, `field-sizing` |
+| Anchor positioning | `anchor-name`, `position-anchor`, `position-area`, `position-try-fallbacks` |
+| Logical borders | `border-inline-width`, `border-block-color`, `border-start-start-radius` and similar |
+
+Some physical border properties exist under a different name: it is `borderWidthTop`, not `borderTopWidth`, and `borderRadiusTopLeft`, not `borderTopLeftRadius`.
+
+For everything else, `extendCss` accepts any CSS:
+
+```tsx
+{
+  color: 'crimson',
+  extendCss: 'fill: currentColor; scroll-margin-top: 80px;',
+}
+```
+
+`styled` and `css` from `@vitus-labs/styler` have no such list. They pass your CSS to the browser as written.
 
 ## Unit Conversion Rules
 

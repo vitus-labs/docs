@@ -6,12 +6,13 @@ import type { ReactNode } from 'react'
 import { css$, rs, themeToCss, type UI } from './rocket'
 import { t } from './tokens'
 
-export type CardVariant = 'feature' | 'package' | 'terminal' | 'panel'
+export type CardVariant = 'feature' | 'package' | 'product' | 'terminal' | 'panel'
 
 /**
  * Card — rocketstyle on Element, one `variant` dimension:
  *  feature  — tile inside the hairline features grid
  *  package  — ecosystem link card with hover lift
+ *  product  — catalog card: icon, pitch, one number
  *  terminal — window chrome for code / shell output
  *  panel    — large surface (install CTA, demo stage, proof strip)
  */
@@ -54,6 +55,20 @@ export const Card = rs({ name: 'Card', component: Element })
         height: '100%',
         gap: 6,
         padding: 20,
+        cursor: 'pointer',
+        transition: `border-color .2s, background-color .2s, transform .2s ${t.ease}`,
+        hover: {
+          borderColor: t.accent,
+          backgroundColor: t.surface2,
+          transform: 'translateY(-2px)',
+        },
+        focus: { outline: `2px solid ${t.accent}`, outlineOffset: 2 },
+      },
+      product: {
+        height: '100%',
+        gap: 16,
+        padding: 28,
+        borderRadius: t.rLg,
         cursor: 'pointer',
         transition: `border-color .2s, background-color .2s, transform .2s ${t.ease}`,
         hover: {
