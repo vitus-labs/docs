@@ -1,11 +1,13 @@
 ---
 title: CSS Properties
-description: 250+ CSS property mappings with unit conversion, shorthands, and special handlers.
+description: 460+ CSS property mappings with unit conversion, shorthands, and special handlers.
 ---
 
 Unistyle maps theme properties to CSS through a descriptor-based system. Each CSS property has a descriptor that defines how to process the value.
 
-The property map (`propertyMap.ts`) has **257 descriptors**: 191 `simple`, 47 `convert`, 6 `convert_fallback`, 6 `edge`, 1 `border_radius` and 6 `special`. Together they emit about 250 distinct CSS properties from roughly 300 theme keys, counting every edge/corner key such as `marginX` or `borderRadiusTopLeft`.
+The property map (`propertyMap.ts`) has **465 descriptors**: 343 `simple`, 103 `convert`, 6 `convert_fallback`, 6 `edge`, 1 `border_radius` and 6 `special`. Since 2.10 that covers every standard CSS property, plus shorter keys such as `marginX` or `borderRadiusTop`.
+
+A specific property always wins over its shorthand (`fontSize` over `font`), whatever the order of the keys.
 
 In development, a theme key that no descriptor reads logs a one-time warning (`unknown theme key "paddng"`) instead of silently rendering nothing.
 
@@ -142,19 +144,23 @@ CSS Logical Properties are also supported:
 | Key | Output |
 |-----|--------|
 | `fullScreen` | `position: fixed; top: 0; left: 0; right: 0; bottom: 0;` |
-| `backgroundImage` | `background-image: url(<value>);` |
+| `backgroundImage` | `background-image`, with `url()` added around a plain URL |
 | `animation` | Combines `keyframe` + `animation` props |
 | `hideEmpty` | `&:empty { display: none; }` |
 | `clearFix` | `&::after { clear: both; content: ''; display: table; }` |
 | `extendCss` | Custom CSS (function or string) |
 
-<Callout type="warn" title="backgroundImage takes a plain URL">
-`backgroundImage` always adds the `url()` around your value (checked on 2.9.3). Pass `'/photo.png'`, not `'url(/photo.png)'`. For a gradient, or for several layers, use `background`:
+`backgroundImage` takes a URL or any CSS image:
 
 ```tsx
-{ background: 'linear-gradient(45deg, tomato, gold)' }
+{ backgroundImage: '/photo.png' }
+// → background-image: url(/photo.png);
+
+{ backgroundImage: 'linear-gradient(45deg, tomato, gold)' }
+// → background-image: linear-gradient(45deg, tomato, gold);
 ```
-</Callout>
+
+Before 2.10 every value was wrapped in `url()`. Use `background` for gradients there.
 
 ```tsx
 { fullScreen: true }
@@ -167,35 +173,20 @@ CSS Logical Properties are also supported:
 // → &:hover { opacity: 0.8; }
 ```
 
-## Properties without a key
+## Anything else
 
-The property map covers the properties most components need, not all of CSS. An unknown key is skipped, and in development you get a console warning that names it.
-
-These common ones have no key in 2.9.3:
-
-| Area | Properties |
-|------|------------|
-| SVG | `fill`, `stroke`, `stroke-width` and the rest of the `stroke-*` family |
-| Masks | the `mask` shorthand, `mask-composite`, `mask-mode`, `mask-origin`, `mask-clip` (`maskImage`, `maskSize`, `maskPosition` and `maskRepeat` do have keys) |
-| Scrolling | `scroll-margin-top` and the other sides, `scroll-padding-top` and the other sides, `overflow-anchor` |
-| Text | `font-variant-numeric`, `font-synthesis`, `text-decoration-skip-ink`, `text-wrap-style`, `unicode-bidi` |
-| Transitions | `transition-behavior`, `view-transition-name`, `animation-timeline`, `animation-range` |
-| Layout | `column-span`, `column-fill`, `contain-intrinsic-size`, `field-sizing` |
-| Anchor positioning | `anchor-name`, `position-anchor`, `position-area`, `position-try-fallbacks` |
-| Logical borders | `border-inline-width`, `border-block-color`, `border-start-start-radius` and similar |
-
-Some physical border properties exist under a different name: it is `borderWidthTop`, not `borderTopWidth`, and `borderRadiusTopLeft`, not `borderTopLeftRadius`.
-
-For everything else, `extendCss` accepts any CSS:
+An unknown key is skipped, and in development you get a console warning that names it. For selectors, vendor prefixes or CSS that is newer than your version, `extendCss` accepts any CSS:
 
 ```tsx
 {
   color: 'crimson',
-  extendCss: 'fill: currentColor; scroll-margin-top: 80px;',
+  extendCss: '&::selection { background: gold; } -webkit-line-clamp: 3;',
 }
 ```
 
-`styled` and `css` from `@vitus-labs/styler` have no such list. They pass your CSS to the browser as written.
+Border sides have two names since 2.10, the CSS one and unistyle's: `borderTopWidth` and `borderWidthTop`, `borderTopLeftRadius` and `borderRadiusTopLeft`.
+
+`styled` and `css` from `@vitus-labs/styler` have no list of keys. They pass your CSS to the browser as written.
 
 ## Unit Conversion Rules
 
@@ -381,7 +372,7 @@ Every property supported by unistyle, organized by category. The **Type** column
 | `opacity` | `opacity` | S |
 | `background` | `background` | S |
 | `backgroundColor` | `background-color` | S |
-| `backgroundImage` | `background-image` | SP (wraps with `url()`) |
+| `backgroundImage` | `background-image` | SP (adds `url()` to a plain URL) |
 | `backgroundAttachment` | `background-attachment` | S |
 | `backgroundClip` | `background-clip` | S |
 | `backgroundOrigin` | `background-origin` | S |
@@ -421,6 +412,36 @@ Every property supported by unistyle, organized by category. The **Type** column
 | `outlineStyle` | `outline-style` | S |
 | `outlineWidth` | `outline-width` | C |
 | `backfaceVisibility` | `backface-visibility` | S |
+
+### Added in 2.10
+
+208 keys. Numbers in the **C** groups are converted to rem, and line widths to px.
+
+| Area | Keys | Type |
+|------|------|------|
+| SVG paint | `fill`, `fillOpacity`, `fillRule`, `stroke`, `strokeWidth`, `strokeOpacity`, `strokeDasharray`, `strokeDashoffset`, `strokeLinecap`, `strokeLinejoin`, `strokeMiterlimit`, `paintOrder`, `vectorEffect`, `clipRule`, `shapeRendering`, `stopColor`, `stopOpacity`, `floodColor`, `floodOpacity`, `lightingColor`, `colorInterpolationFilters` | S |
+| SVG markers and text | `marker`, `markerStart`, `markerMid`, `markerEnd`, `textAnchor`, `dominantBaseline`, `alignmentBaseline` | S |
+| SVG geometry | `x`, `y`, `r`, `cx`, `cy`, `rx`, `ry`, `baselineShift` | C |
+| Masks | `mask`, `maskOrigin`, `maskClip`, `maskComposite`, `maskMode`, `maskType` | S |
+| Scroll margin | `scrollMarginTop`, `scrollMarginRight`, `scrollMarginBottom`, `scrollMarginLeft`, `scrollMarginInline`, `scrollMarginInlineStart`, `scrollMarginInlineEnd`, `scrollMarginBlock`, `scrollMarginBlockStart`, `scrollMarginBlockEnd` | C |
+| Scroll padding | `scrollPaddingTop`, `scrollPaddingRight`, `scrollPaddingBottom`, `scrollPaddingLeft`, `scrollPaddingInline`, `scrollPaddingInlineStart`, `scrollPaddingInlineEnd`, `scrollPaddingBlock`, `scrollPaddingBlockStart`, `scrollPaddingBlockEnd` | C |
+| Overflow | `overflowAnchor`, `overflowInline`, `overflowBlock`, `overscrollBehaviorInline`, `overscrollBehaviorBlock` | S |
+| Border width | `borderTopWidth`, `borderRightWidth`, `borderBottomWidth`, `borderLeftWidth`, `borderInlineWidth`, `borderInlineStartWidth`, `borderInlineEndWidth`, `borderBlockWidth`, `borderBlockStartWidth`, `borderBlockEndWidth` | C (px) |
+| Border style | `borderTopStyle`, `borderRightStyle`, `borderBottomStyle`, `borderLeftStyle`, `borderInlineStyle`, `borderInlineStartStyle`, `borderInlineEndStyle`, `borderBlockStyle`, `borderBlockStartStyle`, `borderBlockEndStyle` | S |
+| Border color | `borderTopColor`, `borderRightColor`, `borderBottomColor`, `borderLeftColor`, `borderInlineColor`, `borderInlineStartColor`, `borderInlineEndColor`, `borderBlockColor`, `borderBlockStartColor`, `borderBlockEndColor` | S |
+| Border radius | `borderTopLeftRadius`, `borderTopRightRadius`, `borderBottomRightRadius`, `borderBottomLeftRadius`, `borderStartStartRadius`, `borderStartEndRadius`, `borderEndStartRadius`, `borderEndEndRadius` | C |
+| Corner shape | `cornerShape`, `cornerTopShape`, `cornerRightShape`, `cornerBottomShape`, `cornerLeftShape`, `cornerTopLeftShape`, `cornerTopRightShape`, `cornerBottomRightShape`, `cornerBottomLeftShape` and the logical `cornerBlock*`, `cornerInline*`, `cornerStart*` and `cornerEnd*` ones | S |
+| Fonts | `fontPalette`, `fontSynthesis`, `fontSynthesisWeight`, `fontSynthesisStyle`, `fontSynthesisSmallCaps`, `fontVariantAlternates`, `fontVariantCaps`, `fontVariantEastAsian`, `fontVariantLigatures`, `fontVariantNumeric`, `fontVariantPosition` | S |
+| Text | `textDecorationSkipInk`, `textDecorationInset`, `textUnderlinePosition`, `textEmphasisPosition`, `whiteSpaceCollapse`, `textWrapMode`, `textWrapStyle`, `textBox`, `textBoxTrim`, `textBoxEdge`, `textAutospace`, `textOrientation`, `textCombineUpright`, `lineBreak`, `unicodeBidi`, `hyphenateCharacter`, `hyphenateLimitChars` | S |
+| Ruby and math | `rubyAlign`, `rubyOverhang`, `rubyPosition`, `mathDepth`, `mathShift`, `mathStyle` | S |
+| Anchor positioning | `anchorName`, `anchorScope`, `positionAnchor`, `positionArea`, `positionTry`, `positionTryOrder`, `positionTryFallbacks`, `positionVisibility` | S |
+| Scroll-driven animation | `animationComposition`, `animationTimeline`, `animationRange`, `animationRangeStart`, `animationRangeEnd`, `scrollTimeline`, `scrollTimelineName`, `scrollTimelineAxis`, `viewTimeline`, `viewTimelineName`, `viewTimelineAxis`, `timelineScope` | S |
+| View transitions | `transitionBehavior`, `viewTransitionName`, `viewTransitionClass` | S |
+| Motion path | `offset`, `offsetPath`, `offsetRotate`, `offsetAnchor`, `offsetPosition` | S |
+| Columns | `columnFill`, `columnSpan`, `columnRuleStyle`, `columnRuleColor` | S |
+| Sizes | `containIntrinsicSize`, `containIntrinsicWidth`, `containIntrinsicHeight`, `containIntrinsicInlineSize`, `containIntrinsicBlockSize`, `backgroundPositionX`, `backgroundPositionY`, `offsetDistance`, `viewTimelineInset` | C |
+| Line width | `columnRuleWidth` | C (px) |
+| Other | `fieldSizing`, `interpolateSize`, `zoom`, `marginTrim`, `transformBox`, `counterSet`, `imageOrientation`, `objectViewBox`, `dynamicRangeLimit`, `page` | S |
 
 ### Animations & Transforms
 

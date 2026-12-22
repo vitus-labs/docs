@@ -107,8 +107,8 @@ export const facts = {
   stylerKb: stylerKb(),
   hooks: hookCount(),
   presets: Object.keys(kineticPresets.presets).length,
-  // distinct CSS properties in unistyle's propertyMap (257 descriptors), floored
-  cssProps: 250,
+  // distinct CSS properties in unistyle's propertyMap (465 descriptors), floored
+  cssProps: 460,
   primitives: 5,
   thirdPartyDeps: thirdPartyDeps(),
 } as const

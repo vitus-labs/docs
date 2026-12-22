@@ -133,6 +133,8 @@ The trap targets these elements within the container:
 
 Elements with `aria-disabled="true"` are skipped. The list is cached and refreshed by a `MutationObserver` when children are added/removed or focusability attributes (`disabled`, `tabindex`, `aria-disabled`, `contenteditable`, `href`, `hidden`) change — not on every keypress.
 
+Safari skips buttons and links on Tab by default. Since 2.10 the trap moves focus itself there, so every element is reachable, and a radio group counts as one stop.
+
 Focus cannot escape (2.9): when the container has no focusable children, Tab is always blocked; when focus is on the container itself or outside the trapped list, Tab moves to the first element and Shift+Tab to the last.
 
 ---

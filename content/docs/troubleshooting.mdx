@@ -29,11 +29,11 @@ description: Common problems with the Vitus Labs UI system, what causes them and
 
 ### A theme key does nothing
 
-Check the console. In development, unistyle warns once for every key it doesn't know. It is either a typo or a [property without a key](/docs/unistyle/css-properties#properties-without-a-key). Any CSS works through `extendCss`.
+Check the console. In development, unistyle warns once for every key it doesn't know. It is most likely a typo: since 2.10 every standard CSS property has a [key](/docs/unistyle/css-properties). In an older version it can also be a property without a key. Anything else works through `extendCss`.
 
 ### A gradient in `backgroundImage` doesn't show
 
-`backgroundImage` wraps its value in `url()`. Use `background` for gradients.
+Update to 2.10. Before, `backgroundImage` wrapped every value in `url()`, so gradients were lost.
 
 ### `direction` or `gap` on `Element` does nothing
 
@@ -71,7 +71,13 @@ Rocketstyle doubles its class name so that its rules win over single-class rules
 
 ### Items jump when one leaves a list
 
-`kinetic(…).group()` animates the item that enters or leaves. It doesn't animate the others into their new place, so they move at once when the item is removed. For that, use a library with layout animation, such as Motion or AutoAnimate.
+Update to 2.10, where the children of `kinetic(…).group()` slide into place. If they still jump, check that:
+
+- `move` isn't `false`, and your system's "reduce motion" setting is off;
+- every item has a stable `key`, not its index;
+- the items are direct children of the list. Items inside another wrapper don't slide.
+
+React Native doesn't have the slide yet.
 
 ### Nothing animates on my machine
 

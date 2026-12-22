@@ -3,7 +3,7 @@ title: Kinetic
 description: CSS-first animation primitives for React — a chainable factory with four modes (transition, collapse, stagger, group).
 ---
 
-`@vitus-labs/kinetic` delegates animation interpolation to the browser's CSS transition engine — `transform` and `opacity` run on the GPU compositor thread — and only handles orchestration: mount/unmount lifecycle, stagger timing, height measurement, and key-based list reconciliation. The result is GPU-composited 60/120 FPS animations at ~4.2 KB min+gzipped (the published bundle minified with React and `@vitus-labs/*` peers external).
+`@vitus-labs/kinetic` delegates animation interpolation to the browser's CSS transition engine — `transform` and `opacity` run on the GPU compositor thread — and only handles orchestration: mount/unmount lifecycle, stagger timing, height measurement, and lists whose items slide into place. The result is GPU-composited 60/120 FPS animations at ~4.9 KB min+gzipped (the published bundle minified with React and `@vitus-labs/*` peers external).
 
 The library exposes a single chainable factory, `kinetic(tag)`, that returns a renderable React component with chain methods attached. There are no `<Transition>` / `<Collapse>` / `<Stagger>` components to import — those are internal renderers that the factory dispatches to based on which chain method you called.
 
@@ -16,7 +16,9 @@ The library exposes a single chainable factory, `kinetic(tag)`, that returns a r
 **Peer dependencies:** `react >= 19`, `@vitus-labs/hooks` (which itself peers on `@vitus-labs/core`, so install both), and optionally `react-native >= 0.76` (a native build ships under the `react-native` export condition).
 
 <Callout type="info">
-**What's new in 2.9** — a round of correctness fixes:
+**What's new in 2.10** — the children of [`.group()`](#group) slide to their new place when a sibling is added, removed or moved. Before, they jumped. The built-in presets that move land softly instead of using plain `ease-out`, and React Native follows `cubic-bezier()` and `linear()` easings.
+
+**2.9** — a round of correctness fixes:
 
 - Once a phase settles, kinetic **restores the inline styles the phase overwrote**. Final `transform` / `filter` / `clip-path` values no longer linger after `entered` (they broke `position: fixed` descendants and clipped overflow), and the element's own inline `transform` / `transition` survive. The `enterToStyle` values are therefore **not** left inline — put the resting state in the element's own style or classes.
 - Reversing a transition mid-flight continues from the current state instead of flashing the opposite phase's start state.
@@ -182,7 +184,7 @@ hidden ─── show=true ──→ entering ──→ entered
 | **transition** | default (no method) | Single element enter/leave with CSS transitions |
 | **collapse** | `.collapse(opts?)` | Height animation — measures `scrollHeight` automatically |
 | **stagger** | `.stagger(opts?)` | Sequential enter/exit of child elements with configurable delay |
-| **group** | `.group()` | Key-based list reconciliation — adding a child triggers enter, removing triggers leave |
+| **group** | `.group()` | Key-based lists — adding a child triggers enter, removing triggers leave, siblings slide into place |
 
 ### Transition (default)
 
@@ -234,7 +236,7 @@ Props: `show`, `appear?`, `interval?` (default 50 ms), `reverseLeave?` (reverses
 
 ### Group
 
-Key-based enter / exit for dynamic lists. There is no `show` prop — adding a child to the array triggers its enter animation, removing one triggers leave + unmount. Each child must have a stable `key`.
+Key-based enter / exit for dynamic lists. There is no `show` prop — adding a child to the array triggers its enter animation, removing one triggers leave + unmount. The other children slide to their new place. Each child must have a stable `key`.
 
 ```tsx
 import { kinetic, fade } from '@vitus-labs/kinetic'
@@ -245,6 +247,15 @@ const AnimatedList = kinetic('ul').preset(fade).group()
   {items.map(item => <li key={item.id}>{item.text}</li>)}
 </AnimatedList>
 ```
+
+Set how siblings slide with `move`, a duration and an easing. `false` lets them jump:
+
+```tsx
+kinetic('ul').preset(fade).group({ move: '500ms ease-out' })
+kinetic('ul').preset(fade).group({ move: false })
+```
+
+A removed child keeps its space until its leave animation ends. Then the gap closes. A slide that is interrupted continues from where it is, nothing slides under reduced motion, and your own `transform` styles stay untouched, because the slide uses the `translate` property. In React Native siblings jump.
 
 Props: `appear?`, `timeout?`, lifecycle callbacks. The `appear` flag controls whether the *initial* set of children animates in on mount (default `false`); children added later always animate in. A leaving child keeps its position in the list until its exit completes, and re-adding its key mid-leave cancels the exit. `onAfterLeave` fires for each child that finishes leaving. Children without a `key` trigger a development warning.
 

@@ -118,15 +118,17 @@ Set component-level default lifecycle callbacks. Per-render props override these
 })
 ```
 
-### `.collapse(opts?)` / `.stagger(opts?)` / `.group()`
+### `.collapse(opts?)` / `.stagger(opts?)` / `.group(opts?)`
 
 Switch the component into a different mode. Returns a `KineticComponent<Tag, NewMode>` — the prop shape narrows accordingly.
 
 ```tsx
 .collapse(opts?: { appear?: boolean; timeout?: number; transition?: string }): KineticComponent<Tag, 'collapse'>
 .stagger(opts?: { interval?: number; reverseLeave?: boolean }): KineticComponent<Tag, 'stagger'>
-.group(): KineticComponent<Tag, 'group'>
+.group(opts?: { appear?: boolean; timeout?: number; move?: string | false }): KineticComponent<Tag, 'group'>
 ```
+
+`move` is the duration and easing for siblings that slide to a new place (default `'300ms cubic-bezier(0.2, 0, 0, 1)'`), or `false` to let them jump. It has no effect in React Native.
 
 To set `appear` / `timeout` for stagger mode, chain `.config()` after `.stagger()`. Mode switching is final for that link of the chain — the returned component reflects the new mode and accepts only that mode's props.
 
@@ -298,7 +300,7 @@ import {
 | `slideLeft` | Translate from right + fade |
 | `slideRight` | Translate from left + fade |
 
-Each enter transition is `opacity 300ms ease-out` (plus `transform 300ms ease-out` for the movement/scale presets); leave is the same at `200ms ease-in`. `scaleIn` starts at `scale(0.95)`; the slides move `16px`. The `presets` export is an object containing all six.
+Each enter transition is `opacity 300ms ease-out` (plus `transform 300ms cubic-bezier(0.25, 1, 0.5, 1)` for the movement/scale presets); leave is the same at `200ms ease-in`. `scaleIn` starts at `scale(0.95)`; the slides move `16px`. The `presets` export is an object containing all six.
 
 For 122 additional presets, factory generators, and composition utilities, see [`@vitus-labs/kinetic-presets`](/docs/kinetic-presets).
 
