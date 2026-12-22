@@ -40,7 +40,7 @@ function Demo({ id, children }: { id: string; children?: ReactNode }) {
   const { Component } = example
   return (
     <figure className="vl-post-demo">
-      <div className="vl-example-stage">
+      <div className="vl-example-stage not-prose">
         <Component />
       </div>
       <figcaption>
