@@ -62,7 +62,7 @@
       { "name": "value · values · stripUnit", "text": "the unit conversion helpers, usable on their own; zero always stays unitless" },
       { "name": "alignContent", "text": "semantic `direction`, `alignX`, `alignY` to flex properties, with axes swapped for rows" },
       { "name": "Edge shorthands", "text": "`inset`, `margin`, `padding` and border width, style and color from `full`, `x`, `y` and side keys" },
-      { "name": "Special keys", "text": "`fullScreen`, `hideEmpty`, `clearFix`, `backgroundImage` (wrapped in `url()`) and `keyframe` + `animation`" },
+      { "name": "Special keys", "text": "`fullScreen`, `hideEmpty`, `clearFix`, `backgroundImage` (a URL or any CSS image) and `keyframe` + `animation`" },
       { "name": "between", "text": "a closed-range `@media` string between two breakpoints, with a 0.02px gap against overlap" },
       { "name": "Typo warnings", "text": "in development an unknown key like `paddng` warns once instead of rendering nothing silently" },
       { "name": "Cached output", "text": "results cached by theme identity, plus a bounded content cache for fresh inline objects" }
@@ -189,7 +189,7 @@
     { "claim": "Logical properties such as marginInline", "path": "ui-system:packages/unistyle/src/styles/styles/propertyMap.ts", "match": "{ kind: 'convert', key: 'marginInline' }," },
     { "claim": "containerType is a property, no container breakpoints", "path": "ui-system:packages/unistyle/src/styles/styles/propertyMap.ts", "match": "{ kind: 'simple', key: 'containerType' }," },
     { "claim": "alignContent swaps X/Y axes for inline direction", "path": "ui-system:packages/unistyle/src/styles/alignContent.ts", "match": "X/Y axes are swapped so that `alignX` always controls the horizontal axis." },
-    { "claim": "backgroundImage wrapped in url()", "path": "ui-system:packages/unistyle/src/styles/styles/processDescriptor.ts", "match": "background-image: url(${t.backgroundImage});" },
+    { "claim": "backgroundImage adds url() to a plain URL only", "path": "ui-system:packages/unistyle/src/styles/styles/processDescriptor.ts", "match": "background-image: ${toImage(t.backgroundImage)};" },
     { "claim": "Special keys fullScreen, hideEmpty, clearFix, animation + keyframe", "path": "ui-system:packages/unistyle/src/styles/styles/processDescriptor.ts", "match": "const parts = [t.keyframe, t.animation].filter(Boolean).join(' ')" },
     { "claim": "between() is a closed range with a 0.02px decrement", "path": "ui-system:packages/unistyle/src/responsive/between.ts", "match": "bound is decremented by `0.02px` so adjacent ranges don't overlap on" },
     { "claim": "Dev-only warning for unknown theme keys", "path": "ui-system:packages/unistyle/src/styles/styles/index.ts", "match": "unknown theme key" },
@@ -201,7 +201,7 @@
     { "claim": "Coolgrid uses makeItResponsive", "path": "ui-system:packages/coolgrid/src/Col/styled.ts", "match": "import { extendCss, makeItResponsive, value } from '@vitus-labs/unistyle'" },
     { "claim": "Rocketstyle .styles() typically uses makeItResponsive", "path": "npm:@vitus-labs/rocketstyle/README.md", "match": "makeItResponsive({ theme: $rocketstyle, styles, css })" },
     { "claim": "This site's theme Provider is unistyle's", "path": "site:src/ui/Providers.tsx", "match": "import { Provider } from '@vitus-labs/unistyle'" },
-    { "claim": "README: 250+ CSS properties", "path": "npm:@vitus-labs/unistyle/README.md", "match": "250+ CSS properties" },
+    { "claim": "README: 460+ CSS properties", "path": "npm:@vitus-labs/unistyle/README.md", "match": "460+ CSS properties" },
     { "claim": "Peer dependencies react >= 19 and @vitus-labs/core", "path": "npm:@vitus-labs/unistyle/package.json", "match": "\"@vitus-labs/core\"" }
   ]
 }

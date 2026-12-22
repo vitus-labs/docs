@@ -195,7 +195,7 @@ Overlay automatically flips direction when content would go off-screen (dropdown
 ### Modal Focus Trap and Scroll Lock
 
 When `type="modal"` and the content has mounted:
-- Focus moves to the first focusable element inside the content (or to the content itself if nothing is focusable), and Tab / Shift+Tab wrap inside it. Focus returns to the previously focused element on close.
+- Focus moves to the first focusable element inside the content (or to the content itself if nothing is focusable), and Tab / Shift+Tab wrap inside it. Since 2.10 this works in Safari too, which skips buttons and links by default. Focus returns to the previously focused element on close.
 - The focusable set covers links, enabled form controls, `[contenteditable]`, `video[controls]`, `audio[controls]`, `summary` and `[tabindex]` (not `-1`). It skips `input[type="hidden"]`, `aria-disabled="true"`, and anything inside a `[hidden]` or `[inert]` subtree. A `MutationObserver` keeps the set current.
 - With nested modals, only the topmost trap handles Tab (2.9). Before, the outer trap pulled focus back to its own first control. Since 2.9.3 this also holds between an Overlay and [`useFocusTrap`](/docs/hooks/events#usefocustrap).
 - `document.body.style.overflow = 'hidden'` prevents background scrolling. The lock is reference-counted across open modals, and the original value is restored when the last one closes. Since 2.9.3 the count is shared with [`useScrollLock`](/docs/hooks/dom#usescrolllock).

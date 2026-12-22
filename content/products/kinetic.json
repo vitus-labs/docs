@@ -106,7 +106,7 @@
       },
       {
         "name": ".group()",
-        "text": "keyed children animate in when added and out when removed; a leaving node keeps its place until it's gone"
+        "text": "keyed children animate in when added and out when removed, and their siblings slide into place; `move` sets the timing"
       },
       {
         "name": "appear",
@@ -171,7 +171,7 @@
           },
           {
             "name": ".collapse() · .stagger() · .group()",
-            "href": "/docs/kinetic/api#collapseopts--staggeropts--group"
+            "href": "/docs/kinetic/api#collapseopts--staggeropts--groupopts"
           }
         ]
       },
@@ -287,12 +287,12 @@
     "accent": "aren't enough.",
     "items": [
       {
-        "title": "Springs, gestures, drag",
-        "text": "A CSS transition goes from A to B along an easing curve. There is no spring physics and no value tied to a pointer. For those, use Motion or react-spring."
+        "title": "Gestures and drag",
+        "text": "A CSS transition goes from A to B along a curve, and that curve can be a real spring (`spring()` in kinetic-presets). No value can follow a pointer, and an interrupted spring doesn't keep its speed. For those, use Motion or react-spring."
       },
       {
-        "title": "Animating siblings into place",
-        "text": "`.group()` animates items entering and leaving, not the reflow of the items around them. For layout (FLIP) animation, use AutoAnimate or Motion's layout animations."
+        "title": "Layout animation outside a list",
+        "text": "`.group()` slides its own direct children to their new place, on the web. It doesn't animate size changes, items that move to another list, or the layout around the list. For that, use Motion's layout animations."
       },
       {
         "title": "Children that drop the ref",
@@ -322,8 +322,8 @@
       "code": "import { kinetic } from '@vitus-labs/kinetic'\nimport { fadeUp, withDuration } from '@vitus-labs/kinetic-presets'\n\nconst List = kinetic('ul')\n  .preset(withDuration(fadeUp, 400, 200))\n  .stagger({ interval: 40, reverseLeave: true })\n\nexport const Results = ({ items, visible }) => (\n  <List show={visible}>\n    {items.map((item) => (\n      <li key={item.id}>{item.title}</li>\n    ))}\n  </List>\n)"
     },
     {
-      "title": "Toasts that leave in place",
-      "text": "`.group()` needs no `show` prop: render the toasts you have, keyed. A removed key animates out at its old position before it unmounts.",
+      "title": "Toasts that close the gap",
+      "text": "`.group()` needs no `show` prop: render the toasts you have, keyed. A removed key animates out at its old position, then the others slide into the gap.",
       "file": "Toasts.tsx",
       "code": "import { kinetic, slideLeft } from '@vitus-labs/kinetic'\n\nconst Stack = kinetic('ol').preset(slideLeft).group()\n\nexport const Toasts = ({ toasts, dismiss }) => (\n  <Stack aria-live=\"polite\">\n    {toasts.map((t) => (\n      <li key={t.id} onClick={() => dismiss(t.id)}>\n        {t.message}\n      </li>\n    ))}\n  </Stack>\n)"
     },
@@ -561,9 +561,9 @@
       "match": "The child did not attach `ref`; completing via timeout only."
     },
     {
-      "claim": "No spring physics, no gesture-driven values; use Motion or react-spring",
+      "claim": "No gesture-driven values, springs come from kinetic-presets; use Motion or react-spring for gestures",
       "path": "npm:@vitus-labs/kinetic/README.md",
-      "match": "No spring physics and no gesture-driven values"
+      "match": "No gesture-driven values, and a running spring can't take over the speed of the one before it"
     },
     {
       "claim": "kinetic-presets is a single module; this site's Turbopack build couldn't tree-shake it, so the site uses kinetic's built-in slideUp",

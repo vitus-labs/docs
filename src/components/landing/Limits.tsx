@@ -15,8 +15,8 @@ const LIMITS = [
     text: 'The components render on the server, but they are client components in the Next.js App Router. A server component can use them, not define them.',
   },
   {
-    title: 'You need springs or gestures',
-    text: 'Kinetic covers enter, leave, stagger and height. For drag, spring physics or layout animation, use Motion or react-spring.',
+    title: 'You need drag or gestures',
+    text: 'Kinetic covers enter, leave, stagger, height, springs and sliding lists. For values that follow a finger or a pointer, use Motion or react-spring.',
   },
 ]
 

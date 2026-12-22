@@ -1,12 +1,14 @@
 ---
 title: Kinetic Presets
-description: 122 ready-to-use animation presets, 5 customizable factories, and 5 composition utilities for @vitus-labs/kinetic.
+description: 122 ready-to-use animation presets, 5 customizable factories, real springs, and 6 composition utilities for @vitus-labs/kinetic.
 ---
 
-`@vitus-labs/kinetic-presets` provides a library of 122 animation presets organized into 25 categories, plus 5 factory functions for creating custom presets and 5 composition utilities. The whole package is ~4 KB min+gzipped, and every preset is individually tree-shakeable.
+`@vitus-labs/kinetic-presets` provides a library of 122 animation presets organized into 25 categories, plus 5 factory functions for creating custom presets, real springs and 6 composition utilities. The whole package is ~4.4 KB min+gzipped. Importing one preset adds about 0.3 KB.
 
 <Callout type="info">
-**What's new in 2.9** — `clipDiamond`'s end state now fully uncovers the corners; `withEasing` rewrites every segment of a multi-property transition (not just the last one); and `scaleOut`, `zoomOut*` and `puffOut` are documented as the entrances they are (names unchanged). Since 2.8, `reverse()` keeps the visible end state and `withDuration()` / `withDelay()` handle comma-separated transitions, `cubic-bezier(...)` and decimal times.
+**What's new in 2.10** — [`spring()`](/docs/kinetic-presets/factories#spring) and [`withSpring()`](/docs/kinetic-presets/factories#withspring) are real springs, and the spring and bounce presets use them. Presets that move land softly instead of using plain `ease-out`. Importing one preset no longer pulls in the other 121.
+
+**2.9** — `clipDiamond`'s end state now fully uncovers the corners; `withEasing` rewrites every segment of a multi-property transition (not just the last one); and `scaleOut`, `zoomOut*` and `puffOut` are documented as the entrances they are (names unchanged). Since 2.8, `reverse()` keeps the visible end state and `withDuration()` / `withDelay()` handle comma-separated transitions, `cubic-bezier(...)` and decimal times.
 </Callout>
 
 ## Installation

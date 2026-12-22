@@ -1,6 +1,6 @@
 ---
 title: Styler
-description: CSS-in-JS engine for Vitus Labs UI System — ~7.0 KB min+gz, React 19 SSR via <style precedence>, regression-gated competitive bench.
+description: CSS-in-JS engine for Vitus Labs UI System — ~7.1 KB min+gz, React 19 SSR via <style precedence>, regression-gated competitive bench.
 ---
 
 `@vitus-labs/styler` is a CSS-in-JS engine with a styled-components-compatible API: tagged template literals, `styled.tag` shorthand, `as` polymorphism, `$`-prefixed transient props, refs, theming, keyframes, `createGlobalStyle`, component selectors, `styled(StyledComponent)` extension, and SSR. The engine has a static/dynamic split with multi-tier caching and uses React 19's `<style precedence>` for SSR streaming.
@@ -15,7 +15,7 @@ description: CSS-in-JS engine for Vitus Labs UI System — ~7.0 KB min+gz, React
 
 ## Key Features
 
-- **~7.0 KB min+gz** (React external; ~18.9 KB minified) — full SSR engine with at-rule splitting and concurrent-mode-safe injection.
+- **~7.1 KB min+gz** (React external; ~19.2 KB minified) — full SSR engine with at-rule splitting and concurrent-mode-safe injection.
 - **Static/dynamic split** — templates with no function interpolations compute their class name once at module load; subsequent renders return a pre-built ReactElement with no resolve / hash / `createElement` work.
 - **FNV-1a hashing** — deterministic class names (`vl-<base36>`), automatic dedup. Hash loop is 4-char-unrolled for ~+15-46% throughput vs the per-char loop.
 - **CSS-in-CSS composition** — nest ``css`…` `` results inside ``styled`…` `` or other ``css`…` ``. Static nested results are memoized per-instance (one resolve, reused across every consumer's render).
@@ -628,15 +628,15 @@ Fresh build of `@vitus-labs/styler` (rolldown, ESM, react externalized):
 
 | Build | Size |
 |---|---:|
-| Minified | 18.94 KB |
-| **Minified + gzipped** | **~7.0 KB** (6.99 KB) |
+| Minified | 19.16 KB |
+| **Minified + gzipped** | **~7.1 KB** (7.05 KB) |
 
 Competitor numbers below are from each library's published artifact (read off bundlephobia / their dist files); they're a snapshot, not a regression-gated measurement:
 
 | Library | Gzipped |
 |---|---:|
 | [goober](https://github.com/cristianbote/goober) | ~1.3 KB |
-| **@vitus-labs/styler** | **~7.0 KB** |
+| **@vitus-labs/styler** | **~7.1 KB** |
 | @emotion/react + styled | ~16.6 KB |
 | styled-components 6 | ~17.9 KB |
 
