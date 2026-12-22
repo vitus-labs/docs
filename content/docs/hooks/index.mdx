@@ -39,7 +39,7 @@ function HooksDemo() {
 
   return (
     <div>
-      <input value={text} onChange={(e) => setText(e.target.value)} placeholder="Type something" />
+      <input aria-label="Text to debounce" value={text} onChange={(e) => setText(e.target.value)} placeholder="Type something" />
       <p>
         useDebouncedValue (400ms): <code>{JSON.stringify(debounced)}</code>
         <br />

@@ -39,7 +39,7 @@ export const Button = rs({ name: 'Button', component: Element })
       gap: 8,
       transition: `background-color .18s ease, border-color .18s ease, transform .18s ${t.ease}`,
       hover: { backgroundColor: t.surface2, transform: 'translateY(-1px)' },
-      focus: { outline: `2px solid ${t.accent}`, outlineOffset: 2 },
+      focus: { outline: `2px solid ${t.accentText}`, outlineOffset: 2 },
     }),
   )
   .states(

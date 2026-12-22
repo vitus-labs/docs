@@ -108,7 +108,7 @@ export function HeroVisual({ stylerKb, presets, primitives }: Props) {
       {/* Switcher */}
       <div
         className="vl-hv-switch"
-        role="tablist"
+        role="group"
         aria-label="Hero visual variant"
       >
         <button

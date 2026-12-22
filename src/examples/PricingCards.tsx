@@ -17,7 +17,7 @@ const Card = styled('article')`
   border: 1px solid ${({ $featured }) => ($featured ? 'var(--vl-accent)' : 'var(--vl-border)')};
   border-radius: 16px;
   background: var(--vl-surface);
-  & h4 { margin: 0; font-size: 15px; }
+  & h3 { margin: 0; font-size: 15px; }
   & strong { display: block; margin: 10px 0 14px; font-size: 34px; letter-spacing: -0.03em; }
   & strong small { font-size: 13px; font-weight: 400; letter-spacing: 0; color: var(--vl-fg-muted); }
   & ul { margin: 0; padding: 0; list-style: none; font-size: 14px; line-height: 1.9; color: var(--vl-fg-muted); }
@@ -47,7 +47,7 @@ export function PricingCards() {
         {PLANS.map((plan) => (
           <Col key={plan.name} size={{ xs: 12, sm: 4 }}>
             <Card $featured={plan.featured}>
-              <h4>{plan.name}</h4>
+              <h3>{plan.name}</h3>
               <strong>
                 ${yearly ? plan.month * 10 : plan.month} <small>/ {yearly ? 'year' : 'month'}</small>
               </strong>

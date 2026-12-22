@@ -5,6 +5,7 @@ import {
 } from 'fumadocs-typescript'
 import * as path from 'node:path'
 import type { ComponentProps } from 'react'
+import { vitusDark, vitusLight } from './docs/shiki-themes'
 
 const generator = createGenerator({
   cache: createFileSystemGeneratorCache(
@@ -15,5 +16,5 @@ const generator = createGenerator({
 export function TypeTableAuto(
   props: Omit<ComponentProps<typeof AutoTypeTable>, 'generator'>,
 ) {
-  return <AutoTypeTable generator={generator} {...props} />
+  return <AutoTypeTable generator={generator} shiki={{ themes: { light: vitusLight, dark: vitusDark } }} {...props} />
 }

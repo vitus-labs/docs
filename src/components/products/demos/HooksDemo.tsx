@@ -43,7 +43,7 @@ const Field = styled('label')`
     color: var(--vl-fg);
     font: 13px var(--vl-font-mono);
   }
-  & input:focus-visible { outline: 2px solid var(--vl-accent); outline-offset: 2px; }
+  & input:focus-visible { outline: 2px solid var(--vl-accent-text); outline-offset: 2px; }
 `
 
 const Resizable = styled('div')`
@@ -162,7 +162,7 @@ export function HooksDemo({ sourceHtml }: { sourceHtml: string }) {
             <span>return values</span>
             <span className="live">live</span>
           </div>
-          <Out className="vl-code vl-shell vl-demo-css" aria-label="Hook return values">
+          <Out className="vl-code vl-shell vl-demo-css" tabIndex={0} role="group" aria-label="Hook return values">
             {rows.map(([k, v]) => (
               <span key={k}>
                 <span className="k">{k}</span>

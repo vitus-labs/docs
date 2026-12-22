@@ -25,7 +25,7 @@ const Input = styled('input')`
   background: var(--vl-bg);
   color: var(--vl-fg);
   font: inherit;
-  &:focus-visible { outline: 2px solid var(--vl-accent); outline-offset: 1px; }
+  &:focus-visible { outline: 2px solid var(--vl-accent-text); outline-offset: 1px; }
 `
 
 const Result = styled('div')`
@@ -36,7 +36,7 @@ const Result = styled('div')`
   padding: 10px 2px;
   border-bottom: ${({ $last }) => ($last ? '0' : '1px solid var(--vl-border)')};
   font-size: 14px;
-  & code { color: var(--vl-accent); }
+  & code { color: var(--vl-accent-text); }
   & span { color: var(--vl-fg-muted); }
 `
 

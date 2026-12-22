@@ -65,12 +65,18 @@ function DimensionDemo() {
     // rocketstyle reads theme + mode from the core context
     <CoreProvider theme={{ rootSize: 16 }} mode={dark ? 'dark' : 'light'}>
       <p>
-        <select value={state} onChange={(e) => setState(e.target.value)}>
-          {['primary', 'success', 'danger'].map((s) => <option key={s}>{s}</option>)}
-        </select>{' '}
-        <select value={size} onChange={(e) => setSize(e.target.value)}>
-          {['small', 'large'].map((s) => <option key={s}>{s}</option>)}
-        </select>{' '}
+        <label>
+          state{' '}
+          <select value={state} onChange={(e) => setState(e.target.value)}>
+            {['primary', 'success', 'danger'].map((s) => <option key={s}>{s}</option>)}
+          </select>
+        </label>{' '}
+        <label>
+          size{' '}
+          <select value={size} onChange={(e) => setSize(e.target.value)}>
+            {['small', 'large'].map((s) => <option key={s}>{s}</option>)}
+          </select>
+        </label>{' '}
         <label>
           <input type="checkbox" checked={dark} onChange={(e) => setDark(e.target.checked)} /> dark mode
         </label>

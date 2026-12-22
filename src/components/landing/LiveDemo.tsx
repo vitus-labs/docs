@@ -84,7 +84,7 @@ export function LiveDemo() {
           <span>src/ui/Button.tsx</span>
           <span className="live">live</span>
         </div>
-        <pre className="vl-code" aria-label="Button source">
+        <pre className="vl-code" tabIndex={0} role="group" aria-label="Button source">
           <Line>
             <span className="kw">export const</span> <span className="ty">Button</span> ={' '}
             <span className="fn">rocketstyle</span>()({'{'} component: <span className="ty">Element</span> {'}'})

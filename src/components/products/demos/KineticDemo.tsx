@@ -168,7 +168,7 @@ export function KineticDemo({ sourceHtml }: { sourceHtml: string }) {
         >
           {mode === 'transition' && (
             <Card_ key={preset} show={show} data-k="" {...callbacks}>
-              <span style={{ opacity: 0.65 }}>kinetic(Tile)</span>
+              <span style={{ opacity: 0.8 }}>kinetic(Tile)</span>
               <b>.preset({preset})</b>
             </Card_>
           )}
@@ -240,7 +240,7 @@ export function KineticDemo({ sourceHtml }: { sourceHtml: string }) {
           </div>
           {/* biome-ignore lint/security/noDangerouslySetInnerHtml: build-time Shiki output of our own source string */}
           <div className="vl-shiki" dangerouslySetInnerHTML={{ __html: sourceHtml }} />
-          <pre className="vl-code vl-demo-jsx">
+          <pre className="vl-code vl-demo-jsx" tabIndex={0} role="group" aria-label="JSX for this state">
             <span className="vl-code-line on">
               {'<'}
               <span className="ty">{name}</span> show={'{'}
@@ -260,7 +260,7 @@ export function KineticDemo({ sourceHtml }: { sourceHtml: string }) {
             <span>lifecycle callbacks</span>
             <span className="live">live</span>
           </div>
-          <pre className="vl-code vl-shell vl-demo-css" aria-label="Lifecycle log" aria-live="polite">
+          <pre className="vl-code vl-shell vl-demo-css" tabIndex={0} role="log" aria-label="Lifecycle log">
             {log.length
               ? log.map((e) => `${e.name.padEnd(14)} +${e.ms} ms`).join('\n')
               : `press "${show ? 'hide it' : 'show it'}" to run a phase`}

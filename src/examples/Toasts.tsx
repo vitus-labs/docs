@@ -38,7 +38,7 @@ const Button = styled('button')`
   font-size: 13px;
   cursor: pointer;
   &:hover { border-color: var(--vl-accent); }
-  &:focus-visible { outline: 2px solid var(--vl-accent); outline-offset: 2px; }
+  &:focus-visible { outline: 2px solid var(--vl-accent-text); outline-offset: 2px; }
 `
 
 // New keys animate in, removed keys animate out and then unmount.

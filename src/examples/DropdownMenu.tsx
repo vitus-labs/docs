@@ -15,7 +15,7 @@ const Trigger = styled('button')`
   color: var(--vl-fg);
   font: inherit;
   cursor: pointer;
-  &:focus-visible { outline: 2px solid var(--vl-accent); outline-offset: 2px; }
+  &:focus-visible { outline: 2px solid var(--vl-accent-text); outline-offset: 2px; }
 `
 
 const Panel = styled('div')`

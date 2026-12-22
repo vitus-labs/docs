@@ -1,3 +1,4 @@
+import type { Metadata } from 'next'
 import { Compare } from '@/components/landing/Compare'
 import { Demo } from '@/components/landing/Demo'
 import { Ecosystem } from '@/components/landing/Ecosystem'
@@ -10,12 +11,14 @@ import { Numbers } from '@/components/landing/Numbers'
 import { Paths } from '@/components/landing/Paths'
 import { Ticker } from '@/components/landing/Ticker'
 
+export const metadata: Metadata = { alternates: { canonical: '/' } }
+
 // Server component. Sections compose ui-system components from src/ui
 // (client boundary); only the live demo, the two motion examples, the hero
 // visual, the verb rotator and the stagger reveals carry interactive state.
 export default function HomePage() {
   return (
-    <main className="vl-landing">
+    <div className="vl-landing">
       <Hero />
       <Ticker />
       <Numbers />
@@ -27,6 +30,6 @@ export default function HomePage() {
       <Limits />
       <Paths />
       <Footer />
-    </main>
+    </div>
   )
 }

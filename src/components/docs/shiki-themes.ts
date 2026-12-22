@@ -3,9 +3,10 @@ import type { ThemeRegistrationRaw } from 'shiki'
 // Brand syntax themes for docs code blocks, built from the landing's
 // `--vl-code-*` palette (src/app/global.css): acid keywords, amber strings,
 // cobalt functions, signal-red JSX tags. Applied at build time by shiki, so
-// they cost nothing at runtime.
+// they cost nothing at runtime. The live editor (live-code.tsx) reuses the two
+// palettes. Every colour except `bg` keeps 4.5:1 on `bg`.
 
-interface Palette {
+export interface Palette {
   fg: string
   kw: string
   str: string
@@ -49,7 +50,7 @@ const theme = (name: string, type: 'light' | 'dark', p: Palette): ThemeRegistrat
   ],
 })
 
-export const vitusDark = theme('vitus-dark', 'dark', {
+export const darkPalette: Palette = {
   bg: '#0e1013',
   fg: '#dcdad2',
   kw: '#c8ff3a',
@@ -60,21 +61,24 @@ export const vitusDark = theme('vitus-dark', 'dark', {
   attr: '#c9c6bc',
   num: '#f3b05b',
   prop: '#c9c6bc',
-  cm: '#6b6e78',
-  punct: '#878a94',
-})
+  cm: '#8d909b',
+  punct: '#8d909b',
+}
 
-export const vitusLight = theme('vitus-light', 'light', {
+export const lightPalette: Palette = {
   bg: '#fcfbf6',
   fg: '#1f1d17',
-  kw: '#527100',
-  str: '#a9591a',
+  kw: '#4d6b00',
+  str: '#94490f',
   fn: '#2f4dff',
   ty: '#0a0b0d',
-  tag: '#cc3a17',
+  tag: '#b8330f',
   attr: '#5f5b51',
-  num: '#a9591a',
+  num: '#94490f',
   prop: '#3d3a33',
-  cm: '#958f82',
-  punct: '#8a8579',
-})
+  cm: '#676255',
+  punct: '#676255',
+}
+
+export const vitusDark = theme('vitus-dark', 'dark', darkPalette)
+export const vitusLight = theme('vitus-light', 'light', lightPalette)

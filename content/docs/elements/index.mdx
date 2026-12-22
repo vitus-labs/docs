@@ -84,7 +84,7 @@ Components accept CSS via `ExtendCss` in multiple formats:
   height: 32px;
   border-radius: 8px;
   background: #e7f1ff;
-  color: #0d6efd;
+  color: #0a4fb5;
 \`
 
 const Badge = styled.span\`
@@ -103,6 +103,7 @@ const Chip = ({ label, first }) => (
       padding: 4px 10px;
       border-radius: 6px;
       background: \${first ? '#d1fae5' : '#f1f3f5'};
+      color: #212529;
     \`}
   />
 )
@@ -114,14 +115,18 @@ function ElementsDemo() {
   return (
     <div>
       <p>
-        direction{' '}
-        <select value={direction} onChange={(e) => setDirection(e.target.value)}>
-          {['inline', 'rows', 'reverseInline', 'reverseRows'].map((v) => <option key={v}>{v}</option>)}
-        </select>{' '}
-        alignX{' '}
-        <select value={alignX} onChange={(e) => setAlignX(e.target.value)}>
-          {['left', 'center', 'right', 'spaceBetween'].map((v) => <option key={v}>{v}</option>)}
-        </select>
+        <label>
+          direction{' '}
+          <select value={direction} onChange={(e) => setDirection(e.target.value)}>
+            {['inline', 'rows', 'reverseInline', 'reverseRows'].map((v) => <option key={v}>{v}</option>)}
+          </select>
+        </label>{' '}
+        <label>
+          alignX{' '}
+          <select value={alignX} onChange={(e) => setAlignX(e.target.value)}>
+            {['left', 'center', 'right', 'spaceBetween'].map((v) => <option key={v}>{v}</option>)}
+          </select>
+        </label>
       </p>
 
       <Element
