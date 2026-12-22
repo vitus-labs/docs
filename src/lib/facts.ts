@@ -15,16 +15,6 @@ const readPkgFile = (pkg: string, file: string) =>
 const pkgVersion = (pkg: string): string =>
   JSON.parse(readPkgFile(pkg, 'package.json')).version
 
-// The README headline is the canonical min+gz figure (React external),
-// re-measured on every styler release.
-const stylerKb = (): number => {
-  const match = readPkgFile('@vitus-labs/styler', 'README.md').match(
-    /\*\*([\d.]+) KB\*\* gzipped/,
-  )
-  if (!match) throw new Error('facts: styler size headline not found in README')
-  return Number(match[1])
-}
-
 /** All 15 published UI-system packages (fixed Changesets version group). */
 export const UI_PACKAGES = [
   'core',
@@ -75,7 +65,8 @@ export const benchmarks = benchmarkData
 export const facts = {
   version: pkgVersion('@vitus-labs/core'),
   packages: UI_PACKAGES.length,
-  stylerKb: stylerKb(),
+  // from the same measurement as the other libraries, so the site has one number
+  stylerKb: benchmarks.sizeKb.styler,
   hooks: hookCount(),
   presets: Object.keys(kineticPresets.presets).length,
   // distinct CSS properties in unistyle's propertyMap (465 descriptors), floored
