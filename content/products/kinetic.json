@@ -443,7 +443,7 @@
     {
       "claim": "Under reduced motion, stagger's onAfterLeave waits until every child has left",
       "path": "ui-system:packages/kinetic/src/utils.ts",
-      "match": "the set would empty after the FIRST child: there the check is held"
+      "match": "if (!t.s.size && !t.f && !t.b) {"
     },
     {
       "claim": "Renderers read useReducedMotion from @vitus-labs/hooks",

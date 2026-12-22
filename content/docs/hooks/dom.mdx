@@ -187,6 +187,8 @@ function Modal({ isOpen, children }) {
 |-----------|------|-------------|
 | `enabled` | `boolean` | Lock scroll when `true` |
 
+Locks are counted, so the original `overflow` returns when the last one closes. Since 2.9.3 the count is shared with modal [Overlays](/docs/elements/overlay), so a drawer that uses this hook and a modal can open and close in any order. Keep `@vitus-labs/hooks` and `@vitus-labs/elements` on the same version for this.
+
 ---
 
 ## useWindowResize

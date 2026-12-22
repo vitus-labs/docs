@@ -87,6 +87,8 @@ Web only — not exported on React Native (use the RN component's own `onFocus`/
 
 Traps keyboard focus within a container. Tab cycles forward through focusable elements, Shift+Tab cycles backward. When reaching the last element, focus wraps to the first. With `autoFocus` (the default), focus moves into the container on enable and is restored to the previously focused element on disable — matching the WAI-ARIA dialog pattern. Pair with `useScrollLock` for full modal accessibility.
 
+When traps are nested, only the innermost one handles Tab. Since 2.9.3 this includes modal [Overlays](/docs/elements/overlay) opened from a trapped container, and closing the outer trap first leaves focus in the inner one.
+
 ```tsx
 import { useFocusTrap } from '@vitus-labs/hooks'
 

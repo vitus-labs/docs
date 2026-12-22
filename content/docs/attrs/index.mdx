@@ -242,7 +242,7 @@ The system manages two ref sources internally:
 - `$attrsRef` — The consumer's ref (from the outermost `attrsHoc`)
 - `ref` — Intermediate HOC refs (from `compose` wrappers)
 
-Both are merged into a single callback ref that React re-invokes on every attach/detach, so all ref sources always point to the live DOM node (even after a host remount, e.g. a `tag` change) without any `useImperativeHandle` indirection.
+Both are merged into a single callback ref that React re-invokes on every attach/detach, so all ref sources always point to the live DOM node (even after a host remount, e.g. a `tag` change) without any `useImperativeHandle` indirection. If a callback ref returns a cleanup function (React 19), it runs on detach (since 2.9.3).
 
 ### Memoization
 

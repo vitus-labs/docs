@@ -13,20 +13,20 @@
     "postinstall": "fumadocs-mdx"
   },
   "config": {
-    "toolsVersion": "2.9.1"
+    "toolsVersion": "2.9.2"
   },
   "dependencies": {
-    "@vitus-labs/attrs": "^2.9.2",
-    "@vitus-labs/connector-styler": "^2.9.2",
-    "@vitus-labs/coolgrid": "^2.9.2",
-    "@vitus-labs/core": "^2.9.2",
-    "@vitus-labs/elements": "^2.9.2",
-    "@vitus-labs/hooks": "^2.9.2",
-    "@vitus-labs/kinetic": "^2.9.2",
-    "@vitus-labs/kinetic-presets": "^2.9.2",
-    "@vitus-labs/rocketstyle": "^2.9.2",
-    "@vitus-labs/styler": "^2.9.2",
-    "@vitus-labs/unistyle": "^2.9.2",
+    "@vitus-labs/attrs": "^2.9.3",
+    "@vitus-labs/connector-styler": "^2.9.3",
+    "@vitus-labs/coolgrid": "^2.9.3",
+    "@vitus-labs/core": "^2.9.3",
+    "@vitus-labs/elements": "^2.9.3",
+    "@vitus-labs/hooks": "^2.9.3",
+    "@vitus-labs/kinetic": "^2.9.3",
+    "@vitus-labs/kinetic-presets": "^2.9.3",
+    "@vitus-labs/rocketstyle": "^2.9.3",
+    "@vitus-labs/styler": "^2.9.3",
+    "@vitus-labs/unistyle": "^2.9.3",
     "fumadocs-core": "^16.20.6",
     "fumadocs-mdx": "^15.6.6",
     "fumadocs-ui": "^16.20.6",

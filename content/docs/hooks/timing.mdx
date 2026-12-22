@@ -45,7 +45,7 @@ Debounced function with additional methods:
 |----------|------|-------------|
 | `(...args)` | `void` | Call the debounced function |
 | `.cancel()` | `() => void` | Cancel pending execution |
-| `.flush()` | `() => void` | Run the pending call immediately (no-op when nothing is pending) |
+| `.flush()` | `() => void` | Run the pending call immediately (no-op when nothing is pending). If the callback schedules another call while flushing, that call still runs (since 2.9.3) |
 
 ```tsx
 const debouncedFn = useDebouncedCallback(fn, 300)

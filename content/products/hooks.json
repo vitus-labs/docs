@@ -489,7 +489,7 @@
     {
       "claim": "useScrollLock reference-counts concurrent locks; overflow hidden on body",
       "path": "ui-system:packages/hooks/src/useScrollLock.ts",
-      "match": "the original overflow is only restored when the last one unlocks."
+      "match": "if (--lock.count === 0) style.overflow = lock.overflow"
     },
     {
       "claim": "useFocusTrap: focus in on enable, restore on disable (WAI-ARIA dialog), Tab/Shift+Tab cycle",

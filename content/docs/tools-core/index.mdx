@@ -219,9 +219,9 @@ expandExternal(/^lodash/) // returned as-is
 Dependency-free Rollup/Rolldown plugin that logs the raw and gzip size of every emitted chunk (used by `tools-rolldown` and `tools-rollup` when `filesize: true`). Sizes are measured on the bytes actually emitted:
 
 ```tsx
-import { filesize } from '@vitus-labs/tools-core'
+import { filesize, style } from '@vitus-labs/tools-core'
 
-plugins: [filesize({ name: chalk.bold, value: chalk.dim })]
+plugins: [filesize({ name: style('bold'), value: style('dim') })]
 // logs:  index.js 12.34 kB · 4.21 kB gzip
 ```
 
@@ -262,6 +262,7 @@ import {
   loadFileToJSON,
   loadConfigParam,
   loadVLToolsConfig,
+  style,
   swapGlobals,
   PKG,
   VL_CONFIG,
