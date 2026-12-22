@@ -155,7 +155,7 @@
       },
       {
         "title": "Expecting faster client renders",
-        "text": "The speed lead that matters is on the server. In the browser an update of 1,000 elements takes 0.29 ms, with styled-components 0.51 ms and with Emotion 1.06 ms. Nobody feels that difference, so a slow app needs another fix."
+        "text": "The speed lead that matters is on the server. In the browser an update of 1,000 elements takes 0.33 ms, with styled-components 0.54 ms and with Emotion 1.12 ms. Nobody feels that difference, so a slow app needs another fix."
       }
     ]
   },
@@ -210,7 +210,7 @@
   "sources": [
     { "claim": "Bundle size {{stylerKb}} KB min+gz (facts.stylerKb is parsed from this README headline)", "path": "npm:@vitus-labs/styler/README.md", "match": "KB** gzipped" },
     { "claim": "Size basis: full API, minified + gzipped, React externalized; styled-components 13.45 KB, Emotion 11.67 KB", "path": "site:content/benchmarks.json", "match": "\"styledComponents\": 13.45" },
-    { "claim": "One page of 1,000 elements: styler 0.49 ms, styled-components 1.69 ms (3.4×); in a browser an update takes 0.29 / 0.51 / 1.06 ms (author benchmark)", "path": "site:content/benchmarks.json", "match": "\"styledComponents\": 1.69" },
+    { "claim": "One page of 1,000 elements: styler 0.49 ms, styled-components 1.69 ms (3.4×); in a browser an update takes 0.33 / 0.54 / 1.12 ms (author benchmark)", "path": "site:content/benchmarks.json", "match": "\"styledComponents\": 1.69" },
     { "claim": "Benchmark harness that produced the SSR/CSR numbers", "path": "ui-system:packages/styler/benchmarks/css-perf.bench.tsx" },
     { "claim": "Static templates resolved once at creation; class, rules and <style> element cached", "path": "npm:@vitus-labs/styler/README.md", "match": "resolved **once at component creation time**" },
     { "claim": "SSR: each component emits <style href precedence='medium'>", "path": "ui-system:packages/styler/src/styled.ts", "match": "precedence: 'medium'" },

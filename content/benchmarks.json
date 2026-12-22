@@ -12,12 +12,12 @@
     "emotion": 1.96
   },
   "browser": {
-    "what": "The same page in a browser: JavaScript time without layout and paint. first: 40 new components with new CSS. again: known components. update: a prop changes on every element. Median milliseconds, average of two runs, styler 2.10.1.",
+    "what": "The same page in a browser: JavaScript time without layout and paint. first: 40 new components with new CSS. again: known components. update: a prop changes on every element. Median milliseconds, average of four runs, styler 2.10.2.",
     "engine": "Chromium 159",
-    "plainReact": { "first": 0.44, "again": 0.43, "update": 0.21 },
-    "styler": { "first": 0.62, "again": 0.5, "update": 0.29 },
-    "styledComponents": { "first": 1.13, "again": 0.71, "update": 0.51 },
-    "emotion": { "first": 1.56, "again": 1.2, "update": 1.06 }
+    "plainReact": { "first": 0.45, "again": 0.44, "update": 0.21 },
+    "styler": { "first": 0.68, "again": 0.55, "update": 0.33 },
+    "styledComponents": { "first": 1.22, "again": 0.74, "update": 0.54 },
+    "emotion": { "first": 1.59, "again": 1.26, "update": 1.12 }
   },
   "sizeKb": {
     "what": "Everything each library exports, minified and gzipped, production build, React not included.",
