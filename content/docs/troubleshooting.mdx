@@ -25,6 +25,10 @@ description: Common problems with the Vitus Labs UI system, what causes them and
 
 **Fix:** move that JSX into a `'use client'` file and render the result from the server component. A plain string works across the boundary: `css="padding: 24px;"`.
 
+### `useId` doesn't match after hydration
+
+*A tree hydrated but some attributes of the server rendered HTML didn't match*, and the difference is an id like `_R_akpbt5ulb_`: update to 2.10.2 or newer. Before, Styler rendered one more element on the server than in the browser, so React counted different positions below every styled component.
+
 ## Styles
 
 ### A theme key does nothing
