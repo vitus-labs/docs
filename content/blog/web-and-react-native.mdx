@@ -1,0 +1,77 @@
+---
+title: One component for the web and React Native
+accent: the web and React Native
+description: The same button file can render a div in the browser and a View on a phone. How it works, and where the two platforms still differ.
+date: 2026-12-22
+topic: guides
+mark: core
+figure: 'div / View'
+order: 19
+cta: { label: Set up React Native, href: /docs/connectors/native }
+---
+
+Teams with a website and an app usually have two component libraries. They start out identical. Then the web button gets a new state, the app gets it two sprints later, and by the end of the year there are two designs.
+
+A component describes intent: this badge is green, has 14 pixels of padding, and its text is bold. None of that is about the web. So the description can be shared, and only the last step has to differ.
+
+## The last step is one file
+
+On the web you connect a CSS engine:
+
+```ts title="init.ts"
+import * as connector from '@vitus-labs/connector-styler'
+import { init } from '@vitus-labs/core'
+
+init({ ...connector, component: 'div', textComponent: 'span' })
+```
+
+In the app you connect the native one:
+
+```ts nocheck title="init.native.ts"
+import * as connector from '@vitus-labs/connector-native'
+import { init } from '@vitus-labs/core'
+import { Text, View } from 'react-native'
+
+init({ ...connector, component: View, textComponent: Text })
+```
+
+Metro, the React Native bundler, picks the `.native` file by itself. The native connector reads the same CSS and turns it into a style object. `padding: 8px 16px` becomes four numbers, `background-color` becomes `backgroundColor`.
+
+## The component is shared
+
+```tsx title="StatusBadge.tsx"
+import { Element } from '@vitus-labs/elements'
+import { rocketstyle } from '@vitus-labs/rocketstyle'
+import { makeItResponsive, styles } from '@vitus-labs/unistyle'
+
+export const StatusBadge = rocketstyle()({ name: 'StatusBadge', component: Element })
+  .theme({ paddingX: 14, paddingY: 8, borderRadius: 8 })
+  .states({
+    success: { backgroundColor: '#2ecc71' },
+    error: { backgroundColor: '#e74c3c' },
+  })
+  .styles((css) => css`
+    ${({ $rocketstyle }) => makeItResponsive({ theme: $rocketstyle, styles, css })};
+  `)
+```
+
+Add `warning` and both platforms have it, on the same day.
+
+Responsive values work too. There are no media queries on a phone, so the breakpoint is compared with the width of the window, and checked again when the device rotates. The [grid](/products/coolgrid) measures its row and gives each column a width in pixels.
+
+## Where they differ
+
+Sharing everything is not the goal, and some things can't be shared:
+
+- **Hover and other selectors.** A style object can't hold `&:hover`. The native connector skips those blocks, so use `Pressable` for touch feedback.
+- **Overlays and portals** are built on the DOM, so they exist only on the web.
+- **21 of the 36 hooks** run on both. The rest are about things a phone app doesn't have, like `useClickOutside`.
+- **Text needs a `Text`.** A `View` can't hold plain text, and it doesn't pass colour or font size down to it.
+- **Sizes are numbers.** `rem` means nothing in an app. Write `16` in the theme and each platform gets the unit it needs.
+- **Animations** run on both, but list items jump to their new place in React Native instead of sliding.
+
+## A good first piece
+
+Don't start with a screen. Start with the badge, the avatar, the price tag: small, no interaction, on every page. If those are shared, the two products already look like one.
+
+The repository has [an Expo app](https://github.com/vitus-labs/ui-system/tree/main/examples/expo-native) that uses the grid, the hooks, Rocketstyle and the animations.

@@ -36,9 +36,11 @@ const COLUMNS = [
   {
     name: 'Project',
     links: [
+      { label: 'Blog', href: '/blog' },
       { label: 'Releases', href: '/releases' },
       { label: 'GitHub ↗', href: 'https://github.com/vitus-labs/ui-system' },
       { label: 'npm ↗', href: 'https://www.npmjs.com/org/vitus-labs' },
+      { label: 'Logo and colours', href: '/brand' },
       { label: 'llms.txt', href: '/llms.txt' },
     ],
   },

@@ -1,5 +1,7 @@
 import { facts } from '@/lib/facts'
-import { markdownUrl, SITE_URL } from '@/lib/llm'
+import { getPosts } from '@/lib/blog'
+import { blogMarkdownUrl, markdownUrl } from '@/lib/llm'
+import { SITE_URL } from '@/lib/meta'
 import { getProducts, productHref } from '@/lib/products'
 import { source } from '@/lib/source'
 
@@ -36,7 +38,14 @@ export function GET() {
   )
   if (products.length) sections.set('Products', products)
 
-  const order = ['Start here', 'Products', 'Guides', 'UI system', 'Developer tools']
+  sections.set(
+    'Blog',
+    getPosts().map(
+      (p) => `- [${p.data.title}](${SITE_URL}${blogMarkdownUrl(p.slug)}): ${p.data.description}`,
+    ),
+  )
+
+  const order = ['Start here', 'Products', 'Guides', 'UI system', 'Developer tools', 'Blog']
   const body = order
     .filter((s) => sections.has(s))
     .map((s) => `## ${s}\n\n${sections.get(s)?.join('\n')}`)

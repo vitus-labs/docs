@@ -101,7 +101,7 @@ Switching `mode` and following the OS preference are covered in [Theming & Dark 
 
 Rocketstyle computes a theme object, `$rocketstyle`, per render: the base theme merged with the active dimensions. It does not emit CSS by itself. `.styles()` decides how `$rocketstyle` becomes CSS.
 
-Unistyle's `makeItResponsive` + `styles` turn a theme object into CSS. They know 170+ properties, expand shorthands such as `paddingX`, convert numbers to `rem` and handle responsive values. One shared helper covers every component. It also maps `hover` / `focus` / `active` / `disabled` sub-objects to real CSS pseudo selectors, so no JavaScript hover tracking or re-render is needed:
+Unistyle's `makeItResponsive` + `styles` turn a theme object into CSS. They know 460+ properties, expand shorthands such as `paddingX`, convert numbers to `rem` and handle responsive values. One shared helper covers every component. It also maps `hover` / `focus` / `active` / `disabled` sub-objects to real CSS pseudo selectors, so no JavaScript hover tracking or re-render is needed:
 
 ```ts title="src/ui/rocket.ts"
 import './init'

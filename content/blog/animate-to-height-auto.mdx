@@ -1,0 +1,64 @@
+---
+title: Animating to height auto, solved
+accent: height auto
+description: An accordion that opens to the real height of its content, turns around when you change your mind, and needs no magic max-height.
+date: 2026-12-22
+topic: motion
+mark: kinetic
+figure: '0 → auto'
+order: 32
+cta: { label: Learn collapse mode, href: "/docs/kinetic#collapse" }
+---
+
+You want a panel to open smoothly. CSS says no: a transition needs two numbers, and `auto` isn't one.
+
+So everybody tries `max-height: 1000px` first. It works, in a way. The panel is 180 pixels tall, the animation runs to 1,000, and it's over before a fifth of the time has passed. On closing, nothing happens for a while. And one day somebody writes an answer that is 1,100 pixels long.
+
+<Demo id="accordion">Open one, and click again before it's finished.</Demo>
+
+## Measure, animate, let go
+
+The reliable way has three steps:
+
+1. Render the content and measure it.
+2. Animate `height` from 0 to that number.
+3. When it's done, set the height to `auto`, so the panel can grow with its content.
+
+People forget the third one, and then text is cut off after the window is resized. Collapse mode does all three:
+
+```tsx
+import { kinetic } from '@vitus-labs/kinetic'
+import { useState } from 'react'
+
+const Panel = kinetic('div').collapse({ transition: 'height 250ms ease' })
+
+export function Faq() {
+  const [open, setOpen] = useState(false)
+  return (
+    <>
+      <button type="button" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
+        Can I change my plan later?
+      </button>
+      <Panel show={open}>
+        <p>Yes, at any time.</p>
+      </Panel>
+    </>
+  )
+}
+```
+
+## Three traps it handles
+
+**Margins.** A `<p>` inside the panel has a margin that sticks out of the box, so the measured height is too small and the panel hops at the end. The content is wrapped so that margins count.
+
+**Changing your mind.** Click again half way, and the panel turns around from the height it has reached. A simple version starts from the full height and flickers.
+
+**Things that never finish.** If the panel is inside something hidden, no transition runs and no "end" event arrives. Kinetic checks whether anything is really moving, so it doesn't wait forever.
+
+## What about pure CSS?
+
+There are two good options, and they are getting better. `grid-template-rows: 0fr` to `1fr` works in current browsers for content that stays on the page. `interpolate-size: allow-keywords` lets you animate to `auto` directly, in browsers that support it.
+
+If your content can stay in the DOM, use one of them. Collapse mode removes the content when it's closed, tells you when it has opened or closed, and behaves the same in all current browsers.
+
+Whatever you choose, give the button `aria-expanded`. The animation is for people who see it. The attribute is for everybody else.

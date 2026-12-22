@@ -35,6 +35,8 @@
      paper: small text needs 4.5:1, text from 24px and focus rings need 3:1. */
   --vl-accent-text: #527100;
   --vl-accent-text-lg: #6a8a12;
+  /* Cobalt in the package marks */
+  --vl-cobalt-mark: var(--vl-cobalt);
 
   /* Type */
   --vl-font-display: var(--font-geist), 'Geist', ui-sans-serif, system-ui, -apple-system,
@@ -69,6 +71,7 @@
   --vl-accent: var(--vl-acid);
   --vl-accent-text: var(--vl-acid);
   --vl-accent-text-lg: var(--vl-acid);
+  --vl-cobalt-mark: #5b74ff;
 
   /* Syntax theme — dark */
   --vl-code-fg: #dcdad2;
@@ -1427,7 +1430,7 @@
   height: 40px;
   border: 1px solid var(--vl-border);
   border-radius: 10px;
-  color: var(--vl-accent-text);
+  color: var(--vl-fg);
   background: var(--vl-bg);
 }
 .vl-landing .vl-prod-stat { display: flex; flex-direction: column; gap: 4px; margin-top: auto; padding-top: 8px; }

@@ -3,19 +3,19 @@ import Link from 'next/link'
 import { ExampleCard } from '@/components/examples/ExampleCard'
 import { Footer } from '@/components/landing/Footer'
 import { EXAMPLES } from '@/examples'
+import { ogImage, pageMeta } from '@/lib/meta'
 import { ButtonLink, Col, Eyebrow, Heading, Lead, Row, Section } from '@/ui'
 
 const TITLE = 'Examples'
 const DESCRIPTION =
-  'Live examples built with the Vitus Labs ui-system: buttons, pricing cards, toasts, an accordion, a menu, a modal, search and dark mode, each with its full source.'
+  'Live examples built with the Vitus Labs ui-system: buttons, pricing cards, toasts, sliding lists, springs, a menu, a modal and dark mode, each with its full source.'
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMeta({
   title: TITLE,
   description: DESCRIPTION,
-  alternates: { canonical: '/examples' },
-  openGraph: { title: 'Examples | Vitus Labs', description: DESCRIPTION, url: '/examples' },
-  twitter: { card: 'summary_large_image', title: 'Examples | Vitus Labs', description: DESCRIPTION },
-}
+  path: '/examples',
+  image: ogImage('examples'),
+})
 
 export default function ExamplesPage() {
   return (

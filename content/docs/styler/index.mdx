@@ -628,21 +628,14 @@ if (import.meta.hot) {
 
 ### Bundle size
 
-Fresh build of `@vitus-labs/styler` (rolldown, ESM, react externalized):
+Everything each library exports, bundled for production, React not included. Measured on 2026-12-22 with `bun run bench:size`:
 
-| Build | Size |
-|---|---:|
-| Minified | 19.16 KB |
-| **Minified + gzipped** | **~7.1 KB** (7.05 KB) |
-
-Competitor numbers below are from each library's published artifact (read off bundlephobia / their dist files); they're a snapshot, not a regression-gated measurement:
-
-| Library | Gzipped |
-|---|---:|
-| [goober](https://github.com/cristianbote/goober) | ~1.3 KB |
-| **@vitus-labs/styler** | **~7.1 KB** |
-| @emotion/react + styled | ~16.6 KB |
-| styled-components 6 | ~17.9 KB |
+| Library | Minified | Min + gzip |
+|---------|--------:|--------:|
+| goober | 2.38 KB | **1.29 KB** |
+| @vitus-labs/styler | 19.16 KB | **7.04 KB** |
+| @emotion/react + @emotion/styled | 28.55 KB | **11.67 KB** |
+| styled-components | 34.65 KB | **13.45 KB** |
 
 If you need the smallest possible bundle and don't need SSR or full HTML-prop filtering, goober is the minimal option. styler's positioning is "full SSR + composition + dedup + caching in about 7 KB min+gz."
 
@@ -657,32 +650,19 @@ If you need the smallest possible bundle and don't need SSR or full HTML-prop fi
 | `globalStyle.ts` | `createGlobalStyle` (static + dynamic paths, mount-scoped ref-counting, SSR precedence) |
 | Other | `hash` (4-char-unrolled FNV-1a), `useCSS`, `keyframes`, `ThemeProvider`, `evict`, `css`, `shared`, `index` |
 
-### Competitive bench (render-to-string + CSR)
+### Rendering
 
-The canonical regression-gated suite is in-repo at [`packages/styler/benchmarks/css-perf.bench.tsx`](https://github.com/vitus-labs/ui-system/tree/main/packages/styler/benchmarks). Run with `bun run bench` from the styler package. Same-process tinybench, equivalent work (styled-components is wrapped in `ServerStyleSheet` so all three libraries serialize CSS on the SSR rows). Numbers below are from the package README (bun 1.3.14 / react 19.2.6, jsdom).
+One page of 1,000 elements from 40 styled components, a quarter of them with values from a prop or the theme. Rendered with `renderToString` in production mode, each library in its own process (`bun run bench:page`, Node 26.1, React 19.3.1, Apple M3 Max, 2026-12-22):
 
-| Scenario | styler ops/s | emotion ops/s | sc 6 ops/s | styler vs best competitor |
-|---|---:|---:|---:|---|
-| SSR static  (500 renders/tick) | **687.9** | 323.2 | 203.0 | **2.13×** vs emotion |
-| SSR dynamic (500 renders/tick) | **426.2** | 306.9 | 198.2 | **1.39×** vs emotion |
-| SSR themed  (500 renders/tick) | **348.9** | 247.2 | 161.7 | **1.41×** vs emotion |
-| CSR mount (100 mounts/tick) | **14,336** | 14,069 | 14,281 | +0.4% vs sc (tie) |
-| CSR update (100 updates/tick) | **13,547** | 13,388 | 13,403 | +1% vs sc (tie) |
-| CSR many (50 distinct comps/tick) | **19,611** | 18,338 | 5,788 | +7% vs emotion (**3.39×** vs sc) |
+| Library | Time per page | HTML |
+|----------|-------:|------------------:|
+| React, no styles | 0.34 ms | 26 KB |
+| @vitus-labs/styler | **0.49 ms** | 39 KB |
+| styled-components | 1.69 ms | 48 KB |
+| Emotion (default setup) | 1.96 ms | 377 KB |
 
-The SSR gap is where styler's React 19 `<style precedence>` + static-element cache pay off — both emotion and styled-components have to serialize via heavier paths (sc explicitly via `ServerStyleSheet`, emotion via its own SSR plumbing). The CSR mount/update numbers are within ~2% across all three libraries because React's reconciler dominates the per-render cost.
+Styler needs less because a template without functions is resolved once, and because React 19's `<style precedence>` carries the CSS, so nothing has to be collected. Emotion's default setup writes a `<style>` tag for each element. Its other way of rendering on the server avoids that and takes extra setup.
 
-A **>10% regression** on any styler row vs main on the same runner fails the [bench workflow](https://github.com/vitus-labs/ui-system/blob/main/.github/workflows/bench.yml). This caught a real regression during the 2.6.x perf round and forced a revert before merge.
+In the browser, mounting and updating take the same time with all three libraries, and with no styling library at all: React does nearly all of the work. Mounting 50 *different* styled components for the first time is about 3× faster with styler and Emotion than with styled-components.
 
-### Helper-level microbench (audit history)
-
-A second bench at [`packages/styler/benchmarks/perf-audit-bench.tsx`](https://github.com/vitus-labs/ui-system/tree/main/packages/styler/benchmarks) compares individual helper old-vs-new in the same process. This is the bench used to verify each perf-PR's claimed delta during audit; representative recent results (median of 3 runs):
-
-| Helper | Δ vs main-before-PR |
-|---|---:|
-| `CSSResult._staticResolved` cache (nested-static, 8 repeats) | +149% |
-| `hashUpdate` 4-char unroll (337-char CSS) | +46% |
-| `hashUpdate` 4-char unroll (25-char CSS) | +15% |
-| `HTML_PROPS` Set → null-proto `key in obj` (5-lookup mix) | +19% |
-
-These translate into ~0% headline bench movement (the helpers target paths the headline bench doesn't exercise — nested static composition, very long CSS strings, deep `buildProps` calls). They land for real-app workloads with shared `css\`…\`` snippets, long stylesheets, and prop-heavy components.
+The scripts and all results are in [`packages/styler/benchmarks`](https://github.com/vitus-labs/ui-system/tree/main/packages/styler/benchmarks). Pull requests run them against `main` on the same machine, and a regression of more than 10% in any styler row fails the [check](https://github.com/vitus-labs/ui-system/blob/main/.github/workflows/bench.yml).

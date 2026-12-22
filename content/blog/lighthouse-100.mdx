@@ -1,0 +1,52 @@
+---
+title: Lighthouse said 95. Another scan found 64 problems
+accent: 64 problems
+description: How we took this site to 100 in accessibility, why a single Lighthouse run wasn't enough, and the checks worth copying.
+date: 2026-12-22
+topic: interface
+mark: ui-system
+figure: '100'
+order: 43
+cta: { label: Read about the accessibility hooks, href: /docs/hooks/accessibility }
+---
+
+Our home page had an accessibility score of 95 out of 100. That sounds nearly finished. It took a scan of the whole site to see how far away we were.
+
+## One page, one colour scheme
+
+Lighthouse looks at one page, in the state it finds it. This site had 89 pages at the time, two themes, and it looks different on a phone. So we ran [axe](https://github.com/dequelabs/axe-core), the engine that Lighthouse uses for accessibility, over all of it: every page in dark, in light, and on a small screen. 267 scans.
+
+It found 64 distinct problems. Many of them were in one theme only, so whoever worked in the other never saw them.
+
+## What was wrong
+
+**Our favourite colour.** The lime in our logo is lovely on black. As text on a light background it had a contrast of 2.1 to 1, where 4.5 is the minimum. We kept the lime for shapes and buttons, and added a darker one for text.
+
+**Grey comments in code.** Comments are meant to be quiet. Ours were at about 3 to 1 in places, which isn't quiet, it's gone.
+
+**Two main landmarks.** The layout had a `<main>`, and so did the page inside it. Someone who jumps to "main content" with a screen reader got an extra stop.
+
+**Tabs that weren't tabs.** A switch on the home page claimed to be a tab list, without panels and without arrow keys. A group of buttons was the true description.
+
+**Tab did the wrong thing.** In the live code editors, Tab inserted two spaces. If you use a keyboard, you walked in and couldn't leave.
+
+**Controls without names.** Some sliders and selects in the demos had no label.
+
+Not one of those needed a redesign.
+
+## Then the things no scanner sees
+
+A scan reads the page as it loads. Our menus, dialogs and demos were closed. So we opened each one with a script and scanned again.
+
+Text on a gradient can't be calculated from the CSS either. For that we took screenshots of ten pages and measured the pixels around the letters.
+
+And no tool tells you that the focus order makes sense. For that you press Tab yourself.
+
+## What to copy
+
+1. **Scan every page, in both themes, at two sizes.** With axe and a headless browser it's a short script, and it takes a minute or two.
+2. **Open things before you scan them.**
+3. **Give accent colours two values**, one for shapes and one for text.
+4. **Use components that already do it.** Most of the fixes were in our own page code. The dialog and the menu had next to nothing to fix, because focus, roles and Escape [were already somebody's job](/blog/one-overlay).
+
+Today the ten pages we sample score 100 for accessibility, on a phone and on a desktop. We treat it as a floor. A score of 100 means that a tool found nothing, and a person still might. If you do, [tell us](https://github.com/vitus-labs/docs/issues).

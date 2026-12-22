@@ -1,0 +1,87 @@
+---
+title: Delete the ternaries from your button
+accent: Delete the ternaries
+description: Three looks times three sizes shouldn't be nine conditions. Describe each look as an object and let the props pick. With a live button system.
+date: 2026-12-22
+topic: guides
+mark: rocketstyle
+figure: '? :'
+order: 10
+cta: { label: Learn Rocketstyle, href: /docs/rocketstyle }
+---
+
+You know how this file grows. It starts with one `primary` prop. Then somebody needs `danger`. Then `small`. A year later it looks like this:
+
+```tsx nocheck title="Button.tsx, a year later"
+const Button = styled.button`
+  padding: ${(p) => (p.size === 'sm' ? '8px 12px' : p.size === 'lg' ? '16px 24px' : '12px 18px')};
+  background: ${(p) =>
+    p.variant === 'danger' ? '#d93a14' : p.variant === 'primary' ? '#c8ff3a' : '#fff'};
+  color: ${(p) => (p.variant === 'danger' ? '#fff' : '#0a0b0d')};
+  &:hover {
+    background: ${(p) => (p.variant === 'danger' ? '#b52e0e' : /* … */ '#eee')};
+  }
+`
+```
+
+To answer "what does the danger button look like?" you have to read every line and run the conditions in your head. To add a look, you have to touch every line.
+
+## Turn it on its side
+
+The same information reads better grouped by look than by CSS property. (Hover styles go into the same objects; they're left out here.)
+
+```tsx title="Button.tsx"
+import { Element } from '@vitus-labs/elements'
+import { rocketstyle } from '@vitus-labs/rocketstyle'
+import { makeItResponsive, styles } from '@vitus-labs/unistyle'
+
+export const Button = rocketstyle()({ name: 'Button', component: Element })
+  .attrs({ tag: 'button' })
+  .theme({ fontWeight: 600, borderRadius: 10, cursor: 'pointer' })
+  .states({
+    primary: { backgroundColor: '#c8ff3a', color: '#0a0b0d' },
+    danger: { backgroundColor: '#d93a14', color: '#fff' },
+  })
+  .sizes({
+    sm: { fontSize: 13, paddingX: 12, paddingY: 8 },
+    lg: { fontSize: 17, paddingX: 24, paddingY: 16 },
+  })
+  .styles((css) => css`
+    ${({ $rocketstyle }) => makeItResponsive({ theme: $rocketstyle, styles, css })};
+  `)
+```
+
+What does the danger button look like? One line. What changes when you add `ghost`? One line. `.theme()` holds what they all share, and each group becomes a prop: `states` gives you `state`, `sizes` gives you `size`.
+
+<Demo id="button-system">Nine buttons, one component.</Demo>
+
+## The props are typed from the objects
+
+You never write `type State = 'primary' | 'danger'`. The keys are the type:
+
+```tsx nocheck
+<Button state="danger" size="lg">Delete</Button>
+<Button state="dangr">Delete</Button> // error: "dangr" is not a state
+```
+
+Rename a key and TypeScript lists every place that used it.
+
+## The groups are yours
+
+`states` and `sizes` are only the defaults. If your system thinks in `tone` and `density`, say so:
+
+```tsx
+import { rocketstyle } from '@vitus-labs/rocketstyle'
+
+export const ds = rocketstyle({
+  dimensions: { tones: 'tone', densities: 'density' },
+})
+```
+
+Components made with `ds` have `.tones()` and `.densities()`, and the matching props.
+
+## When to leave the ternary alone
+
+One condition in one component is fine. This starts to pay off when a component has two groups of looks, or when several components should share the same names. For a single `$active` flag, a plain `styled` component is shorter, and you can mix both in one file.
+
+If you want to try it on real code, take the button. Every app has one, and it is usually the worst file in the folder.

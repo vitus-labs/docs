@@ -1,4 +1,6 @@
-import { defineDocs, defineConfig } from 'fumadocs-mdx/config'
+import { defineCollections, defineConfig, defineDocs } from 'fumadocs-mdx/config'
+import { pageSchema } from 'fumadocs-core/source/schema'
+import { z } from 'zod'
 import lastModified from 'fumadocs-mdx/plugins/last-modified'
 import { remarkInstall } from 'fumadocs-docgen'
 import {
@@ -8,6 +10,7 @@ import {
 } from 'fumadocs-typescript'
 import * as path from 'node:path'
 import { vitusDark, vitusLight } from './src/components/docs/shiki-themes'
+import { TOPIC_IDS } from './src/lib/topics'
 
 const generator = createGenerator({
   cache: createFileSystemGeneratorCache(
@@ -22,6 +25,31 @@ export const docs = defineDocs({
     // per-page Markdown copies AI tools fetch.
     postprocess: { includeProcessedMarkdown: true },
   },
+})
+
+/** Blog posts. Writing rules: content/blog/README.md. */
+export const blog = defineCollections({
+  type: 'doc',
+  dir: 'content/blog',
+  files: ['*.mdx'],
+  schema: pageSchema.extend({
+    // Both are shown as they are, in search results and share cards too.
+    title: z.string().max(70),
+    description: z.string().min(60).max(170),
+    /** Part of the title to set in the accent style. */
+    accent: z.string(),
+    /** The day it was published. Never earlier than that. */
+    date: z.iso.date(),
+    topic: z.enum(TOPIC_IDS),
+    /** Product id: its mark is on the cover and the share image. */
+    mark: z.string(),
+    /** The idea in a few characters, large on the cover. Without it the mark is. */
+    figure: z.string().max(10).optional(),
+    /** Order between posts of the same day; lower comes first. */
+    order: z.number(),
+    cta: z.object({ label: z.string(), href: z.string().startsWith('/') }),
+  }),
+  postprocess: { includeProcessedMarkdown: true },
 })
 
 interface Node {

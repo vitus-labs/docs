@@ -1,0 +1,60 @@
+---
+title: One component, three CSS engines
+accent: three CSS engines
+description: A design system shouldn't choose a CSS library for the apps that use it. How a small connector lets the same button run on all of them.
+date: 2026-12-22
+topic: engineering
+mark: connectors
+figure: '1 : 3'
+order: 52
+cta: { label: Learn about connectors, href: /docs/connectors }
+---
+
+You maintain the design system. Team A runs on styled-components. Team B chose Emotion. Team C started last month and wants whatever is smallest. Your button is written with one of them, so two teams download a second CSS engine to show a button.
+
+The problem isn't the engine. It's the import at the top of the file.
+
+## Ask instead of import
+
+Here is what a library needs from a CSS engine, and it's surprisingly little: `css` to write a piece of CSS, `styled` to put it on an element, and a provider for the theme.
+
+So our components ask the core for those three, and the app decides who answers:
+
+```tsx title="Badge.tsx, in the design system"
+import { config } from '@vitus-labs/core'
+
+export const Badge = config.styled('span')`
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: ${({ $tone }: { $tone?: 'good' | 'bad' }) => ($tone === 'bad' ? '#fde2dc' : '#e8ffd0')};
+`
+```
+
+```ts nocheck title="init.ts, in each app"
+import { init } from '@vitus-labs/core'
+import * as connector from '@vitus-labs/connector-emotion' // or -styled-components, or -styler
+
+init({ ...connector, component: 'div', textComponent: 'span' })
+```
+
+Team B's badge goes through Emotion, into Emotion's style sheet, with Emotion's class names. Their server setup and their DevTools keep working.
+
+## Works in any order
+
+There's a trap in this design. Files with components are loaded before `init()` runs, more often than you'd think. If `styled` had to exist at that moment, import order would become a puzzle.
+
+It doesn't have to. What you get from the core is a stand-in, which looks up the engine when the component renders for the first time. Load in any order, as long as `init()` has run before the first render.
+
+## How different are they?
+
+styled-components and our own Styler speak the same language, so their connectors just pass things on. Emotion needed an adapter: its `css` returns an object and doesn't accept functions of props, so the connector translates. A connector adds between 0.2 and 0.7 KB.
+
+The one that proves the idea is the fourth: [React Native](/blog/web-and-react-native) has no CSS at all. There, the connector reads the CSS and makes a style object from it.
+
+## What you give up
+
+You can only use what all of them have. No Emotion `css` prop, no features of one engine inside shared components. In the design system that's healthy. In their own code, the teams can use everything their engine offers.
+
+And it's a layer more to understand when you debug. If you write one app with one engine and no plan to share, import the engine directly. It's simpler.
+
+For a library with more than one customer, the question "which CSS engine do you use?" gets a nice answer: yours.

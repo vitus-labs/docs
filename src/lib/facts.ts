@@ -1,6 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import * as kineticPresets from '@vitus-labs/kinetic-presets'
+import benchmarkData from '../../content/benchmarks.json'
 
 // Site facts derived at build time from the installed @vitus-labs packages,
 // so the landing page, metadata, OG images and llms.txt can't drift from the
@@ -13,39 +14,6 @@ const readPkgFile = (pkg: string, file: string) =>
 
 const pkgVersion = (pkg: string): string =>
   JSON.parse(readPkgFile(pkg, 'package.json')).version
-
-// The README headline is the canonical min+gz figure (React external),
-// re-measured on every styler release.
-const stylerKb = (): number => {
-  const match = readPkgFile('@vitus-labs/styler', 'README.md').match(
-    /\*\*([\d.]+) KB\*\* gzipped/,
-  )
-  if (!match) throw new Error('facts: styler size headline not found in README')
-  return Number(match[1])
-}
-
-// Benchmark and size tables from the styler README, re-measured there on
-// styler releases. Parsed instead of copied, so a changed table changes the
-// page and a removed one fails the build.
-const readmeRow = (label: string): string[] => {
-  const line = readPkgFile('@vitus-labs/styler', 'README.md')
-    .split('\n')
-    .find((l) => l.startsWith('|') && l.replaceAll('*', '').startsWith(`| ${label} `))
-  if (!line) throw new Error(`facts: no "${label}" row in the styler README`)
-  return line.replaceAll('*', '').split('|').slice(2, -1).map((c) => c.trim())
-}
-const num = (cell: string): number => {
-  const n = Number.parseFloat(cell.replaceAll(',', ''))
-  if (Number.isNaN(n)) throw new Error(`facts: "${cell}" is not a number`)
-  return n
-}
-/** min+gz KB, React external: second numeric column of the size table. */
-const gzKb = (label: string) => num(readmeRow(label)[1])
-/** ops/s for styler, styled-components and Emotion. */
-const benchRow = (label: string) => {
-  const [styler, sc, emotion] = readmeRow(label).map(num)
-  return { styler, sc, emotion }
-}
 
 /** All 15 published UI-system packages (fixed Changesets version group). */
 export const UI_PACKAGES = [
@@ -87,24 +55,18 @@ const thirdPartyDeps = () =>
     }).filter((dep) => !dep.startsWith('@vitus-labs/')),
   ).size
 
-export const sizes = {
-  goober: gzKb('goober'),
-  styledComponents: gzKb('styled-components'),
-  emotion: gzKb('@emotion/react + styled'),
-}
-
-export const bench = {
-  ssrStatic: benchRow('SSR static (`renderToString`)'),
-  ssrDynamic: benchRow('SSR dynamic (fn interpolation)'),
-  ssrThemed: benchRow('SSR themed (via Provider)'),
-  csrMount: benchRow('CSR mount (×100)'),
-  csrUpdate: benchRow('CSR update (×100)'),
-}
+/**
+ * Comparison with other libraries. Measured by hand and dated in
+ * content/benchmarks.json: these numbers depend on the other libraries'
+ * releases too, so they can't come from our installed packages.
+ */
+export const benchmarks = benchmarkData
 
 export const facts = {
   version: pkgVersion('@vitus-labs/core'),
   packages: UI_PACKAGES.length,
-  stylerKb: stylerKb(),
+  // from the same measurement as the other libraries, so the site has one number
+  stylerKb: benchmarks.sizeKb.styler,
   hooks: hookCount(),
   presets: Object.keys(kineticPresets.presets).length,
   // distinct CSS properties in unistyle's propertyMap (465 descriptors), floored
@@ -112,5 +74,7 @@ export const facts = {
   primitives: 5,
   thirdPartyDeps: thirdPartyDeps(),
 } as const
+
+export const stylerSizeKb = facts.stylerKb
 
 export type Facts = typeof facts

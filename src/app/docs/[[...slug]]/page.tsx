@@ -1,6 +1,7 @@
 import { source } from '@/lib/source'
 import { DocsPage, DocsBody } from 'fumadocs-ui/layouts/docs/page'
 import { githubSourceUrl, markdownUrl } from '@/lib/llm'
+import { ogImage, pageMeta } from '@/lib/meta'
 import { notFound } from 'next/navigation'
 import { getMDXComponents } from 'mdx-components'
 import { DocsHomeHeader, DocsPageFooter, DocsPageHeader } from '@/components/docs/PageChrome'
@@ -63,12 +64,11 @@ export async function generateMetadata(props: {
 
   if (!page) notFound()
 
-  return {
+  return pageMeta({
     title: page.data.title,
     description: page.data.description,
-    alternates: {
-      canonical: page.url,
-      types: { 'text/markdown': markdownUrl(page) },
-    },
-  }
+    path: page.url,
+    image: ogImage('docs'),
+    markdown: markdownUrl(page),
+  })
 }

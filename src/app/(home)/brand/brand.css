@@ -1,0 +1,40 @@
+/* /brand only. Everything is under `.vl-brand`. */
+.vl-brand section[id] { scroll-margin-top: 60px; }
+.vl-brand :is(.vl-brand-logos, .vl-brand-swatches) { display: grid; gap: 20px; margin: 0; padding: 0; list-style: none; }
+.vl-brand .vl-brand-logos { grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); }
+.vl-brand .vl-brand-swatches { grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr)); }
+.vl-brand .vl-brand-stage {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 16 / 10;
+  border: 1px solid var(--vl-border);
+  border-radius: var(--vl-r-lg);
+}
+.vl-brand .vl-brand-stage.is-paper { background: #f1efe7; }
+.vl-brand .vl-brand-stage.is-ink { background: #0a0b0d; }
+.vl-brand .vl-brand-stage.is-plain { background: var(--vl-surface); }
+.vl-brand .vl-brand-stage img { width: 120px; height: 120px; }
+.vl-brand .vl-brand-files { display: flex; align-items: baseline; gap: 14px; margin-top: 12px; font-size: 15px; }
+.vl-brand .vl-brand-files strong { flex: 1; font-weight: 500; }
+.vl-brand .vl-brand-files a {
+  padding: 4px 2px;
+  font-family: var(--vl-font-mono);
+  font-size: 13px;
+  color: var(--vl-fg);
+  text-underline-offset: 4px;
+  text-decoration: underline;
+}
+.vl-brand .vl-brand-files a:hover { color: var(--vl-accent-text); }
+.vl-brand .vl-brand-swatches li { display: flex; flex-direction: column; gap: 4px; font-size: 14px; line-height: 1.45; color: var(--vl-fg-muted); }
+.vl-brand .vl-brand-swatches :is(strong, code) { color: var(--vl-fg); font-weight: 500; }
+.vl-brand .vl-brand-link { color: var(--vl-fg); text-decoration: underline; text-decoration-color: var(--vl-accent); text-underline-offset: 3.5px; }
+.vl-brand .vl-brand-swatches code { align-self: flex-start; font-family: var(--vl-font-mono); font-size: 13px; }
+.vl-brand .vl-brand-colour { height: 96px; margin-bottom: 8px; border: 1px solid var(--vl-border); border-radius: var(--vl-r-lg); }
+.vl-brand .vl-brand-type { display: grid; gap: 32px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); margin-bottom: 28px; }
+.vl-brand .vl-brand-type p[aria-hidden] { margin: 0 0 12px; font-size: clamp(48px, 7vw, 88px); line-height: 1; letter-spacing: -0.04em; color: var(--vl-fg); }
+.vl-brand .vl-brand-type .is-sans { font-family: var(--vl-font-display); font-weight: 500; }
+.vl-brand .vl-brand-type .is-mono { font-family: var(--vl-font-mono); }
+.vl-brand .vl-brand-rules { display: grid; gap: 32px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); }
+.vl-brand .vl-brand-rules h3 { margin: 0 0 12px; font-size: 18px; font-weight: 600; }
+.vl-brand .vl-brand-rules ul { display: grid; gap: 10px; margin: 0; padding-left: 18px; line-height: 1.55; list-style: disc; }
+.vl-brand .vl-brand-rules li::marker { color: var(--vl-accent-text); }

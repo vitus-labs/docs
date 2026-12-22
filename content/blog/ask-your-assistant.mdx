@@ -1,0 +1,60 @@
+---
+title: Give your AI assistant the right docs
+accent: the right docs
+description: Assistants write code from memory, and memory is out of date. Every page here has a Markdown copy, and our tools have a server they can ask.
+date: 2026-12-22
+topic: guides
+mark: tools-mcp
+figure: 'llms.txt'
+order: 22
+cta: { label: Set up the MCP server, href: /docs/tools-mcp }
+---
+
+Ask an AI assistant about a small library and you often get confident code for a version that never existed. It mixes an old release with a similar library and invents the rest. It isn't lying. It has never seen the current docs.
+
+So show it the current docs.
+
+## Every page has a Markdown copy
+
+Assistants read plain text best. Every docs page and every post here has one, without menus or styling. [llms.txt](/llms.txt) lists them all, with one line about each. That's the file to start with:
+
+```text
+Read https://vitus-labs.com/llms.txt, open the pages you need,
+and then build a pricing table with coolgrid.
+```
+
+For tools that want everything at once there's [llms-full.txt](/llms-full.txt), the documentation in a single file. And on each docs page there's a button to copy it, if you want to paste just that one.
+
+They are generated with the site, so they can't fall behind it.
+
+## A server that can look at your project
+
+Text answers "how does it work?". For "what is wrong with my setup?" an assistant has to look. That's what [`tools-mcp`](/products/tools-mcp) is for. It speaks MCP, the protocol that Claude, Cursor and others use to call tools.
+
+Install it (it needs Node 24) and add it to your project's MCP file, `.mcp.json` for Claude Code:
+
+```json
+{
+  "mcpServers": {
+    "vitus-labs-tools": { "command": "npx", "args": ["vl_mcp"] }
+  }
+}
+```
+
+The assistant then has three things it can do:
+
+- **`scaffold_package`** starts a library, a Next.js app or a Storybook with our build tools configured.
+- **`add_tooling`** adds one of them, such as tests or linting, to a project you have. It merges into your `package.json` and never overwrites what is there.
+- **`diagnose_config`** checks an existing setup and explains what doesn't fit.
+
+"Look at this repository and tell me what's wrong with the build" becomes a question it can answer, because it can check.
+
+<Note>
+
+This server is about our build tools. For questions about components and styling, use the Markdown pages.
+
+</Note>
+
+## If you maintain a library
+
+You can do the first half this week. Write an `llms.txt` with a link and one sentence per page, serve each page as Markdown, and generate both from the same source as your docs. It's an afternoon, and it helps everyone who asks an assistant about you, which by now is most people.

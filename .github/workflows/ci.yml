@@ -45,6 +45,9 @@ jobs:
       - name: Install dependencies
         run: bun install --frozen-lockfile
 
+      - name: Type-check the code in blog posts
+        run: bun run check:blog
+
       # Product pages cite source files (`ui-system:` / `tools:` sources); the
       # build verifies each one against these checkouts and fails on drift.
       # Both repos are read at a released version, never at main: otherwise an

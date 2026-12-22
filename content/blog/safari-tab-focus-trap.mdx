@@ -1,0 +1,61 @@
+---
+title: Your modal leaks focus in Safari
+accent: in Safari
+description: Safari skips buttons when you press Tab, so a focus trap that works in Chrome lets the keyboard out. How to see it, and how to fix it.
+date: 2026-12-22
+topic: interface
+mark: elements
+figure: 'Tab'
+order: 40
+cta: { label: Learn Overlay, href: /docs/elements/overlay }
+---
+
+Open your modal in Safari and press Tab a few times. If you wrote the focus trap yourself, there's a good chance you end up in the page behind it. Ours did that too, until version 2.10.
+
+## What a focus trap does
+
+While a dialog is open, the keyboard should stay inside it. The usual recipe:
+
+1. Collect everything in the dialog that can have focus.
+2. If someone presses Tab on the last one, move to the first.
+3. If someone presses Shift+Tab on the first one, move to the last.
+4. Otherwise do nothing, the browser knows the way.
+
+It's step 4 that goes wrong.
+
+## Safari has another idea of Tab
+
+In Safari, Tab stops at text fields and lists, and passes over buttons and links. That's the default. There's a setting called "Press Tab to highlight each item on a webpage" that changes it, and Option+Tab reaches everything. Most people have never seen that setting. You, as a developer, probably turned it on years ago.
+
+Now take a dialog with one field and two buttons. Focus is in the field. Tab. The recipe says "not the last one, let the browser move". Safari looks for the next text field, finds none in the dialog, and goes to the search box in the page behind it.
+
+There's no error, and your tests in Chrome are green.
+
+<Demo id="modal-dialog">Tab through it, in any browser.</Demo>
+
+## The fix
+
+In Safari, don't leave the middle steps to the browser. Move the focus yourself, every time:
+
+```ts
+const moveFocus = (items: HTMLElement[], backward: boolean) => {
+  const at = Math.max(0, items.indexOf(document.activeElement as HTMLElement))
+  const next = (at + (backward ? -1 : 1) + items.length) % items.length
+  items[next]?.focus()
+}
+```
+
+Call it on every Tab and prevent the default. Then handle what the browser was quietly doing for you:
+
+- **A radio group is one stop.** Tab goes to the checked radio and then leaves the group. Move through every radio and a list of ten becomes ten key presses.
+- **Date fields and videos have parts.** Tab walks from day to month to year inside one field. Leave those to the browser.
+- **Hidden things don't take focus.** If `focus()` had no effect, try the next one.
+- **Dialogs open other dialogs.** Only the topmost trap may act, or two of them fight over every key press.
+
+That is about what our [`useFocusTrap`](/docs/hooks/events#usefocustrap) does, and [`Overlay`](/docs/elements/overlay) with `type="modal"` has the same thing built in.
+
+## Or use the platform
+
+The native `<dialog>` element with `showModal()` keeps focus inside without any of this, and it is a good choice for many dialogs. You'll still want your own trap when your design needs a wrapper that `<dialog>` won't allow. A menu doesn't need one: there, Tab should close it and move on.
+
+Whichever you pick, test it once in Safari with its default settings. On a Mac: Safari, Settings, Advanced, and make sure that box is **not** checked. Then open your modal and press Tab four times.

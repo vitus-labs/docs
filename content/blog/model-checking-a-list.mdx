@@ -1,0 +1,63 @@
+---
+title: We proved our list animation wrong, then right
+accent: then right
+description: A callback fired three times instead of once, but only when React threw a render away. Finding that bug with TLA+, and the rule it taught us.
+date: 2026-12-22
+topic: engineering
+mark: kinetic
+figure: 'TLA+'
+order: 55
+cta: { label: Learn Kinetic, href: /docs/kinetic }
+---
+
+Our staggered list has a simple promise. When all its items have left, it calls `onAfterLeave` once. We had tests for that, and they passed.
+
+In an app that used transitions, it was called three times.
+
+## A render is only a suggestion
+
+Since React 18, a render can be thrown away. You start one with `startTransition`, something more urgent arrives, or a part of it suspends, and React drops the work and begins again later. Your component function ran. The result never reached the page.
+
+Our list kept notes in a ref: which items are leaving, how many are left. It wrote them during the render. So a render that never happened left notes about items that never left.
+
+You don't find this by clicking around, and you rarely find it with a test, because you have to think of the exact order of events first. And if you had thought of it, you wouldn't have written the bug.
+
+## Let the computer think of the order
+
+[TLA+](https://lamport.azurewebsites.net/tla/tla.html) is a language for describing a system as states and steps. You write down what can happen: a render starts, a render is dropped, a render is committed, an item finishes leaving. Then you write down what must always be true: "the callback fires at most once per leave".
+
+A checker then tries every order of those steps and shows you the shortest one that breaks the rule. We used [tla-ts](https://www.tla-ts.com), which lets you write the model in TypeScript.
+
+It broke ours right away. That was the bug we knew. The interesting part came next.
+
+## The fix was wrong as well
+
+The textbook answer is: don't write to refs during render. Prepare your notes in the render, and save them when React commits. We tried that on our other list, `.group()`, which kept its notes the same way. The checker found another way to break it:
+
+1. A render starts and copies the notes.
+2. Before it's committed, an item finishes leaving and updates the notes.
+3. The render commits, and saves its copy over the update.
+
+Now an item that has already left is back in the notes, and stays in the page as an invisible leftover. We would have shipped that, and it would have been harder to find than the first one.
+
+The version that holds: on commit, **merge** what this render learned into the notes as they are now. Don't overwrite them with a copy.
+
+```ts
+import { useLayoutEffect, useRef } from 'react'
+
+export function useLeaving(removed: string[]) {
+  const leaving = useRef(new Set<string>())
+  useLayoutEffect(() => {
+    for (const key of removed) leaving.current.add(key) // add to what is there now
+  })
+  return leaving
+}
+```
+
+## Is this for you?
+
+Not for a form. A model takes an afternoon, and most code doesn't have interesting orders of events.
+
+It's worth it for small pieces that everything stands on, with several things happening at once: locks, queues, retries, anything that counts. We modelled seven of ours. In all seven, the version we had released could break its own rules. Those fixes shipped in 2.9.3, each with an ordinary test that fails without it.
+
+If you take away one thing, take the rule: **a render may read your notes, and only a commit may change them.**

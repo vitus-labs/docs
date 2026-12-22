@@ -1,0 +1,55 @@
+---
+title: 1,000 styled elements in half a millisecond
+accent: half a millisecond
+description: What it costs to render styles on the server, why Styler does it in a third of the time, and what it does so rarely that it feels free.
+date: 2026-12-22
+topic: engineering
+mark: styler
+figure: '0.49 ms'
+order: 50
+cta: { label: Learn Styler, href: /docs/styler }
+---
+
+"CSS-in-JS is slow on the server" is a sentence worth measuring. So here's a page: 1,000 elements made from 40 different styled components, a quarter of them with values from props or the theme. How long does one render take?
+
+<PageTime />
+
+React needs 0.34 ms for the same page without any styles. That's the floor nobody gets under. Styler adds about 0.15 ms, and the other two add between 1.3 and 1.7.
+
+## Most of your CSS never changes
+
+Look at a typical styled component:
+
+```tsx
+import { styled } from '@vitus-labs/styler'
+
+export const Card = styled.article`
+  padding: 24px;
+  border-radius: 14px;
+  background: var(--surface);
+`
+```
+
+There's nothing in there that depends on a prop. The CSS is the same for the first card and for the ten thousandth. So Styler works it out once, when the file loads: it cleans up the text, makes a class name from it and remembers both. After that, rendering a `Card` means writing a class name.
+
+If there is a function in the template, the text has to be built on each render. But the result is usually one of a few. Three button sizes make three strings. The same string gets the same class, without parsing it again.
+
+## React carries the styles
+
+The second half is about how the CSS gets into the page. The classic way collects styles in a sheet during the render and puts them in the `<head>` at the end. The sheet must be created for each request, and must never be shared by two.
+
+Styler returns a `<style>` element next to the component, and React 19 [moves it to the head](/blog/nextjs-css-in-js-no-registry). Used by 25 elements, it appears once. There's nothing to collect, and it works when the page is streamed.
+
+That shows in the size of the page, too. In this test the HTML is 39 KB with Styler and 47.5 KB with styled-components. With Emotion's default setup it's 377 KB, because a `<style>` tag is written for each element. Emotion has another way of extracting styles that avoids this. It takes extra setup.
+
+## Does half a millisecond matter?
+
+For one visitor, no. The network is a hundred times slower than any of these numbers.
+
+It matters where renders add up. On a server that answers a thousand requests a second, one millisecond per page is a whole CPU core.
+
+And in the browser? No difference worth talking about. Mounting and updating are a tie between the three, because React does most of the work there. Only when many different components appear for the first time are Styler and Emotion about three times as fast as styled-components. If your app feels slow after it has loaded, look somewhere else first.
+
+## Check it yourself
+
+This is a synthetic page, written by the people who make one of the candidates. You should be suspicious. [We were too, and our old numbers didn't survive it](/blog/run-our-benchmarks).

@@ -1,0 +1,80 @@
+---
+title: Exit animations in React, the part everybody skips
+accent: everybody skips
+description: React removes an element before it can fade out. Keep it on the page just long enough, with a toast stack you can try.
+date: 2026-12-22
+topic: motion
+mark: kinetic
+figure: '→ null'
+order: 33
+cta: { label: Browse the presets, href: /docs/kinetic-presets/presets }
+---
+
+Fading something in is easy. Fading it out is where React gets in the way:
+
+```tsx nocheck
+{open && <Panel />}
+```
+
+When `open` turns false, the panel is gone. There is nothing left to animate. So most interfaces have half an animation: things arrive nicely and vanish like a light switched off.
+
+<Demo id="toasts">Add three, then dismiss the one in the middle.</Demo>
+
+## Keep it a little longer
+
+The element has to stay on the page until its animation has finished, and then really go. That's a small state machine: hidden, entering, entered, leaving. You can write it with an effect and a timer. The timer is what breaks later, when someone changes the duration in the CSS and not in the JavaScript.
+
+[Kinetic](/products/kinetic) listens to the browser instead of a timer:
+
+```tsx
+import { fade, kinetic } from '@vitus-labs/kinetic'
+import { useState } from 'react'
+
+const Panel = kinetic('aside').preset(fade)
+
+export function Help() {
+  const [open, setOpen] = useState(false)
+  return (
+    <>
+      <button type="button" onClick={() => setOpen((o) => !o)}>Help</button>
+      <Panel show={open} onAfterLeave={() => console.log('gone')}>
+        Press ? for shortcuts.
+      </Panel>
+    </>
+  )
+}
+```
+
+`show` replaces the `&&`. The element is removed after the fade, and `onAfterLeave` tells you when.
+
+## Lists work by key
+
+For toasts or messages there is no single `open`. Items come and go in an array. In group mode the `key` decides: a new key enters, a missing key leaves.
+
+```tsx
+import { kinetic, slideUp } from '@vitus-labs/kinetic'
+
+const Toasts = kinetic('ol').preset(slideUp).group()
+
+export const Stack = ({ items }: { items: { id: number; text: string }[] }) => (
+  <Toasts aria-live="polite">
+    {items.map((item) => (
+      <li key={item.id}>{item.text}</li>
+    ))}
+  </Toasts>
+)
+```
+
+Your state stays simple. You filter the array and forget about it; the row stays visible until it has faded.
+
+<Note>
+
+Use a real id as the key. With the array index, deleting the first of three toasts looks to React like the third one was removed, and the wrong toast fades out.
+
+</Note>
+
+## Leave faster than you came
+
+Someone who closes a panel is done with it. Our basic presets take 300 ms to arrive and 200 ms to leave. If an exit feels slow, it is.
+
+And don't hold up the work: send the request when the button is pressed, not when the animation ends.

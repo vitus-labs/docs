@@ -1,0 +1,53 @@
+---
+title: "CSS-in-JS, Tailwind or CSS Modules: how to choose"
+accent: how to choose
+description: Three good ways to style a React app, what each is best at, and where each starts to hurt. From people who make one of them.
+date: 2026-12-22
+topic: engineering
+mark: styler
+figure: 'css | tw'
+order: 53
+cta: { label: See why we built this, href: /docs/why }
+---
+
+We make a CSS-in-JS engine, so take this with a grain of salt. We'll try to be useful anyway, because we use the others too, and none of them is wrong.
+
+## The short version
+
+| Approach | Best at | Starts to hurt when |
+| --- | --- | --- |
+| **CSS Modules** | Pages with their own design. Nothing to learn, nothing at runtime | Components have many variants, or styles depend on data |
+| **Tailwind** | Building screens fast, with one shared scale | The same long class list appears in many places |
+| **CSS-in-JS** | Component libraries, themes, looks that depend on props | You want zero JavaScript for styles |
+
+## Ask what your styles depend on
+
+**On nothing.** The page looks the way it looks. CSS Modules or Tailwind will serve you well. Don't add a runtime for something that never changes.
+
+**On a few variants.** All three can do it. With CSS Modules or Tailwind you join class names, and there are helpers for that. It's fine for a handful of components.
+
+**On a theme that isn't known in advance.** Customers bring their own colours and spacing, sections flip between light and dark, each brand has its own rounding. CSS variables get you far, in all three. When the *rules* change and not only the values, you want the theme in JavaScript.
+
+**On the component API.** If you publish components for other teams, `<Button state="danger" size="lg">` with an error for a wrong value is a better product than a list of classes to remember. This is where CSS-in-JS is strongest, and where [our own work](/products/rocketstyle) went.
+
+## The cost, in numbers
+
+CSS-in-JS sends an engine to the browser. Ours is 7 KB. Tailwind and CSS Modules send none, only CSS. On the server, a page with 1,000 styled elements [takes about 0.15 ms more](/blog/half-a-millisecond-page) than one without styles. In the browser you're unlikely to notice a difference, unless you change styles many times a second. For that, use CSS variables, in any of them.
+
+In the Next.js App Router there's another point: most CSS-in-JS, ours included, works in client components only. (styled-components has started to support server components.) Client components are rendered on the server like everything else, but their code is also sent to the browser. If most of your page is static content in server components, CSS Modules or Tailwind keep it lighter.
+
+## You can mix
+
+This is the part that comparisons leave out. The page layout can be Tailwind while the design system is CSS-in-JS. Our animation package [accepts class names](/docs/kinetic#two-animation-approaches), so it can run on Tailwind classes:
+
+```tsx
+import { kinetic } from '@vitus-labs/kinetic'
+
+export const Fade = kinetic('div')
+  .enterClass({ active: 'transition-opacity duration-300', from: 'opacity-0', to: 'opacity-100' })
+  .leaveClass({ active: 'transition-opacity duration-200', from: 'opacity-100', to: 'opacity-0' })
+```
+
+## Our advice
+
+Take what your team already knows, unless something hurts. If it hurts because of variants, themes or shared components, try CSS-in-JS on one component and see if the file gets shorter. If it doesn't, you've lost an hour.

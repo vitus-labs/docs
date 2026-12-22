@@ -521,9 +521,9 @@
       "match": "precedence: 'medium'"
     },
     {
-      "claim": "styler is the smallest engine ({{stylerKb}} KB vs styled-components 17.89 KB, Emotion 16.59 KB)",
-      "path": "npm:@vitus-labs/styler/README.md",
-      "match": "Bundle sizes are the full API minified + gzipped with React externalized"
+      "claim": "styler is the smallest engine ({{stylerKb}} KB vs styled-components 13.45 KB, Emotion 11.67 KB)",
+      "path": "site:content/benchmarks.json",
+      "match": "\"styledComponents\": 13.45"
     }
   ]
 }

@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { plain } from '@/components/products/inline'
 import { ProductPage } from '@/components/products/ProductPage'
+import { ogImage, pageMeta } from '@/lib/meta'
 import { getCatalog, getProduct, getProducts, productHref } from '@/lib/products'
 
 export const dynamicParams = false
@@ -17,20 +18,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const p = getProduct(id)
   if (!p) return {}
   const description = plain(p.seo.description)
-  // OG/Twitter images are inherited from the site-wide opengraph-image.
   return {
-    title: { absolute: `${p.seo.title} | Vitus Labs` },
-    description,
-    alternates: { canonical: productHref(p.id) },
-    keywords: [...p.package, p.name.toLowerCase(), 'react', 'vitus labs'],
-    openGraph: {
-      type: 'website',
-      url: productHref(p.id),
-      title: p.seo.title,
+    ...pageMeta({
+      title: `${p.seo.title} | Vitus Labs`,
+      absoluteTitle: true,
       description,
-      siteName: 'Vitus Labs',
-    },
-    twitter: { card: 'summary_large_image', title: p.seo.title, description },
+      path: productHref(p.id),
+      image: ogImage(`products/${p.id}`),
+    }),
+    keywords: [...p.package, p.name.toLowerCase(), 'react', 'vitus labs'],
   }
 }
 

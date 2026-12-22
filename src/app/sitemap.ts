@@ -1,5 +1,6 @@
 import type { MetadataRoute } from 'next'
-import { SITE_URL } from '@/lib/llm'
+import { getPosts } from '@/lib/blog'
+import { SITE_URL } from '@/lib/meta'
 import { getProducts, productHref } from '@/lib/products'
 import { source } from '@/lib/source'
 
@@ -11,6 +12,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${SITE_URL}/releases`, priority: 0.6 },
     { url: `${SITE_URL}/products`, priority: 0.8 },
     { url: `${SITE_URL}/examples`, priority: 0.8 },
+    { url: `${SITE_URL}/blog`, priority: 0.8 },
+    { url: `${SITE_URL}/brand`, priority: 0.3 },
+    ...getPosts().map((p) => ({ url: `${SITE_URL}${p.url}`, lastModified: p.data.date, priority: 0.7 })),
     ...getProducts().map((p) => ({ url: `${SITE_URL}${productHref(p.id)}`, priority: 0.8 })),
     ...source.getPages().map((page) => ({
       url: `${SITE_URL}${page.url}`,

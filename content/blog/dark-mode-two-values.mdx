@@ -1,0 +1,82 @@
+---
+title: "Dark mode is two values, side by side"
+accent: two values
+description: Write the light and the dark colour next to each other, flip a section with one word, and avoid the white flash on static pages.
+date: 2026-12-22
+topic: guides
+mark: rocketstyle
+figure: 'a, b'
+order: 12
+cta: { label: Read the dark mode guide, href: /docs/guides/theming-and-dark-mode }
+---
+
+The usual way to add dark mode is a second theme file. It starts as a copy of the first. Then someone changes a border in one of them, and six weeks later a card is invisible at night.
+
+Colours that belong together should live together. In a Rocketstyle theme, `mode()` takes both:
+
+```tsx
+import { Element } from '@vitus-labs/elements'
+import { rocketstyle } from '@vitus-labs/rocketstyle'
+
+export const Card = rocketstyle()({ name: 'Card', component: Element })
+  .theme((_theme, mode) => ({
+    backgroundColor: mode('#fdfbf5', '#14161a'),
+    color: mode('#0a0b0d', '#f1efe7'),
+    borderColor: mode('#d9d5c8', '#2e3138'),
+  }))
+  .styles((css) => css`
+    border: 1px solid ${({ $rocketstyle }) => $rocketstyle.borderColor};
+    background: ${({ $rocketstyle }) => $rocketstyle.backgroundColor};
+    color: ${({ $rocketstyle }) => $rocketstyle.color};
+  `)
+```
+
+First the light value, then the dark one. If you forget one, you see the gap on the same line.
+
+## Flip a single piece
+
+Some things should always stand out from the page: a tooltip, a promo card, the footer. You don't need a second set of colours for those. They already have one, the other one:
+
+```tsx nocheck
+const InvertedCard = Card.config({ inversed: true })
+```
+
+<Demo id="light-dark">Switch the mode. The second card always goes the other way.</Demo>
+
+For a whole section, wrap it in `<Provider inversed>`. Everything inside flips, and nested pieces keep working.
+
+## Follow the system, remember the choice
+
+Two hooks cover what people expect from a theme switch: start with the system setting, and keep what they picked.
+
+```tsx
+import { useColorScheme, useLocalStorage } from '@vitus-labs/hooks'
+
+type Preference = 'system' | 'light' | 'dark'
+
+export function useMode() {
+  const system = useColorScheme()
+  const [preference, setPreference] = useLocalStorage<Preference>('color-mode', 'system')
+  return { mode: preference === 'system' ? system : preference, setPreference }
+}
+```
+
+Pass `mode` to the provider and you're done, as long as the page renders in the browser.
+
+## The white flash, and how to avoid it
+
+If your HTML is built on a server or at build time, there's a catch that no React library can hide. The server doesn't know what your visitor prefers. It sends the light page, the browser shows it, and then JavaScript turns it dark. That is the flash.
+
+For those pages, let CSS choose:
+
+1. Put the colours in CSS variables, with a dark set under `.dark` on `<html>`.
+2. Set that class in a tiny script before the first paint. `next-themes` does it for you with `attribute="class"`.
+3. Use the variables in your themes: `backgroundColor: 'var(--surface)'`.
+
+The HTML is then the same for everybody and correct for everybody. This site works that way. Try it: switch the theme at the top and reload.
+
+<Note>
+
+Use `mode()` when the mode is known before the first paint: apps behind a login, client-only apps, React Native. Use CSS variables for public pages that are rendered ahead of time.
+
+</Note>

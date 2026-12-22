@@ -45,31 +45,31 @@ The same `Element`, rocketstyle and coolgrid components run on [styler](/docs/st
 
 All UI-system packages are released together at the same version. If you use `@vitus-labs/elements@2.10.0`, the matching `core`, `rocketstyle`, `unistyle` and connectors are `2.10.0` too — no compatibility matrix.
 
-## Honest numbers
+## Numbers
 
-Bundle sizes of the full API, minified + gzipped, React externalized (from the [styler README](https://github.com/vitus-labs/ui-system/tree/main/packages/styler#benchmarks)):
+Measured on 2026-12-22 in production mode with the scripts in the [styler package](https://github.com/vitus-labs/ui-system/tree/main/packages/styler/benchmarks). [How we measure](/blog/run-our-benchmarks) explains what we changed after our earlier numbers turned out to be too good.
+
+Everything each library exports, React not included:
 
 | Library | Minified | Min + gzip |
 |---------|--------:|--------:|
-| goober | 2.32 KB | **1.31 KB** |
-| @vitus-labs/styler | 19.16 KB | **7.05 KB** |
-| @emotion/react + @emotion/styled | 48.26 KB | **16.59 KB** |
-| styled-components | 44.93 KB | **17.89 KB** |
+| goober | 2.38 KB | **1.29 KB** |
+| @vitus-labs/styler | 19.16 KB | **7.04 KB** |
+| @emotion/react + @emotion/styled | 28.55 KB | **11.67 KB** |
+| styled-components | 34.65 KB | **13.45 KB** |
 
-Styler is not the smallest option — goober is far smaller. It sits between goober and the established engines, with a styled-components-compatible API, React 19 SSR via `<style precedence>`, and component selectors.
+Styler is not the smallest option: goober is far smaller. It sits between goober and the established engines, with a styled-components-compatible API, React 19 SSR via `<style precedence>`, and component selectors.
 
-Render throughput (operations per second, same machine, React 19.2.6, jsdom; reproducible with `bun run bench` in the styler package):
+One page of 1,000 elements from 40 styled components, rendered on the server:
 
-| Scenario | styler | styled-components | Emotion |
-|----------|-------:|------------------:|--------:|
-| SSR static (`renderToString`) | **687.9** | 203.0 | 323.2 |
-| SSR dynamic (function interpolation) | **426.2** | 198.2 | 306.9 |
-| SSR themed (via Provider) | **348.9** | 161.7 | 247.2 |
-| CSR mount (×100) | 14,336 | 14,281 | 14,069 |
-| CSR update (×100) | 13,547 | 13,403 | 13,388 |
-| CSR mount ×50 distinct components | **19,611** | 5,788 | 18,338 |
+| Library | Time per page | HTML |
+|----------|-------:|------------------:|
+| React, no styles | 0.34 ms | 26 KB |
+| @vitus-labs/styler | **0.49 ms** | 39 KB |
+| styled-components | 1.69 ms | 48 KB |
+| Emotion (default setup) | 1.96 ms | 377 KB |
 
-Styler leads server rendering by 2.0–3.4× over styled-components and 1.3–2.1× over Emotion. On the client it is a **statistical tie** for ordinary mounts and updates. React's reconciler dominates there, so don't expect a faster client from switching engines. The one client outlier is mounting many distinct styled components at once.
+In the browser it's a **tie** for ordinary mounts and updates, because React does nearly all of the work there. Don't expect a faster client from switching engines. The one exception is mounting many different styled components for the first time, where styler and Emotion are about 3× faster than styled-components.
 
 <Callout type="info">
 The UI-system packages don't bundle an engine. With connector-emotion or connector-styled-components, you pay for the engine you already have plus a small adapter (roughly 0.2–0.7 KB min+gz).

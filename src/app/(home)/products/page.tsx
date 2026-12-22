@@ -2,19 +2,19 @@ import type { Metadata } from 'next'
 import { Footer } from '@/components/landing/Footer'
 import { ProductIcon } from '@/components/products/ProductIcon'
 import { facts } from '@/lib/facts'
+import { ogImage, pageMeta } from '@/lib/meta'
 import { type CategoryId, getCatalog, getProduct, hrefFor, pkgShort } from '@/lib/products'
 import { ButtonLink, CardLink, Col, Eyebrow, Heading, Lead, Mono, Row, Section, Stagger } from '@/ui'
 
 const TITLE = 'Products'
 const DESCRIPTION = `The Vitus Labs ui-system, product by product: styling, layout, motion, hooks, CSS engines and tooling. ${facts.packages} packages, released together at v${facts.version}.`
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMeta({
   title: TITLE,
   description: DESCRIPTION,
-  alternates: { canonical: '/products' },
-  openGraph: { title: 'Products | Vitus Labs', description: DESCRIPTION, url: '/products' },
-  twitter: { card: 'summary_large_image', title: 'Products | Vitus Labs', description: DESCRIPTION },
-}
+  path: '/products',
+  image: ogImage('products'),
+})
 
 // The catalog has six categories, three of them with a single product. Shown
 // as three groups so every row of cards is full.

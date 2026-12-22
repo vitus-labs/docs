@@ -1,0 +1,73 @@
+---
+title: Menu, tooltip and modal are the same component
+accent: the same component
+description: Something opens, sits next to something else, and closes again. One Overlay covers all three, with flipping, Escape and focus included.
+date: 2026-12-22
+topic: interface
+mark: elements
+figure: '<Overlay>'
+order: 41
+cta: { label: Learn Overlay, href: /docs/elements/overlay }
+---
+
+Look at what a dropdown, a tooltip and a modal have in common. There's a trigger. There's content that appears above the page. It has a position. It has a rule for opening and a rule for closing.
+
+Many projects have three components for that, from three authors, with three opinions about the Escape key. Here it is as one:
+
+```tsx
+import { Overlay } from '@vitus-labs/elements'
+
+export const Menu = () => (
+  <Overlay trigger={<button type="button">Actions</button>}>
+    <div>Rename, duplicate, archive</div>
+  </Overlay>
+)
+
+export const Tip = () => (
+  <Overlay type="tooltip" align="top" openOn="hover" closeOn="hover" trigger={<span>99.9%</span>}>
+    <div>Measured over 30 days</div>
+  </Overlay>
+)
+
+export const Drawer = () => (
+  <Overlay
+    type="modal"
+    closeOn="clickOutsideContent"
+    alignX="right"
+    alignY="top"
+    trigger={<button type="button">Cart</button>}
+  >
+    <div>Two items</div>
+  </Overlay>
+)
+```
+
+The styling is yours. Overlay brings no colours, no shadow and no animation, only behaviour.
+
+<Demo id="dropdown-menu">Open it, use the arrow keys, press Escape.</Demo>
+
+## What you don't write anymore
+
+**The edge of the screen.** If there's no room below, the menu opens above. If it would stick out on the right, it aligns to the other side. It follows when you scroll or resize.
+
+**Escape.** It closes the topmost one. With a menu open inside a modal, the first press closes the menu and the second the modal.
+
+**The gap.** With hover, the pointer has to travel from the trigger to the content. A short delay keeps the tooltip open on the way.
+
+**Modal manners.** `type="modal"` keeps the keyboard inside, stops the page behind from scrolling, sets the dialog role and gives focus back to the button afterwards.
+
+## What stays your job
+
+A real menu needs arrow keys. Overlay doesn't know what's inside, so the demo adds them, in about ten lines. [Its source](/examples#dropdown-menu) is a good start.
+
+A dialog needs a name: point `aria-labelledby` at its heading.
+
+And a tooltip needs a second way in. Touch screens have no hover, so never put something in a tooltip that people must know.
+
+## Three questions for the next popup
+
+1. What opens it? `openOn`: click, hover, or your own code.
+2. What closes it? `closeOn`: a click anywhere (the default, right for a menu), only outside, leaving with the pointer, or your own code.
+3. Where does it sit? `align`, `alignX`, `alignY` and two offsets.
+
+If you can answer those, you have your component. Overlay is for the web only, because React Native has its own `Modal`.

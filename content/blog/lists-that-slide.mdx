@@ -1,0 +1,69 @@
+---
+title: Lists that slide instead of jumping
+accent: slide
+description: Sort, shuffle or delete, and every row moves to its new place. Press the buttons, then see how it works without fighting your own CSS.
+date: 2026-12-22
+topic: motion
+mark: kinetic
+figure: '3 1 2'
+order: 30
+cta: { label: Learn Kinetic, href: /docs/kinetic }
+---
+
+Delete a row and the rows below it jump up. It takes one frame. Your eyes were on the row you clicked, and when they come back, everything is somewhere else.
+
+Try the version that moves:
+
+<Demo id="sliding-list">Shuffle a few times quickly. The rows turn around where they are.</Demo>
+
+This is all the animation code in that demo:
+
+```tsx
+import { fade, kinetic } from '@vitus-labs/kinetic'
+
+const TaskList = kinetic('ul').preset(fade).group()
+```
+
+Then use it like a normal list, with a stable `key` for each child. A new key fades in, a missing one fades out, and the rest slide.
+
+## How it works
+
+The trick has a name, FLIP: first, last, invert, play.
+
+1. Just before React changes the page, read where each row is.
+2. Let React do its work. The rows are now in their new places.
+3. Read the positions again.
+4. Start each row from its old place and let it travel to the new one.
+
+The layout is done after step 2, so the browser only moves finished rows around.
+
+## The details that make it feel right
+
+**It doesn't touch your `transform`.** Most versions of this trick animate `transform`, so a row with its own `transform`, like a tilt or a hover zoom, loses it while it moves. This one uses the separate `translate` property. Your styles stay yours.
+
+**You can interrupt it.** Click Shuffle while things are moving. Each row continues from where it is right now.
+
+**It measures at the right moment.** Positions remembered from an earlier render are wrong as soon as someone scrolls or resizes. These are read right before each change.
+
+**Rows you can't see don't animate.** If both the old and the new place are off the screen, nothing starts. A long list doesn't launch a thousand animations.
+
+**It respects the motion setting.** With reduced motion turned on, rows go straight to their place.
+
+## Set the feel
+
+`move` takes a duration and an easing. A little spring suits short lists:
+
+```tsx
+import { kinetic } from '@vitus-labs/kinetic'
+import { fadeUp, spring } from '@vitus-labs/kinetic-presets'
+
+const { duration, easing } = spring({ bounce: 0.2 })
+
+export const Playful = kinetic('ul').preset(fadeUp).group({ move: `${duration}ms ${easing}` })
+```
+
+## Two things to know
+
+A removed row keeps its space until it has faded out, and then the gap closes. And in React Native, items appear and disappear with an animation, but their neighbours still jump.
+
+Your best candidate is any list where people remove things: a cart, a to-do list, a set of filters.

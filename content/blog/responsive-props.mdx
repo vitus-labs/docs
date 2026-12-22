@@ -1,0 +1,87 @@
+---
+title: Write the breakpoint next to the value
+accent: next to the value
+description: Stop jumping between a component and its media queries. An array or an object makes any CSS property responsive, mobile first.
+date: 2026-12-22
+topic: guides
+mark: unistyle
+figure: 'xs md lg'
+order: 13
+cta: { label: Learn Unistyle, href: /docs/unistyle }
+---
+
+A media query puts one decision in two places. The padding is on line 12, and what happens to that padding on a laptop is on line 48, together with four unrelated properties that also change on a laptop.
+
+You think about it the other way round: this padding is 16 on a phone and 32 on a laptop. So write that.
+
+```tsx
+const theme = {
+  paddingX: [16, 24, 32], // phone, then sm, then md and up
+  fontSize: { xs: 15, lg: 17 }, // by name, when you skip some
+  gap: 12, // the same everywhere
+}
+```
+
+[Unistyle](/products/unistyle) turns this into CSS. Numbers become `rem`, and the changes become media queries, smallest screen first.
+
+## Three ways to say it
+
+- **One value** applies everywhere.
+- **An array** goes up through your breakpoints in order. The last value carries on. Use `null` to skip a step: `[14, null, 18]`.
+- **An object** names the breakpoints it cares about. The rest inherit from the one below.
+
+Any CSS property takes all three, more than 460 of them. So do the props of our layout components:
+
+```tsx
+import { Element } from '@vitus-labs/elements'
+
+export const Header = () => (
+  <Element
+    tag="header"
+    block
+    contentDirection={{ xs: 'rows', md: 'inline' }}
+    contentAlignX="spaceBetween"
+  >
+    <strong>Acme</strong>
+    <nav>Docs, Pricing, Blog</nav>
+  </Element>
+)
+```
+
+Stacked on a phone, side by side from `md`.
+
+## In your own components
+
+`makeItResponsive` is the function behind it, and it works in any styled component:
+
+```tsx
+import { config } from '@vitus-labs/core'
+import { makeItResponsive, styles } from '@vitus-labs/unistyle'
+
+export const Box = config.styled('div')`
+  ${makeItResponsive({ key: '$box', css: config.css, styles })}
+`
+
+export const Gallery = () => (
+  <Box $box={{ display: 'grid', gap: [8, 16], gridTemplateColumns: ['1fr', null, '1fr 1fr'] }} />
+)
+```
+
+## Name your own breakpoints
+
+They come from your theme, and the names are free:
+
+```ts
+export const theme = {
+  rootSize: 16,
+  breakpoints: { phone: 0, tablet: 600, desktop: 1024 },
+}
+```
+
+Now `{ phone: 1, desktop: 3 }` works everywhere. Give the theme to Unistyle's `Provider` once, at the top of the app.
+
+## Why not a hook?
+
+`useBreakpoint()` exists, and it is the right tool when a phone needs a different component. For styles it is the wrong one. The server doesn't know the screen, so a hook answers "phone" first and corrects itself after the page has loaded. Media queries are correct in the very first paint.
+
+A rule that has served us well: if only the look changes, use a value. If the structure changes, use the hook.
