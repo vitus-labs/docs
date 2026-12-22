@@ -434,7 +434,7 @@
     {
       "claim": "Storybook 10, Vite and addons are regular dependencies",
       "path": "tools:packages/storybook/package.json",
-      "match": "\"storybook\": \"^10.6.9\","
+      "match": "\"storybook\": \"^10.6.11\","
     },
     {
       "claim": "UI system packages run vl_stories as their dev script",

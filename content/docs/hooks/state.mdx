@@ -41,6 +41,8 @@ function Input({ value, defaultValue = '', onChange }) {
 
 The setter accepts either a direct value or an updater function (like `useState`). Consecutive functional updates in the same event (`setValue(p => p + 1)` twice) compute from the latest value, in both controlled and uncontrolled mode. `onChange` fires in both modes.
 
+If a controlled parent ignores a change, the next functional update starts from the real `value` (since 2.9.3; before, it started from the rejected one).
+
 ---
 
 ## useToggle

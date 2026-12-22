@@ -172,9 +172,16 @@ filesize(options?: FilesizeOptions): { name: 'vl-filesize', generateBundle(...) 
 Rollup/Rolldown-compatible plugin that prints one line per emitted chunk with its raw size and gzip size (base-1000 units: `B`, `kB`, `MB`, `GB`). Assets such as sourcemaps are skipped. Sizes are measured on the bytes actually emitted — there is no separate minified column. Replaces `rollup-plugin-filesize`.
 
 ```tsx
-import { filesize } from '@vitus-labs/tools-core'
-import chalk from 'chalk'
+import { filesize, style } from '@vitus-labs/tools-core'
 
-filesize({ name: chalk.bold, value: chalk.dim })
+filesize({ name: style('bold'), value: style('dim') })
 // "  index.js 12.34 kB · 4.21 kB gzip"
 ```
+
+## style()
+
+```tsx
+style(...formats: string[]): (text: string) => string
+```
+
+Styles terminal text with Node's `styleText`, for example `style('bold', 'red')('Build failed')`. Added in 2.9.2. Text stays plain when stdout is not a terminal or `NO_COLOR` is set. `FORCE_COLOR`, or else `--color` / `--no-color` on the command line, overrides that.
