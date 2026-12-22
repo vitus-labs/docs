@@ -4,6 +4,7 @@ import '@/ui/init'
 import { styled } from '@vitus-labs/styler'
 import { useEffect, useRef, useState } from 'react'
 import { Button, Card, Mono } from '@/ui'
+import { Css } from '../tokens'
 import { rulesFor, vlClasses } from './rules'
 
 // The component under test — a real styled() with two function
@@ -152,7 +153,7 @@ export function StylerDemo({ sourceHtml }: { sourceHtml: string }) {
             <span className="live">live</span>
           </div>
           <pre className="vl-code vl-shell vl-demo-css" tabIndex={0} role="group" aria-label="Inserted CSS rule">
-            {out.css || 'reading the stylesheet…'}
+            {out.css ? <Css>{out.css}</Css> : 'reading the stylesheet…'}
           </pre>
         </Card>
       </div>

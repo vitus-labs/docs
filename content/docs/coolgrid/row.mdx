@@ -37,7 +37,7 @@ box-sizing: border-box;
 
 When `gap` is a number, Row applies negative horizontal margins to offset column spacing:
 
-```
+```js
 spacingX = (gap / 2) * -1                     // Horizontal: negative to offset column margins
 spacingY = isNumber(gutter) ? gutter - gap / 2 : gap / 2  // Vertical: accounts for inter-row spacing
 margin: <spacingY> <spacingX>;                // numbers converted to rem via rootSize

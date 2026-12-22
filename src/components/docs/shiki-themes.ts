@@ -33,7 +33,8 @@ const theme = (name: string, type: 'light' | 'dark', p: Palette): ThemeRegistrat
       settings: { foreground: p.kw },
     },
     { scope: ['string', 'string.template', 'punctuation.definition.string', 'string.quoted', 'markup.inline.raw'], settings: { foreground: p.str } },
-    { scope: ['constant.numeric', 'constant.language', 'constant.character', 'constant.other', 'support.constant'], settings: { foreground: p.num } },
+    { scope: ['meta.embedded.css-in-js'], settings: { foreground: p.fg } },
+    { scope: ['constant.numeric', 'constant.language', 'constant.character', 'constant.other', 'support.constant', 'keyword.other.unit', 'punctuation.definition.constant'], settings: { foreground: p.num } },
     { scope: ['entity.name.function', 'support.function', 'meta.function-call entity.name.function', 'variable.function'], settings: { foreground: p.fn } },
     {
       scope: ['entity.name.type', 'entity.name.class', 'support.type', 'support.class', 'entity.other.inherited-class', 'meta.type.annotation entity.name.type', 'entity.name.type.module'],

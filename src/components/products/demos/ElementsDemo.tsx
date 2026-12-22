@@ -4,6 +4,7 @@ import '@/ui/init'
 import { Element } from '@vitus-labs/elements'
 import { useEffect, useRef, useState } from 'react'
 import { Button, Card, Mono } from '@/ui'
+import { Css, Html } from '../tokens'
 import { rulesFor, vlClasses } from './rules'
 
 // A real Element with before / after slots. The tree and the rule on the
@@ -162,7 +163,7 @@ export function ElementsDemo({ sourceHtml }: { sourceHtml: string }) {
             <span className="live">live</span>
           </div>
           <pre className="vl-code vl-shell vl-demo-css" tabIndex={0} role="group" aria-label="Rendered DOM tree">
-            {out.dom || 'reading the DOM…'}
+            {out.dom ? <Html>{out.dom}</Html> : 'reading the DOM…'}
           </pre>
         </Card>
         <Card variant="terminal">
@@ -176,7 +177,7 @@ export function ElementsDemo({ sourceHtml }: { sourceHtml: string }) {
             <span className="live">live</span>
           </div>
           <pre className="vl-code vl-shell vl-demo-css" tabIndex={0} role="group" aria-label="Wrapper CSS rule">
-            {out.css || 'reading the stylesheet…'}
+            {out.css ? <Css>{out.css}</Css> : 'reading the stylesheet…'}
           </pre>
         </Card>
       </div>

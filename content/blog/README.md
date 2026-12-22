@@ -28,7 +28,7 @@ breaks them stops the build.
 - Show it running where you can: `<Demo id="…" />` renders one of `src/examples`.
 
 `bun run check:blog` type-checks every `tsx` and `ts` block against the
-installed packages. Mark a block that can't stand alone with ` ```tsx nocheck `.
+installed packages. Every block needs a language (`tree` for file trees and diagrams, `text` for plain text), or the build fails. Mark a block that can't stand alone with ` ```tsx nocheck `.
 
 ## Components
 

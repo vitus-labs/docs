@@ -6,6 +6,7 @@ import { Provider } from '@vitus-labs/rocketstyle'
 import { useEffect, useRef, useState } from 'react'
 import { Button, Card, Mono } from '@/ui'
 import { css$, rs, themeToCss, type UI } from '@/ui/rocket'
+import { Css } from '../tokens'
 import { rulesFor, vlClasses } from './rules'
 
 // A real rocketstyle component: three dimensions, mode-aware colours and a
@@ -174,7 +175,7 @@ export function RocketstyleDemo({ sourceHtml }: { sourceHtml: string }) {
             <span className="live">live</span>
           </div>
           <pre className="vl-code vl-shell vl-demo-css" tabIndex={0} role="group" aria-label="Generated CSS rule">
-            {css || 'reading the stylesheet…'}
+            {css ? <Css>{css}</Css> : 'reading the stylesheet…'}
           </pre>
         </Card>
       </div>

@@ -229,32 +229,25 @@ Throws a JSON-structured error if validation fails.
 
 These names cannot be used as dimension keys:
 
-```
-light, dark, theme, styles, compose, attrs,
-provider, consumer, DEBUG, name, component,
-inversed, passProps, styled
-```
+`light`, `dark`, `theme`, `styles`, `compose`, `attrs`, `provider`, `consumer`, `DEBUG`, `name`, `component`, `inversed`, `passProps`, `styled`.
 
 ## Render Pipeline
 
 When a rocketstyle component renders, it follows this sequence:
 
-```
-1. Ref handling         — merge forwarded ref + internal $rocketstyleRef
-2. Local context        — read parent provider state via useLocalContext()
-3. Theme resolution     — get theme + mode from context, apply inversed flag
-4. Base theme cache     — WeakMap lookup → getThemeFromChain() if miss
-5. Dimension themes     — WeakMap lookup → getDimensionThemes() if miss
-6. Mode resolution      — resolve mode callbacks in base + dimension themes
-7. Dimension map        — build keysMap + keywords for boolean resolution
-8. Props merge          — { ...localCtx, ...props } (explicit props win)
-9. Pseudo-state merge   — combine context pseudo + explicit pseudo props
-10. Styling attrs       — resolve active dimension values from props
-11. $rocketstyle        — merge base theme + active dimension themes, then apply
-                          transform dimensions (mode callbacks they return are resolved)
-12. Final props         — strip reserved props, add $rocketstyle/$rocketstate
-13. Render              — <StyledComponent {...finalProps} />
-```
+1. **Ref handling:** merge the forwarded ref with the internal `$rocketstyleRef`
+2. **Local context:** read the parent provider's state with `useLocalContext()`
+3. **Theme resolution:** get the theme and mode from context, apply the `inversed` flag
+4. **Base theme cache:** look it up in a WeakMap, or call `getThemeFromChain()`
+5. **Dimension themes:** look them up in a WeakMap, or call `getDimensionThemes()`
+6. **Mode resolution:** resolve mode callbacks in the base and dimension themes
+7. **Dimension map:** build `keysMap` and keywords for boolean resolution
+8. **Props merge:** `{ ...localCtx, ...props }`, explicit props win
+9. **Pseudo-state merge:** combine the context's pseudo state with explicit pseudo props
+10. **Styling attrs:** resolve the active dimension values from props
+11. **`$rocketstyle`:** merge the base theme with the active dimension themes, then apply transform dimensions (mode callbacks they return are resolved)
+12. **Final props:** strip reserved props, add `$rocketstyle` and `$rocketstate`
+13. **Render:** `<StyledComponent {...finalProps} />`
 
 Steps 4-7 use WeakMap caching — the expensive theme computation and the dimension map run only once per unique theme reference and are shared by every instance of the component. The innermost component is wrapped in `memo()`, so content-equal parent re-renders bail early.
 

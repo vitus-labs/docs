@@ -24,7 +24,7 @@ Every tool in the ecosystem (`tools-rolldown`, `tools-storybook`, `tools-nextjs`
 3. Returns a config object scoped to the requested key
 4. Each tool merges its own base defaults underneath the result (your values win)
 
-```
+```tree
 monorepo/
 ├── vl-tools.config.mjs          ← root config (loaded first)
 ├── packages/
@@ -229,7 +229,7 @@ plugins: [filesize({ name: style('bold'), value: style('dim') })]
 
 The config system walks from `process.cwd()` toward the filesystem root:
 
-```
+```tree
 /Users/me/monorepo/packages/my-lib/  ← cwd
 /Users/me/monorepo/packages/         ← checked
 /Users/me/monorepo/                  ← checked (root config found)

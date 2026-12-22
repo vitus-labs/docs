@@ -228,15 +228,13 @@ Priority attrs are evaluated first and act as low-priority defaults that can be 
 
 ### Props Resolution Order
 
-```
 1. Strip undefined values from all sources
-2. Evaluate priority attrs (callbacks receive filtered props)
-3. Evaluate normal attrs (callbacks receive { ...priorityAttrs, ...filteredProps })
-4. Merge: { ...priorityAttrs, ...normalAttrs, ...filteredProps }
-5. Explicit props always have final say
+2. Evaluate priority attrs (callbacks receive the filtered props)
+3. Evaluate normal attrs (callbacks receive `{ ...priorityAttrs, ...filteredProps }`)
+4. Merge: `{ ...priorityAttrs, ...normalAttrs, ...filteredProps }`
+5. Explicit props always have the final say
 
-`Component.getDefaultAttrs(props, theme, mode)` follows the same order (priority attrs, then attrs) without rendering — since 2.9 it includes priority attrs.
-```
+`Component.getDefaultAttrs(props, theme, mode)` follows the same order (priority attrs, then attrs) without rendering. Since 2.9 it includes priority attrs.
 
 ### Filter Props
 

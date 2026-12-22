@@ -126,11 +126,9 @@ This is achieved by `cloneAndEnhance()` internally — each chain method clones 
 
 When a component renders, props are resolved in this order (last wins):
 
-```
-1. Priority attrs  (lowest precedence — resolved first)
-2. Normal attrs    (chain order, later .attrs() calls override earlier)
-3. Explicit props  (highest precedence — what you pass to <Component />)
-```
+1. **Priority attrs**, the lowest precedence, resolved first
+2. **Normal attrs**, in chain order: later `.attrs()` calls override earlier ones
+3. **Explicit props**, the highest precedence: what you pass to `<Component />`
 
 ### How It Works at Runtime
 
@@ -216,7 +214,7 @@ The check verifies the component is a non-null object with an own `IS_ATTRS` pro
 
 Every attrs component has this internal layer structure:
 
-```
+```tree
 Consumer Props + Ref
     ↓
 attrsHoc (resolve priority/normal attrs, merge with explicit props)

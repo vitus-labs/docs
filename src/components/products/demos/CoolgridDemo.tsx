@@ -4,6 +4,7 @@ import '@/ui/init'
 import { Col, Container, Row } from '@vitus-labs/coolgrid'
 import { useEffect, useRef, useState } from 'react'
 import { Button, Card, Mono } from '@/ui'
+import { Css } from '../tokens'
 import { rulesFor, vlClasses } from './rules'
 
 // Real coolgrid components on the site's theme (12 columns, from the
@@ -153,7 +154,7 @@ export function CoolgridDemo({ sourceHtml }: { sourceHtml: string }) {
             <span className="live">live</span>
           </div>
           <pre className="vl-code vl-shell vl-demo-css" tabIndex={0} role="group" aria-label="Row and Col CSS rules">
-            {css || 'reading the stylesheet…'}
+            {css ? <Css>{css}</Css> : 'reading the stylesheet…'}
           </pre>
         </Card>
       </div>
