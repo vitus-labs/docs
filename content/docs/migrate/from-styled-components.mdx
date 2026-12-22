@@ -10,7 +10,7 @@ You can bring Vitus Labs into a styled-components codebase in two ways:
 | Your existing components | Unchanged | Imports change, plus a short list of API differences |
 | Vitus components (elements, rocketstyle, coolgrid, …) | Render through styled-components | Render through `@vitus-labs/styler` |
 | SSR setup | Unchanged (`ServerStyleSheet` / registry stays) | Removed: React 19 `<style precedence>` handles it |
-| CSS engine in the bundle | styled-components (17.89 KB min+gz) | styler (6.98 KB min+gz) |
+| CSS engine in the bundle | styled-components (17.89 KB min+gz) | styler (6.99 KB min+gz) |
 
 Sizes are minified + gzipped with React external (from the [styler bundle-size table](/docs/styler#bundle-size)).
 
@@ -47,7 +47,7 @@ init({
 
 The connector exports `css`, `styled`, `keyframes`, `createGlobalStyle`, `useTheme` and `provider` (styled-components' `ThemeProvider`) as named exports. There is no default export, so use a namespace import. Every export is a straight re-export of styled-components.
 
-Import this file once at the top of your entry point (`main.tsx`, `layout.tsx`, …).
+Import this file once at the top of your entry point, such as `main.tsx`. In the Next.js App Router, import it from `'use client'` files instead, never from `layout.tsx` ([why](/docs/getting-started#nextjs-app-router)).
 
 ### 4. Provide the theme through a Vitus Provider
 

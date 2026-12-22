@@ -1,0 +1,82 @@
+import dynamic from 'next/dynamic'
+import type { ComponentType } from 'react'
+
+export type Example = {
+  id: string
+  /** Component name, and the name of its file in src/examples. */
+  file: string
+  title: string
+  text: string
+  /** Product ids (content/products) the example uses. */
+  uses: string[]
+  Component: ComponentType
+}
+
+// One chunk per example. The page shows the source of the very file that runs
+// (read at build time), so the code can't drift from the demo.
+export const EXAMPLES: Example[] = [
+  {
+    id: 'button-system',
+    file: 'ButtonSystem',
+    title: 'A button system',
+    text: 'Three states times three sizes, defined once. Each look is a plain object and both props are typed.',
+    uses: ['rocketstyle', 'elements', 'unistyle'],
+    Component: dynamic(() => import('./ButtonSystem').then((m) => m.ButtonSystem)),
+  },
+  {
+    id: 'light-dark',
+    file: 'LightDark',
+    title: 'Light, dark and inverted',
+    text: 'Each colour names its light and dark value. One config line flips a whole component to the opposite mode.',
+    uses: ['rocketstyle', 'elements', 'unistyle'],
+    Component: dynamic(() => import('./LightDark').then((m) => m.LightDark)),
+  },
+  {
+    id: 'pricing-cards',
+    file: 'PricingCards',
+    title: 'Pricing cards that reflow',
+    text: 'Stacked on a phone, three across from the sm breakpoint. The column size is the only responsive code.',
+    uses: ['coolgrid', 'styler'],
+    Component: dynamic(() => import('./PricingCards').then((m) => m.PricingCards)),
+  },
+  {
+    id: 'toasts',
+    file: 'Toasts',
+    title: 'Toasts',
+    text: 'Add and remove items from an array. New ones animate in, removed ones animate out before they unmount.',
+    uses: ['kinetic', 'styler'],
+    Component: dynamic(() => import('./Toasts').then((m) => m.Toasts)),
+  },
+  {
+    id: 'accordion',
+    file: 'Accordion',
+    title: 'Accordion',
+    text: 'Animates to the real height of its content. Click again half way and it turns around from where it is.',
+    uses: ['kinetic', 'styler'],
+    Component: dynamic(() => import('./Accordion').then((m) => m.Accordion)),
+  },
+  {
+    id: 'dropdown-menu',
+    file: 'DropdownMenu',
+    title: 'Dropdown menu',
+    text: 'Overlay places it, flips it at the screen edge and closes it on Escape. The example adds the arrow keys.',
+    uses: ['elements', 'styler'],
+    Component: dynamic(() => import('./DropdownMenu').then((m) => m.DropdownMenu)),
+  },
+  {
+    id: 'modal-dialog',
+    file: 'ModalDialog',
+    title: 'Modal dialog',
+    text: 'Focus moves into the dialog, the page behind stops scrolling, and focus returns to the button on close.',
+    uses: ['elements', 'styler'],
+    Component: dynamic(() => import('./ModalDialog').then((m) => m.ModalDialog)),
+  },
+  {
+    id: 'live-search',
+    file: 'LiveSearch',
+    title: 'Search that waits',
+    text: 'Filters once you pause typing. The list tells each row whether it is the last one.',
+    uses: ['hooks', 'elements', 'styler'],
+    Component: dynamic(() => import('./LiveSearch').then((m) => m.LiveSearch)),
+  },
+]

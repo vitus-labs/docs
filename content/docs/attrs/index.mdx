@@ -83,7 +83,7 @@ import attrs from '@vitus-labs/attrs'
 import { Element } from '@vitus-labs/elements'
 
 const Button = attrs({ name: 'Button', component: Element })
-  .attrs({ tag: 'button', alignX: 'center', alignY: 'center' })
+  .attrs({ tag: 'button', contentAlignX: 'center', contentAlignY: 'center' })
 
 // Usage
 <Button label="Click me" />
@@ -178,7 +178,7 @@ Create multiple variants from a shared base:
 
 ```tsx
 const BaseButton = attrs({ name: 'BaseButton', component: Element })
-  .attrs({ tag: 'button', alignX: 'center', alignY: 'center' })
+  .attrs({ tag: 'button', contentAlignX: 'center', contentAlignY: 'center' })
 
 const PrimaryButton = BaseButton
   .config({ name: 'PrimaryButton' })

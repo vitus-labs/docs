@@ -46,7 +46,7 @@
       "label": "@vitus-labs/attrs",
       "caption": "Each variant is a fork of the chain. HOCs are keyed, statics live on `.meta`, and the original stays untouched.",
       "file": "Button.tsx",
-      "code": "import { attrs } from '@vitus-labs/attrs'\nimport { Element } from '@vitus-labs/elements'\nimport { withTracking } from './tracking'\n\nexport const Button = attrs({ name: 'Button', component: Element })\n  .attrs({ tag: 'button', alignX: 'center' })\n  .compose({ withTracking })\n  .statics({ category: 'action' })\n\nexport const LinkButton = Button\n  .config({ name: 'LinkButton' })\n  .attrs({ tag: 'a' })\n\nexport const QuietButton = Button.compose({ withTracking: null })\n\nButton.meta.category // 'action'"
+      "code": "import { attrs } from '@vitus-labs/attrs'\nimport { Element } from '@vitus-labs/elements'\nimport { withTracking } from './tracking'\n\nexport const Button = attrs({ name: 'Button', component: Element })\n  .attrs({ tag: 'button', contentAlignX: 'center' })\n  .compose({ withTracking })\n  .statics({ category: 'action' })\n\nexport const LinkButton = Button\n  .config({ name: 'LinkButton' })\n  .attrs({ tag: 'a' })\n\nexport const QuietButton = Button.compose({ withTracking: null })\n\nButton.meta.category // 'action'"
     }
   },
   "demo": null,

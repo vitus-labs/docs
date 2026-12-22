@@ -1,6 +1,6 @@
 import { Markdown } from 'fumadocs-core/content/md'
 import type { Metadata } from 'next'
-import { getReleases } from '@/lib/releases'
+import { dropRelativeLinks, getReleases } from '@/lib/releases'
 
 export const metadata: Metadata = {
   title: 'Releases',
@@ -97,7 +97,7 @@ export default async function ReleasesPage() {
                     )}
                   </div>
                   <div className="prose prose-sm min-w-0 max-w-none text-fd-foreground/90 [overflow-wrap:anywhere] [&_code]:text-[0.85em] [&_p]:my-1.5 [&_pre]:max-w-full [&_pre]:overflow-x-auto [&_ul]:my-1.5">
-                    <Markdown>{entry.body}</Markdown>
+                    <Markdown>{dropRelativeLinks(entry.body)}</Markdown>
                   </div>
                 </li>
               ))}

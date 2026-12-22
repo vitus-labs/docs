@@ -131,7 +131,7 @@
       "title": "A list that knows its edges",
       "text": "`itemProps` receives each item and its position, so separators and zebra rows need no index math. `rootElement` wraps the list in an Element for layout.",
       "file": "Releases.tsx",
-      "code": "import { List } from '@vitus-labs/elements'\n\n<List\n  rootElement\n  direction=\"rows\"\n  component={ReleaseRow}\n  data={releases}\n  itemKey=\"version\"\n  itemProps={(item, { first, last, odd }) => ({\n    latest: first,\n    divider: !last,\n    shaded: odd,\n  })}\n/>"
+      "code": "import { List } from '@vitus-labs/elements'\n\n<List\n  rootElement\n  component={ReleaseRow}\n  data={releases}\n  itemKey=\"version\"\n  itemProps={(item, { first, last, odd }) => ({\n    latest: first,\n    divider: !last,\n    shaded: odd,\n  })}\n/>"
     },
     {
       "title": "A dropdown with a render-prop trigger",

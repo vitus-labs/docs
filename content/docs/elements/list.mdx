@@ -52,7 +52,7 @@ import { List } from '@vitus-labs/elements'
 | `wrapProps` | `object \| ((item, ext) => object)` | Props merged onto the wrapper, optionally per-item |
 | `rootElement` | `boolean` | Wrap list in Element container (default: `false`) |
 
-When `rootElement={true}`, all Element props are also available (tag, direction, gap, alignX, alignY, css, etc.).
+When `rootElement={true}`, all Element props are also available (tag, contentDirection, contentAlignX, contentAlignY, css, etc.).
 
 ### Overload selection
 
@@ -91,13 +91,14 @@ Wrap the list in an Element container for layout control:
   rootElement
   component={Card}
   data={products}
-  gap={16}
-  direction="rows"
-  alignX="spaceBetween"
-  tag="nav"
-  css={(css) => css`padding: 24px;`}
+  tag="section"
+  contentDirection={{ xs: 'rows', md: 'inline' }}
+  contentAlignX="spaceBetween"
+  css="gap: 16px; padding: 24px;"
 />
 ```
+
+The items are the element's only children, so use `contentDirection`, `contentAlignX` and `contentAlignY` for the layout and CSS `gap` for the spacing. `direction`, `alignX`, `alignY` and the `gap` prop only place the [before and after slots](/docs/elements/element).
 
 **Without rootElement** (default): Items render as a fragment.
 

@@ -1,0 +1,86 @@
+---
+title: Troubleshooting
+description: Common problems with the Vitus Labs UI system, what causes them and how to fix them.
+---
+
+## Errors
+
+### `createContext is not a function`
+
+**Where:** Next.js App Router, usually on the first build.
+
+**Why:** a server component imports the UI system. `@vitus-labs/core` creates a React context when it loads, and React's server build has none.
+
+**Fix:** import `init` and every `@vitus-labs` UI package from files that start with `'use client'`, never from `layout.tsx` or `page.tsx`. [Getting Started](/docs/getting-started#nextjs-app-router) shows the full setup.
+
+### `CSS engine not configured`
+
+**Why:** a component rendered before `init()` ran.
+
+**Fix:** import your `init` file at the top of the entry point. In Next.js, also import it in each client file that defines components, because the server and the browser load your files separately. Calling `init()` twice is safe.
+
+### `Functions cannot be passed directly to Client Components`
+
+**Why:** a server component passes a function, such as `` css={(css) => css`…`} ``, to a UI component.
+
+**Fix:** move that JSX into a `'use client'` file and render the result from the server component. A plain string works across the boundary: `css="padding: 24px;"`.
+
+## Styles
+
+### A theme key does nothing
+
+Check the console. In development, unistyle warns once for every key it doesn't know. It is either a typo or a [property without a key](/docs/unistyle/css-properties#properties-without-a-key). Any CSS works through `extendCss`.
+
+### A gradient in `backgroundImage` doesn't show
+
+`backgroundImage` wraps its value in `url()`. Use `background` for gradients.
+
+### `direction` or `gap` on `Element` does nothing
+
+These two place the `beforeContent` and `afterContent` slots around the main content. An `Element` that only has children is laid out by `contentDirection`, `contentAlignX` and `contentAlignY`, and its spacing comes from CSS `gap`:
+
+```tsx
+<Element contentDirection="inline" css="gap: 12px;">
+  <Button>Save</Button>
+  <Button>Cancel</Button>
+</Element>
+```
+
+See [Element](/docs/elements/element) for the slots.
+
+### Responsive values are ignored
+
+`{ xs: 12, md: 6 }` and `[12, 6]` need breakpoints. Render unistyle's `Provider` above your components and give its theme a `breakpoints` object. See [Responsive](/docs/unistyle/responsive).
+
+### A style after `@media` doesn't win
+
+```tsx
+const Box = styled.div`
+  @media (min-width: 600px) { color: red; }
+  color: blue;
+`
+```
+
+On a wide screen this box is red. Styler moves plain declarations ahead of `@media`, `@supports` and `@container` blocks, as styled-components does. Native CSS nesting would make it blue. Write the base style first and the conditions after it.
+
+### `css` on a rocketstyle component doesn't override the theme
+
+Rocketstyle doubles its class name so that its rules win over single-class rules. Change the value in the component's `.theme()` or in a dimension, or add a new dimension for the variation.
+
+## Animation
+
+### Items jump when one leaves a list
+
+`kinetic(…).group()` animates the item that enters or leaves. It doesn't animate the others into their new place, so they move at once when the item is removed. For that, use a library with layout animation, such as Motion or AutoAnimate.
+
+### Nothing animates on my machine
+
+Check your system's "reduce motion" setting. When it is on, Kinetic finishes every animation at once. The lifecycle callbacks still run.
+
+### Console: *The child did not attach `ref`*
+
+Kinetic sets styles on the DOM node it gets through `ref`. Pass the `ref` prop on to an element in your component, or wrap the component in a `<div>`.
+
+## Still stuck?
+
+[Open an issue](https://github.com/vitus-labs/ui-system/issues) with the versions you use and a small piece of code that shows the problem.

@@ -26,7 +26,7 @@ Static default props merged into the component:
 ```tsx
 const Button = attrs({ name: 'Button', component: Element })
   .attrs({ tag: 'button', className: 'btn' })
-  .attrs({ alignX: 'center', alignY: 'center' })
+  .attrs({ contentAlignX: 'center', contentAlignY: 'center' })
 ```
 
 Objects are internally normalized to callbacks: `{ tag: 'button' }` becomes `() => ({ tag: 'button' })`.
@@ -157,7 +157,7 @@ Replace the underlying component while keeping all accumulated attrs, statics, a
 
 ```tsx
 const BaseButton = attrs({ name: 'Button', component: Element })
-  .attrs({ tag: 'button', alignX: 'center' })
+  .attrs({ tag: 'button', contentAlignX: 'center' })
 
 const LinkButton = BaseButton.config({ component: AnchorElement })
 // Renders AnchorElement with the same attrs chain

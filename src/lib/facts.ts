@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import * as kineticPresets from '@vitus-labs/kinetic-presets'
 
@@ -22,6 +22,29 @@ const stylerKb = (): number => {
   )
   if (!match) throw new Error('facts: styler size headline not found in README')
   return Number(match[1])
+}
+
+// Benchmark and size tables from the styler README, re-measured there on
+// styler releases. Parsed instead of copied, so a changed table changes the
+// page and a removed one fails the build.
+const readmeRow = (label: string): string[] => {
+  const line = readPkgFile('@vitus-labs/styler', 'README.md')
+    .split('\n')
+    .find((l) => l.startsWith('|') && l.replaceAll('*', '').startsWith(`| ${label} `))
+  if (!line) throw new Error(`facts: no "${label}" row in the styler README`)
+  return line.replaceAll('*', '').split('|').slice(2, -1).map((c) => c.trim())
+}
+const num = (cell: string): number => {
+  const n = Number.parseFloat(cell.replaceAll(',', ''))
+  if (Number.isNaN(n)) throw new Error(`facts: "${cell}" is not a number`)
+  return n
+}
+/** min+gz KB, React external: second numeric column of the size table. */
+const gzKb = (label: string) => num(readmeRow(label)[1])
+/** ops/s for styler, styled-components and Emotion. */
+const benchRow = (label: string) => {
+  const [styler, sc, emotion] = readmeRow(label).map(num)
+  return { styler, sc, emotion }
 }
 
 /** All 15 published UI-system packages (fixed Changesets version group). */
@@ -54,6 +77,30 @@ const hookCount = (): number => {
   return names.size
 }
 
+// Runtime `dependencies` that aren't ours, across the installed packages.
+const thirdPartyDeps = () =>
+  new Set(
+    UI_PACKAGES.flatMap((name) => {
+      const file = join(process.cwd(), 'node_modules', '@vitus-labs', name, 'package.json')
+      if (!existsSync(file)) return []
+      return Object.keys(JSON.parse(readFileSync(file, 'utf8')).dependencies ?? {})
+    }).filter((dep) => !dep.startsWith('@vitus-labs/')),
+  ).size
+
+export const sizes = {
+  goober: gzKb('goober'),
+  styledComponents: gzKb('styled-components'),
+  emotion: gzKb('@emotion/react + styled'),
+}
+
+export const bench = {
+  ssrStatic: benchRow('SSR static (`renderToString`)'),
+  ssrDynamic: benchRow('SSR dynamic (fn interpolation)'),
+  ssrThemed: benchRow('SSR themed (via Provider)'),
+  csrMount: benchRow('CSR mount (×100)'),
+  csrUpdate: benchRow('CSR update (×100)'),
+}
+
 export const facts = {
   version: pkgVersion('@vitus-labs/core'),
   packages: UI_PACKAGES.length,
@@ -63,6 +110,7 @@ export const facts = {
   // distinct CSS properties in unistyle's propertyMap (257 descriptors), floored
   cssProps: 250,
   primitives: 5,
+  thirdPartyDeps: thirdPartyDeps(),
 } as const
 
 export type Facts = typeof facts

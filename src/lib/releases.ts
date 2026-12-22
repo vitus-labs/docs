@@ -61,6 +61,11 @@ function parseChangelog(pkg: string, md: string, into: Map<string, Release>) {
   }
 }
 
+// Changelogs sometimes link to files relative to the repo. Those addresses mean
+// nothing on this site, so keep the text and drop the link.
+export const dropRelativeLinks = (md: string) =>
+  md.replace(/\[([^\]]+)\]\((?!https?:|#|\/|mailto:)[^)]+\)/g, '$1')
+
 const compareVersions = (a: string, b: string) => {
   const pa = a.split('.').map(Number)
   const pb = b.split('.').map(Number)
