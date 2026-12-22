@@ -39,7 +39,7 @@ export default async function BlogPage() {
         </div>
         <Section spacing="none">
           <Row gap={{ xs: 32, md: 48 }} css="align-items: flex-end; position: relative; z-index: 1;">
-            <Col size={{ xs: 12, lg: 8 }} css="gap: 0;">
+            <Col size={{ xs: 12, md: 8 }} css="gap: 0;">
               <Eyebrow css="margin-bottom: 24px;">— Blog · {posts.length} posts</Eyebrow>
               <Heading tag="h1" size="display" id="blog-title" css="margin-bottom: 28px;">
                 Better React UI,
@@ -59,7 +59,7 @@ export default async function BlogPage() {
                 </a>
               </div>
             </Col>
-            <Col size={{ xs: 12, lg: 4 }}>
+            <Col size={{ xs: 12, md: 4 }}>
               <nav className="vl-cat-nav" aria-label="Topics">
                 {topics.map((t) => (
                   <a key={t.id} href={`#${t.id}`}>

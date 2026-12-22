@@ -166,8 +166,14 @@ function Note({ children }: { children: ReactNode }) {
   return <aside className="vl-post-note">{children}</aside>
 }
 
+/** Links to files (/llms.txt) are plain links: the router would look for a page. */
+function A(props: ComponentProps<'a'>) {
+  const Page = defaultComponents.a
+  return /^\/[^#?]*\.\w+$/.test(props.href ?? '') ? <a {...props} /> : <Page {...props} />
+}
+
 export const postComponents: MDXComponents = {
-  a: defaultComponents.a,
+  a: A,
   pre: Code,
   table: (props: ComponentProps<'table'>) => (
     // biome-ignore lint/a11y/noNoninteractiveTabindex: a scrolling region must be reachable by keyboard

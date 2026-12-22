@@ -70,7 +70,7 @@ export default async function PostPage({ params }: Props) {
               <Link href={`/blog#${topic.id}`}>{topic.name}</Link>
             </nav>
             <Row gap={{ xs: 32, lg: 64 }} css="align-items: center;">
-              <Col size={{ xs: 12, lg: 8 }} css="gap: 0;">
+              <Col size={{ xs: 12, md: 8 }} css="gap: 0;">
                 <Heading tag="h1" size="section" id="post-title" css="margin-bottom: 24px;">
                   <Accented title={title} accent={accent} />
                 </Heading>
@@ -81,7 +81,7 @@ export default async function PostPage({ params }: Props) {
                   Vitus Labs · <time dateTime={date}>{formatDate(date)}</time> · {await readingTime(post)} min read
                 </Mono>
               </Col>
-              <Col size={{ xs: 0, lg: 4 }}>
+              <Col size={{ xs: 0, md: 4 }}>
                 <Cover mark={mark} figure={post.data.figure} className="is-large" />
               </Col>
             </Row>

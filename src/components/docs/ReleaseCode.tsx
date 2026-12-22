@@ -19,7 +19,7 @@ export async function ReleaseCode({ children, ...props }: ComponentProps<'pre'>)
           {...props}
           {...shiki}
           tabIndex={0}
-          className={`${className} not-prose my-3 rounded-lg border border-fd-border bg-fd-card px-4 py-3 font-mono leading-relaxed`}
+          className={`${className} not-prose my-3 rounded-lg border border-fd-border bg-fd-card px-4 py-3 font-mono leading-relaxed overflow-x-auto`}
         />
       ),
     },

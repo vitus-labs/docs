@@ -18,7 +18,7 @@ export function Hero() {
 
       <Container width={1640} css="position: relative; z-index: 1;">
         <Row gap={{ xs: 32, md: 64 }} css="align-items: center;">
-          <Col size={{ xs: 12, lg: 7 }}>
+          <Col size={{ xs: 12, md: 7 }}>
             <p className="vl-hero-tag">
               <span className="vl-dot-pulse" />
               <span>
@@ -72,7 +72,7 @@ export function Hero() {
             />
           </Col>
 
-          <Col size={{ xs: 12, lg: 5 }}>
+          <Col size={{ xs: 12, md: 5 }}>
             <HeroVisual
               stylerKb={facts.stylerKb}
               presets={facts.presets}
