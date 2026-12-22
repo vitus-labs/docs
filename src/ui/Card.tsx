@@ -62,7 +62,7 @@ export const Card = rs({ name: 'Card', component: Element })
           backgroundColor: t.surface2,
           transform: 'translateY(-2px)',
         },
-        focus: { outline: `2px solid ${t.accent}`, outlineOffset: 2 },
+        focus: { outline: `2px solid ${t.accentText}`, outlineOffset: 2 },
       },
       product: {
         height: '100%',
@@ -76,7 +76,7 @@ export const Card = rs({ name: 'Card', component: Element })
           backgroundColor: t.surface2,
           transform: 'translateY(-2px)',
         },
-        focus: { outline: `2px solid ${t.accent}`, outlineOffset: 2 },
+        focus: { outline: `2px solid ${t.accentText}`, outlineOffset: 2 },
       },
       terminal: {
         backgroundColor: t.bg,

@@ -58,14 +58,17 @@ function AttrsDemo() {
   return (
     <div>
       <p>
-        <select value={variant} onChange={(e) => setVariant(e.target.value)}>
-          <option value="solid">solid</option>
-          <option value="outline">outline</option>
-        </select>{' '}
+        <label>
+          variant{' '}
+          <select value={variant} onChange={(e) => setVariant(e.target.value)}>
+            <option value="solid">solid</option>
+            <option value="outline">outline</option>
+          </select>
+        </label>{' '}
         <label>
           <input type="checkbox" checked={saving} onChange={(e) => setLoading(e.target.checked)} /> saving
         </label>{' '}
-        <input value={label} onChange={(e) => setLabel(e.target.value)} placeholder="explicit children" />
+        <input aria-label="children" value={label} onChange={(e) => setLabel(e.target.value)} placeholder="explicit children" />
       </p>
       <Button {...props} />
       <pre>{JSON.stringify(Button.getDefaultAttrs(props), null, 2)}</pre>

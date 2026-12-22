@@ -116,7 +116,7 @@ export function ElementsDemo({ sourceHtml }: { sourceHtml: string }) {
             alignX={alignX}
             alignY="center"
             gap={12}
-            beforeContent={<span style={{ color: 'var(--vl-accent)' }}>◆</span>}
+            beforeContent={<span style={{ color: 'var(--vl-accent-text)' }}>◆</span>}
             afterContent={<span style={{ color: 'var(--vl-fg-muted)' }}>→</span>}
             css={LOOK}
           >
@@ -142,7 +142,7 @@ export function ElementsDemo({ sourceHtml }: { sourceHtml: string }) {
           </div>
           {/* biome-ignore lint/security/noDangerouslySetInnerHtml: build-time Shiki output of our own source string */}
           <div className="vl-shiki" dangerouslySetInnerHTML={{ __html: sourceHtml }} />
-          <pre className="vl-code vl-demo-jsx">
+          <pre className="vl-code vl-demo-jsx" tabIndex={0} role="group" aria-label="JSX for this state">
             <span className="vl-code-line on">
               {'<'}
               <span className="ty">Element</span> tag=<span className="str">"{tag}"</span>{' '}
@@ -161,7 +161,7 @@ export function ElementsDemo({ sourceHtml }: { sourceHtml: string }) {
             <span>rendered DOM</span>
             <span className="live">live</span>
           </div>
-          <pre className="vl-code vl-shell vl-demo-css" aria-label="Rendered DOM tree">
+          <pre className="vl-code vl-shell vl-demo-css" tabIndex={0} role="group" aria-label="Rendered DOM tree">
             {out.dom || 'reading the DOM…'}
           </pre>
         </Card>
@@ -175,7 +175,7 @@ export function ElementsDemo({ sourceHtml }: { sourceHtml: string }) {
             <span>wrapper rule</span>
             <span className="live">live</span>
           </div>
-          <pre className="vl-code vl-shell vl-demo-css" aria-label="Wrapper CSS rule">
+          <pre className="vl-code vl-shell vl-demo-css" tabIndex={0} role="group" aria-label="Wrapper CSS rule">
             {out.css || 'reading the stylesheet…'}
           </pre>
         </Card>

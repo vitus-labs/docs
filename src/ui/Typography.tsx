@@ -5,7 +5,7 @@ import { css$, rs, themeToCss, type UI } from './rocket'
 import { t } from './tokens'
 
 const emphasis = `
-  & em { font-style: italic; font-weight: 300; color: ${t.accent}; }
+  & em { font-style: italic; font-weight: 300; color: ${t.accentTextLg}; }
   & strong { color: ${t.fg}; font-weight: 500; }
 `
 const withEmphasis = (css: (...a: any[]) => any) => css`
@@ -59,7 +59,7 @@ export const Eyebrow = rs({ name: 'Eyebrow', component: VLText })
       fontSize: 12,
       letterSpacing: '0.16em',
       textTransform: 'uppercase',
-      color: t.accent,
+      color: t.accentText,
     }),
   )
   .states(
@@ -93,8 +93,8 @@ export const Mono = rs({ name: 'Mono', component: VLText })
   .states(
     css$({
       default: {},
-      accent: { color: t.accent },
-      glyph: { color: t.accent, fontSize: 24, lineHeight: 1 },
+      accent: { color: t.accentText },
+      glyph: { color: t.accentTextLg, fontSize: 24, lineHeight: 1 },
       muted: {
         color: t.muted,
         fontSize: 11,

@@ -19,7 +19,7 @@ export const metadata: Metadata = {
 
 export default function ExamplesPage() {
   return (
-    <main className="vl-landing vl-product">
+    <div className="vl-landing vl-product">
       <section className="vl-product-hero is-index" aria-labelledby="examples-title">
         <div className="vl-hero-bg" aria-hidden>
           <div className="aurora" />
@@ -67,6 +67,6 @@ export default function ExamplesPage() {
         </div>
       </Section>
       <Footer />
-    </main>
+    </div>
   )
 }

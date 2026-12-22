@@ -13,7 +13,7 @@ const Button = styled('button')`
   color: ${({ $main }) => ($main ? '#0a0b0d' : 'var(--vl-fg)')};
   font: inherit;
   cursor: pointer;
-  &:focus-visible { outline: 2px solid var(--vl-accent); outline-offset: 2px; }
+  &:focus-visible { outline: 2px solid var(--vl-accent-text); outline-offset: 2px; }
 `
 
 const Dialog = styled('div')`
@@ -25,7 +25,7 @@ const Dialog = styled('div')`
   background: var(--vl-surface);
   color: var(--vl-fg);
   box-shadow: 0 0 0 100vmax rgb(0 0 0 / 0.55);
-  & h4 { margin: 0 0 8px; font-size: 19px; }
+  & h3 { margin: 0 0 8px; font-size: 19px; }
   & p { margin: 0 0 16px; font-size: 14px; line-height: 1.55; color: var(--vl-fg-muted); }
   & input {
     width: 100%;
@@ -57,7 +57,7 @@ export function ModalDialog() {
       >
         {({ ref, id, role, 'aria-modal': modal, hideContent }: any) => (
           <Dialog ref={ref} id={id} role={role} aria-modal={modal} aria-labelledby="rename-title">
-            <h4 id="rename-title">Rename project</h4>
+            <h3 id="rename-title">Rename project</h3>
             <p>Focus is already in the field. Escape or a click outside closes this.</p>
             <input aria-label="Project name" value={draft} onChange={(e) => setDraft(e.target.value)} />
             <footer>

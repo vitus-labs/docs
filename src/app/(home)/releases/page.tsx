@@ -6,6 +6,7 @@ export const metadata: Metadata = {
   title: 'Releases',
   description:
     'Every Vitus Labs UI-system release — all 15 packages ship together at one version.',
+  alternates: { canonical: '/releases' },
 }
 
 const GITHUB_RELEASES = 'https://github.com/vitus-labs/ui-system/releases'
@@ -28,7 +29,7 @@ export default async function ReleasesPage() {
   const releases = await getReleases()
 
   return (
-    <main className="mx-auto w-full max-w-3xl px-4 py-16 md:py-24">
+    <div className="mx-auto w-full max-w-3xl px-4 py-16 md:py-24">
       <p className="mb-3 font-mono text-xs uppercase tracking-widest text-fd-muted-foreground">
         Changelog
       </p>
@@ -96,7 +97,7 @@ export default async function ReleasesPage() {
                       </a>
                     )}
                   </div>
-                  <div className="prose prose-sm min-w-0 max-w-none text-fd-foreground/90 [overflow-wrap:anywhere] [&_code]:text-[0.85em] [&_p]:my-1.5 [&_pre]:max-w-full [&_pre]:overflow-x-auto [&_ul]:my-1.5">
+                  <div className="prose prose-sm min-w-0 max-w-none text-fd-foreground/90 [overflow-wrap:anywhere] [&_code]:text-[0.85em] [&_p]:my-1.5 [&_pre]:whitespace-pre-wrap [&_ul]:my-1.5">
                     <Markdown>{dropRelativeLinks(entry.body)}</Markdown>
                   </div>
                 </li>
@@ -105,6 +106,6 @@ export default async function ReleasesPage() {
           </li>
         ))}
       </ol>
-    </main>
+    </div>
   )
 }

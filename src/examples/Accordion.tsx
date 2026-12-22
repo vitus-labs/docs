@@ -28,9 +28,9 @@ const Question = styled('button')`
   font-weight: 500;
   text-align: left;
   cursor: pointer;
-  & span { color: var(--vl-accent); transition: rotate 250ms ease; }
+  & span { color: var(--vl-accent-text); transition: rotate 250ms ease; }
   &[aria-expanded='true'] span { rotate: 45deg; }
-  &:focus-visible { outline: 2px solid var(--vl-accent); outline-offset: 2px; }
+  &:focus-visible { outline: 2px solid var(--vl-accent-text); outline-offset: 2px; }
 `
 
 const Answer = styled('p')`

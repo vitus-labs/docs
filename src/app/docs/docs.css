@@ -24,7 +24,7 @@ html:has(#nd-docs-layout) {
   --color-fd-secondary-foreground: var(--vl-ink-0);
   --color-fd-accent: rgb(10 11 13 / 0.055);
   --color-fd-accent-foreground: var(--vl-ink-0);
-  --color-fd-ring: var(--vl-acid-d);
+  --color-fd-ring: var(--vl-accent-text);
   --color-fd-info: var(--vl-cobalt);
   --color-fd-warning: #c77a12;
   --color-fd-error: #e5401c;
@@ -254,7 +254,7 @@ html.dark #nd-toc a[data-active='true'] {
   font-style: italic;
   font-weight: 400;
   letter-spacing: -0.04em;
-  color: var(--vl-docs-accent);
+  color: var(--vl-accent-text-lg);
 }
 .vl-docs-home-hero .vl-docs-lede {
   font-size: 1.15rem;
@@ -610,7 +610,7 @@ html:not(.dark) #nd-page [role='tab'][data-state='active'] > div:last-child {
 .vl-docs-path-title a span {
   display: inline-block;
   margin-left: 0.3em;
-  color: var(--vl-docs-accent);
+  color: var(--vl-docs-accent-ink);
   transition: transform 0.15s ease;
 }
 .vl-docs-path-title a:hover span {
@@ -653,7 +653,7 @@ html:not(.dark) #nd-page [role='tab'][data-state='active'] > div:last-child {
   transition: transform 0.15s ease, color 0.15s ease;
 }
 .vl-docs-path-links a:hover::after {
-  color: var(--vl-docs-accent);
+  color: var(--vl-docs-accent-ink);
   transform: translateX(3px);
 }
 

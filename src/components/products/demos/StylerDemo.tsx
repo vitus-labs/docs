@@ -131,7 +131,7 @@ export function StylerDemo({ sourceHtml }: { sourceHtml: string }) {
           </div>
           {/* biome-ignore lint/security/noDangerouslySetInnerHtml: build-time Shiki output of our own source string */}
           <div className="vl-shiki" dangerouslySetInnerHTML={{ __html: sourceHtml }} />
-          <pre className="vl-code vl-demo-jsx">
+          <pre className="vl-code vl-demo-jsx" tabIndex={0} role="group" aria-label="JSX for this state">
             <span className="vl-code-line on">
               {'<'}
               <span className="ty">Swatch</span> $radius={'{'}
@@ -151,7 +151,7 @@ export function StylerDemo({ sourceHtml }: { sourceHtml: string }) {
             <span>document.styleSheets</span>
             <span className="live">live</span>
           </div>
-          <pre className="vl-code vl-shell vl-demo-css" aria-label="Inserted CSS rule">
+          <pre className="vl-code vl-shell vl-demo-css" tabIndex={0} role="group" aria-label="Inserted CSS rule">
             {out.css || 'reading the stylesheet…'}
           </pre>
         </Card>

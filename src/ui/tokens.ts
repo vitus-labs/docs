@@ -8,6 +8,8 @@ export const t = {
   muted: 'var(--vl-fg-muted)',
   border: 'var(--vl-border)',
   accent: 'var(--vl-accent)',
+  accentText: 'var(--vl-accent-text)',
+  accentTextLg: 'var(--vl-accent-text-lg)',
   accentHover: 'var(--vl-acid-2)',
   ink: 'var(--vl-ink-0)',
   cobalt: 'var(--vl-cobalt)',

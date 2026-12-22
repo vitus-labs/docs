@@ -56,7 +56,7 @@ export default function ProductsIndex() {
   const total = groups.reduce((n, g) => n + g.entries.length, 0)
 
   return (
-    <main className="vl-landing vl-product vl-product-index">
+    <div className="vl-landing vl-product vl-product-index">
       <section className="vl-product-hero is-index" aria-labelledby="products-title">
         <div className="vl-hero-bg" aria-hidden>
           <div className="aurora" />
@@ -136,6 +136,6 @@ export default function ProductsIndex() {
         </Section>
       ))}
       <Footer />
-    </main>
+    </div>
   )
 }

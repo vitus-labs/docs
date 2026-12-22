@@ -98,7 +98,7 @@ export async function ProductPage({
   const pkgLabel = p.package.join(' · ')
 
   return (
-    <main className="vl-landing vl-product">
+    <div className="vl-landing vl-product">
       {/* ---------- HERO ---------- */}
       <section className="vl-product-hero" aria-labelledby="product-title">
         <div className="vl-hero-bg" aria-hidden>
@@ -391,6 +391,6 @@ export async function ProductPage({
       </Section>
 
       <Footer />
-    </main>
+    </div>
   )
 }

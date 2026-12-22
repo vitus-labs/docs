@@ -31,7 +31,7 @@ const Button = rocketstyle()({ name: 'Button', component: Element })
       ${({ $rocketstyle }) => makeItResponsive({ theme: $rocketstyle, styles, css })};
       &:hover { filter: brightness(1.08); }
       &:active { transform: scale(0.98); }
-      &:focus-visible { outline: 2px solid var(--vl-accent); outline-offset: 2px; }
+      &:focus-visible { outline: 2px solid var(--vl-accent-text); outline-offset: 2px; }
     `,
   )
 
