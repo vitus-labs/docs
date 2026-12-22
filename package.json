@@ -12,6 +12,9 @@
     "start": "next start",
     "postinstall": "fumadocs-mdx"
   },
+  "config": {
+    "toolsVersion": "2.9.1"
+  },
   "dependencies": {
     "@vitus-labs/attrs": "^2.9.2",
     "@vitus-labs/connector-styler": "^2.9.2",

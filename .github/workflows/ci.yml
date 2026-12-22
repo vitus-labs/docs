@@ -42,8 +42,12 @@ jobs:
 
       # Product pages cite source files (`ui-system:` / `tools:` sources); the
       # build verifies each one against these checkouts and fails on drift.
-      - name: Resolve released ui-system version
-        run: echo "UI_VERSION=$(node -p "require('./node_modules/@vitus-labs/core/package.json').version")" >> "$GITHUB_ENV"
+      # Both repos are read at a released version, never at main: otherwise an
+      # unrelated merge there fails this build.
+      - name: Resolve released versions
+        run: |
+          echo "UI_VERSION=$(node -p "require('./node_modules/@vitus-labs/core/package.json').version")" >> "$GITHUB_ENV"
+          echo "TOOLS_VERSION=$(node -p "require('./package.json').config.toolsVersion")" >> "$GITHUB_ENV"
 
       - name: Checkout ui-system at the released tag
         uses: actions/checkout@v7
@@ -52,10 +56,11 @@ jobs:
           ref: v${{ env.UI_VERSION }}
           path: .vl/ui-system
 
-      - name: Checkout tools
+      - name: Checkout tools at the documented tag
         uses: actions/checkout@v7
         with:
           repository: vitus-labs/tools
+          ref: '@vitus-labs/tools-core@${{ env.TOOLS_VERSION }}'
           path: .vl/tools
 
       - name: Build
