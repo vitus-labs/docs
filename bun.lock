@@ -5,17 +5,17 @@
     "": {
       "name": "@vitus-labs/docs",
       "dependencies": {
-        "@vitus-labs/attrs": "^2.9.3",
-        "@vitus-labs/connector-styler": "^2.9.3",
-        "@vitus-labs/coolgrid": "^2.9.3",
-        "@vitus-labs/core": "^2.9.3",
-        "@vitus-labs/elements": "^2.9.3",
-        "@vitus-labs/hooks": "^2.9.3",
-        "@vitus-labs/kinetic": "^2.9.3",
-        "@vitus-labs/kinetic-presets": "^2.9.3",
-        "@vitus-labs/rocketstyle": "^2.9.3",
-        "@vitus-labs/styler": "^2.9.3",
-        "@vitus-labs/unistyle": "^2.9.3",
+        "@vitus-labs/attrs": "^2.10.0",
+        "@vitus-labs/connector-styler": "^2.10.0",
+        "@vitus-labs/coolgrid": "^2.10.0",
+        "@vitus-labs/core": "^2.10.0",
+        "@vitus-labs/elements": "^2.10.0",
+        "@vitus-labs/hooks": "^2.10.0",
+        "@vitus-labs/kinetic": "^2.10.0",
+        "@vitus-labs/kinetic-presets": "^2.10.0",
+        "@vitus-labs/rocketstyle": "^2.10.0",
+        "@vitus-labs/styler": "^2.10.0",
+        "@vitus-labs/unistyle": "^2.10.0",
         "fumadocs-core": "^16.20.6",
         "fumadocs-mdx": "^15.6.6",
         "fumadocs-ui": "^16.20.6",
@@ -398,27 +398,27 @@
 
     "@ungap/structured-clone": ["@ungap/structured-clone@1.4.0", "", {}, "sha512-1mEZtMKPM09vDmQt5y7YvmN2+DFTP7Tg0EWXdic8/C6VRnpb33e4ghisCIE3WZjsE2N8mf+QV1Zqh7ZFYLWInQ=="],
 
-    "@vitus-labs/attrs": ["@vitus-labs/attrs@2.9.3", "", { "peerDependencies": { "@vitus-labs/core": "^2.9.3", "react": ">= 19" } }, "sha512-dGHbbBnIyKjetRYjpeR5FteYgaSQDgIW03P9C3FFJq1NXh9GClh3rf80INvb613Gly9C64AEv6PhyTTf7i+/Vg=="],
+    "@vitus-labs/attrs": ["@vitus-labs/attrs@2.10.0", "", { "peerDependencies": { "@vitus-labs/core": "^2.10.0", "react": ">= 19" } }, "sha512-TLPtR74lw/hldSIThSddH8gpWkJ7pGTBlZx7rtduYsIhN/Pq3U4nlp6Bgc4msiRmIDSgzVEVkBL0GN8Melqb9Q=="],
 
-    "@vitus-labs/connector-styler": ["@vitus-labs/connector-styler@2.9.3", "", { "peerDependencies": { "@vitus-labs/core": "^2.9.3", "@vitus-labs/styler": "^2.9.3", "react": ">= 19" } }, "sha512-CtBleg/60lgdW14we9Zr7uV+iXgezYnHpSik/CLFwHxoHna+713TUq2f7h4BrCyoHCEbP2HwaEHT6HBPdDWYYA=="],
+    "@vitus-labs/connector-styler": ["@vitus-labs/connector-styler@2.10.0", "", { "peerDependencies": { "@vitus-labs/core": "^2.10.0", "@vitus-labs/styler": "^2.10.0", "react": ">= 19" } }, "sha512-vJ3gwm+C0QsEoG1rSrlQn//VNK9PR3dHDQp+noaRYP8ePoWrCEDSTb+oJ/UTJnFlrkSg1c2rGdUrFgTZfSF5tw=="],
 
-    "@vitus-labs/coolgrid": ["@vitus-labs/coolgrid@2.9.3", "", { "peerDependencies": { "@vitus-labs/core": "^2.9.3", "@vitus-labs/unistyle": "^2.9.3", "react": ">= 19", "react-native": ">= 0.76" }, "optionalPeers": ["react-native"] }, "sha512-VbpE9iHe0gcqvE7IKhvJs0hZT5oPlx1RT7/vLIPqq33JNs3+90nnRy80tc/LmFOHxDO//A2aDn7kKY//jhKfMw=="],
+    "@vitus-labs/coolgrid": ["@vitus-labs/coolgrid@2.10.0", "", { "peerDependencies": { "@vitus-labs/core": "^2.10.0", "@vitus-labs/unistyle": "^2.10.0", "react": ">= 19", "react-native": ">= 0.76" }, "optionalPeers": ["react-native"] }, "sha512-daTPoEAURwlNBnCPsXVQ53dAjvggb7K3f5P0QeQ8Mow1plMJuO9vUHUqgrKAkIbIuwMhErBMagzxCP+ulAUe+g=="],
 
-    "@vitus-labs/core": ["@vitus-labs/core@2.9.3", "", { "peerDependencies": { "react": ">= 19" } }, "sha512-Mhvp1XkK6Un0SEnkCj9NfclCjMcirWeFISJiq1QVegIxTCQu2sdchzzpYKwWPRr1k0TjlYCeJ5vsLUa/8QgGCQ=="],
+    "@vitus-labs/core": ["@vitus-labs/core@2.10.0", "", { "peerDependencies": { "react": ">= 19" } }, "sha512-0i37OZNt/A9fFLqdBAo2WIgo9E0nDZsLKEjTGxoC5SAQ9OofzQJL4gGbkXgdj9DhC0sAeoQUPFPC67BgZpjBHA=="],
 
-    "@vitus-labs/elements": ["@vitus-labs/elements@2.9.3", "", { "peerDependencies": { "@vitus-labs/core": "^2.9.3", "@vitus-labs/unistyle": "^2.9.3", "react": ">= 19", "react-dom": ">= 19" }, "optionalPeers": ["react-dom"] }, "sha512-NmiCNgg8ItynHjRr4ZA/imzccsbqAoW/IDmkEoQKiZ4ZF3ca+sBRtn7giG1NW7mLVYIloDELiyhocXzdaa5WEg=="],
+    "@vitus-labs/elements": ["@vitus-labs/elements@2.10.0", "", { "peerDependencies": { "@vitus-labs/core": "^2.10.0", "@vitus-labs/unistyle": "^2.10.0", "react": ">= 19", "react-dom": ">= 19" }, "optionalPeers": ["react-dom"] }, "sha512-qadsdyX+KJYeiHe4p2Lly2H+rs9jQ1waGcFuw/CGz1MIG7DD8zNuzWPz4fxpU0b5ykMSzOkoHBjOrY+F0dTBIg=="],
 
-    "@vitus-labs/hooks": ["@vitus-labs/hooks@2.9.3", "", { "peerDependencies": { "@vitus-labs/core": "^2.9.3", "react": ">= 19", "react-native": ">= 0.76" }, "optionalPeers": ["react-native"] }, "sha512-NOW7FrRPlweTTsURFj/KTIVIfOuubeaQxJ1JbGzz7dECjyOCaJAO2FhraB42qZtNP28o0qhTsicXaX1lvbwM8g=="],
+    "@vitus-labs/hooks": ["@vitus-labs/hooks@2.10.0", "", { "peerDependencies": { "@vitus-labs/core": "^2.10.0", "react": ">= 19", "react-native": ">= 0.76" }, "optionalPeers": ["react-native"] }, "sha512-gApM1oStj03b2JhizkA/knYEjkDdnfEkHmsRrxIRuk2owiOsqnbaNXibxbM+o4Dol57A2+pPIWwkDbo1hmVOVg=="],
 
-    "@vitus-labs/kinetic": ["@vitus-labs/kinetic@2.9.3", "", { "peerDependencies": { "@vitus-labs/hooks": "^2.9.3", "react": ">= 19", "react-native": ">= 0.76" }, "optionalPeers": ["react-native"] }, "sha512-JgLy12FEOPiy9NAPFOeygifWOgzqyMj1uJVwU2qivo9Wjp7S0c9P9AzP6y7UrKs8elZO3/8023i3BePvIfArwA=="],
+    "@vitus-labs/kinetic": ["@vitus-labs/kinetic@2.10.0", "", { "peerDependencies": { "@vitus-labs/hooks": "^2.10.0", "react": ">= 19", "react-native": ">= 0.76" }, "optionalPeers": ["react-native"] }, "sha512-RqJY8nLm2o8bqEKl5f3Cj8TQ2eRq0O81cqHZTT6Jgr9sw0dLUt5V/AgWZplbPYCQxtdhgtTCGxHpc6N+ZK1dqQ=="],
 
-    "@vitus-labs/kinetic-presets": ["@vitus-labs/kinetic-presets@2.9.3", "", { "peerDependencies": { "react": ">= 19" } }, "sha512-uCyLFeHbBcPPWWjXQpq9/cR5cBxMaFQkY1htyo2q1Oi0i5N1bZxeGVKzxFkvXj3GmmWMUcB/v4+3gCcCIPo4pg=="],
+    "@vitus-labs/kinetic-presets": ["@vitus-labs/kinetic-presets@2.10.0", "", { "peerDependencies": { "react": ">= 19" } }, "sha512-Wvn204/DAMA8gBp7FNDRUX+JHK95340dB52CPKekOWqeA2HCusXvgyqsU7PmiR/m7g8Lehq00OKiU2IoowsjpQ=="],
 
-    "@vitus-labs/rocketstyle": ["@vitus-labs/rocketstyle@2.9.3", "", { "peerDependencies": { "@vitus-labs/core": "^2.9.3", "react": ">= 19" } }, "sha512-4O/C0qpWZeQXTtePJLr+fsmlJ9qLz/fQutRMJr8JRbIV1AFEqGcXkWOO0ihvuqIDHhgD4xIoqo6RtnTLjeDiOA=="],
+    "@vitus-labs/rocketstyle": ["@vitus-labs/rocketstyle@2.10.0", "", { "peerDependencies": { "@vitus-labs/core": "^2.10.0", "react": ">= 19" } }, "sha512-Kyg9q0H82wqNTOXAs2vlpXeBAt4MDKWZOMUCn44daLg4EYmEmot2ORzdLJxPvIkUU6S/nnahRTH7F5Alz704zw=="],
 
-    "@vitus-labs/styler": ["@vitus-labs/styler@2.9.3", "", { "peerDependencies": { "@vitus-labs/core": "^2.9.3", "react": ">= 19" } }, "sha512-obnHMF9L2Or9WJIul7UMSls8iww3fiXmV7A+N1l/f9DXN5SyR4ea8BQJR3O0ZuyXfFjydmJAygfMd7Lw/3EzfA=="],
+    "@vitus-labs/styler": ["@vitus-labs/styler@2.10.0", "", { "peerDependencies": { "@vitus-labs/core": "^2.10.0", "react": ">= 19" } }, "sha512-ILqBACs92Uw3xj5BHUW1QpSGWvoWIXGrMZw3Y2oI2JZConhV5rRbZzPfg/E1dyHAzs828kL43hPgkjrvrYJsxg=="],
 
-    "@vitus-labs/unistyle": ["@vitus-labs/unistyle@2.9.3", "", { "peerDependencies": { "@vitus-labs/core": "^2.9.3", "react": ">= 19" } }, "sha512-8rc6VE8Iv2DGaxWQc4tZxoCGqnys6QM+1wWHGyDG3cxqGnlQzHlotMQ4Zi4g1B6ZYcdy1mYHEqorHW7Cf7astw=="],
+    "@vitus-labs/unistyle": ["@vitus-labs/unistyle@2.10.0", "", { "peerDependencies": { "@vitus-labs/core": "^2.10.0", "react": ">= 19" } }, "sha512-/6CiCyQzKWjprFG6GOyrgnb4mobjBhghvYHxJl5xFSNLTm1u1FLhvF1fm2DqKEnyvXjyB8ONyRhtVC4ay6jmOA=="],
 
     "acorn": ["acorn@8.19.2", "", { "bin": { "acorn": "bin/acorn" } }, "sha512-UlXz1bm+5jr58+6wbIbp2doUeFW8j+aQzLQjdP5o3jymYJ4GzQcYgqEKrMXG+4GSaQ3UB6pF6TmtxQwLmLq6gA=="],
 
