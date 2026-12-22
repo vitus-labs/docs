@@ -158,11 +158,11 @@ type DimensionCallbackParam<Theme, CSSTheme> =
 Extracts the final component props from dimensions. When `useBooleans` is true, includes boolean shorthand props alongside the dimension prop names:
 
 ```tsx
-// With useBooleans=true:
-// props = { state?: 'primary' | 'danger', primary?: boolean, danger?: boolean }
+// useBooleans: true
+type Props = { state?: 'primary' | 'danger'; primary?: boolean; danger?: boolean }
 
-// With useBooleans=false:
-// props = { state?: 'primary' | 'danger' }
+// useBooleans: false
+type Props = { state?: 'primary' | 'danger' }
 ```
 
 ### ExtractDimensions
@@ -170,8 +170,8 @@ Extracts the final component props from dimensions. When `useBooleans` is true, 
 Extracts dimension prop names and their available options. Used for the `$$rocketstyle` introspection property:
 
 ```tsx
-// If dimensions have states: { primary: {...}, danger: {...} }
-// $$rocketstyle = { state: { primary: true, danger: true } }
+// with .states({ primary: { … }, danger: { … } })
+type $$rocketstyle = { state: { primary: true; danger: true } }
 ```
 
 ## Theme & Style Types

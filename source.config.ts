@@ -9,6 +9,7 @@ import {
   createFileSystemGeneratorCache,
 } from 'fumadocs-typescript'
 import * as path from 'node:path'
+import { cssInCalls, cssInJs, cssTopLevel, tree } from './src/components/docs/grammars'
 import { vitusDark, vitusLight } from './src/components/docs/shiki-themes'
 import { TOPIC_IDS } from './src/lib/topics'
 
@@ -84,15 +85,31 @@ function remarkLiveCodeIndent() {
   }
 }
 
+/** A code block without a language has no colours, and nobody notices. */
+function remarkCodeLanguage() {
+  return (tree: Node, file: { path?: string }) => {
+    const visit = (node: Node & { lang?: string | null; value?: string }) => {
+      if (node.type === 'code' && !node.lang)
+        throw new Error(
+          `${file.path}: a code block has no language: "${node.value?.split('\n')[0]}". Use \`tree\` for file trees and diagrams, \`text\` for plain text.`,
+        )
+      node.children?.forEach(visit)
+    }
+    visit(tree)
+  }
+}
+
 export default defineConfig({
   // page.data.lastModified from git history (CI checkouts must not be shallow)
   plugins: [lastModified()],
   mdxOptions: {
-    remarkPlugins: [remarkLiveCodeIndent, remarkInstall, [remarkAutoTypeTable, { generator }]],
+    remarkPlugins: [remarkCodeLanguage, remarkLiveCodeIndent, remarkInstall, [remarkAutoTypeTable, { generator }]],
     // Brand syntax colors (acid / amber / cobalt) instead of GitHub's.
     rehypeCodeOptions: {
       themes: { light: vitusLight, dark: vitusDark },
       defaultColor: false,
+      // Our grammars go into these, so all of them load first.
+      langs: ['tsx', 'ts', 'jsx', 'js', 'css', cssInJs, cssInCalls, cssTopLevel, tree],
     },
   },
 })

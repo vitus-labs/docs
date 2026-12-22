@@ -228,11 +228,11 @@ const Override = Base.compose({ wrapper: withSpanWrapper })
 
 HOC functions are collected in declaration order and **reversed** before composition, so the **last-declared** HOC becomes the outermost user wrapper:
 
-```
-// Declaration: { a: hocA, b: hocB, c: hocC }
-// Application: attrsHoc(hocC(hocB(hocA(EnhancedComponent))))
-// Outermost user wrapper: hocC (renders first)
-// Innermost wrapper:      hocA (renders last, closest to component)
+```tsx
+.compose({ a: hocA, b: hocB, c: hocC })
+
+// hocC is the outermost and renders first, hocA is closest to the component
+attrsHoc(hocC(hocB(hocA(EnhancedComponent))))
 ```
 
 The built-in `attrsHoc` (resolves attrs/priorityAttrs) is always outermost — it runs before any user-composed HOCs.

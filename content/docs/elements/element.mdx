@@ -220,14 +220,7 @@ An internal ref is used for `equalBeforeAfter` measurement. It is merged with yo
 
 These props are consumed by Element and **not** forwarded to the DOM:
 
-```
-innerRef, ref, tag, block, label, content, children, beforeContent,
-afterContent, equalBeforeAfter, equalCols, gap, direction, alignX, alignY,
-css, contentCss, beforeContentCss, afterContentCss, contentDirection,
-contentAlignX, contentAlignY, beforeContentDirection, beforeContentAlignX,
-beforeContentAlignY, afterContentDirection, afterContentAlignX,
-afterContentAlignY
-```
+`innerRef`, `ref`, `tag`, `block`, `label`, `content`, `children`, `beforeContent`, `afterContent`, `equalBeforeAfter`, `equalCols`, `gap`, `direction`, `alignX`, `alignY`, `css`, `contentCss`, `beforeContentCss`, `afterContentCss`, `contentDirection`, `contentAlignX`, `contentAlignY`, `beforeContentDirection`, `beforeContentAlignX`, `beforeContentAlignY`, `afterContentDirection`, `afterContentAlignX`, `afterContentAlignY`.
 
 All other props (onClick, className, style, aria-*, data-*, `dangerouslySetInnerHTML`, etc.) are forwarded to the root DOM element. Element is wrapped in `memo()`, so it skips re-rendering when its props are referentially equal.
 

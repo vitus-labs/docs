@@ -1,4 +1,5 @@
 import { getHighlighter } from 'fumadocs-core/highlight'
+import { cssInCalls, cssInJs, cssTopLevel } from '../docs/grammars'
 
 // Build-time syntax highlighting for product pages (server only — nothing
 // here reaches the browser). Shiki comes from fumadocs-core, which already
@@ -44,12 +45,20 @@ const VL_THEME = {
       settings: { foreground: v('str') },
     },
     {
-      // `${…}` inside template strings reads as code, not string
-      scope: ['meta.template.expression', 'variable.other', 'variable.parameter'],
+      // `${…}` and CSS inside template strings read as code, not string
+      scope: ['meta.template.expression', 'meta.embedded.css-in-js', 'variable.other', 'variable.parameter'],
       settings: { foreground: v('fg') },
     },
     {
-      scope: ['constant.numeric', 'constant.language', 'constant.character', 'keyword.other.unit'],
+      scope: [
+        'constant.numeric',
+        'constant.language',
+        'constant.character',
+        'constant.other',
+        'support.constant',
+        'keyword.other.unit',
+        'punctuation.definition.constant',
+      ],
       settings: { foreground: v('num') },
     },
     {
@@ -91,7 +100,10 @@ export type Lang = (typeof LANGS)[number]
 
 let hl: ReturnType<typeof getHighlighter> | null = null
 const highlighter = () => {
-  hl ??= getHighlighter('oniguruma', { langs: [...LANGS], themes: [VL_THEME as never] })
+  hl ??= getHighlighter('oniguruma', {
+    langs: [...LANGS, 'jsx', 'js', cssInJs, cssInCalls, cssTopLevel],
+    themes: [VL_THEME as never],
+  })
   return hl
 }
 

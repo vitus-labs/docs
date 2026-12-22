@@ -294,7 +294,7 @@ Individual components can also be inversed via `.config({ inversed: true })`.
 
 Rocketstyle uses multi-tier `WeakMap` caching to prevent unnecessary theme recalculation:
 
-```
+```tree
 ThemeManager (per component definition — shared by all its instances)
 ├── baseTheme:           WeakMap<themeObj, resolvedBase>
 ├── dimensionsThemes:    WeakMap<themeObj, resolvedDimensions>
@@ -323,9 +323,14 @@ When the context theme reference changes (new object), all caches miss and recom
 The final `$rocketstyle` computation is memoized on a **content-stable rocketstate**. A ref keeps the previous rocketstate object whenever the new one is shallow-equal to it (array values, from multi dimensions, are compared element by element):
 
 ```tsx
-// render 1: rocketstate = { state: 'primary', size: 'lg' }  → stored in ref
-// render 2: rocketstate = { state: 'primary', size: 'lg' }  → shallow-equal, ref identity kept
-//           useMemo(getTheme, [stableRocketstate, ...]) → cache hit
+// render 1: stored in the ref
+rocketstate = { state: 'primary', size: 'lg' }
+
+// render 2: a new object with the same values, so the ref keeps the old one
+rocketstate = { state: 'primary', size: 'lg' }
+
+// the same object again, so this is a cache hit
+useMemo(getTheme, [stableRocketstate])
 ```
 
 This avoids re-running `getTheme()` when dimension selections haven't changed, even though `rocketstate` is a fresh object each render.

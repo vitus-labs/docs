@@ -276,9 +276,7 @@ Setting `external` replaces the default `['react/jsx-runtime']`, so include it a
 
 Enabled by default. Each JS build writes an interactive HTML report from [rollup-plugin-visualizer](https://github.com/btd/rollup-plugin-visualizer) next to its output, in `visualise.outputDir`:
 
-```
-lib/analysis/index.js.html
-```
+`lib/analysis/index.js.html`
 
 `template` defaults to `'network'` and accepts any rollup-plugin-visualizer template (e.g. `'treemap'`, `'sunburst'`). Set `visualise: false` to turn it off.
 
@@ -380,7 +378,7 @@ Each entry in the `entries` array supports:
 
 Builds run sequentially. A typical library with ESM + CJS + types logs something like:
 
-```
+```text
  rolldown  @scope/my-lib v1.0.0
 
 Cleaning lib/

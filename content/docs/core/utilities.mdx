@@ -534,26 +534,20 @@ hoistNonReactStatics<T, S>(
 **What gets skipped (never hoisted):**
 
 React-specific statics:
-```
-childContextTypes, contextType, contextTypes, defaultProps, displayName,
-getDefaultProps, getDerivedStateFromError, getDerivedStateFromProps,
-mixins, propTypes, type
-```
+
+`childContextTypes`, `contextType`, `contextTypes`, `defaultProps`, `displayName`, `getDefaultProps`, `getDerivedStateFromError`, `getDerivedStateFromProps`, `mixins`, `propTypes`, `type`.
 
 JavaScript built-ins:
-```
-name, length, prototype, caller, callee, arguments, arity
-```
+
+`name`, `length`, `prototype`, `caller`, `callee`, `arguments`, `arity`.
 
 For `forwardRef` components, additional skips:
-```
-$$typeof, render, defaultProps, displayName, propTypes
-```
+
+`$$typeof`, `render`, `defaultProps`, `displayName`, `propTypes`.
 
 For `memo` components, additional skips:
-```
-$$typeof, compare, defaultProps, displayName, propTypes, type
-```
+
+`$$typeof`, `compare`, `defaultProps`, `displayName`, `propTypes`, `type`.
 
 **Component type detection:**
 - Detects `forwardRef` via `Symbol.for('react.forward_ref')`

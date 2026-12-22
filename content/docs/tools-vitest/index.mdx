@@ -68,7 +68,7 @@ interface CoverageThresholds {
 
 ### Test Discovery
 
-```
+```ts
 include: ['src/**/*.test.ts', 'src/**/*.test.tsx']
 exclude: [...vitest defaults, 'lib/**']
 ```
@@ -77,7 +77,7 @@ Test files must live under `src/` and match `*.test.ts` or `*.test.tsx`. The `li
 
 ### Coverage
 
-```
+```ts
 provider: 'v8'
 include: ['src/**/*.ts', 'src/**/*.tsx']
 exclude: ['src/**/*.test.ts', 'src/**/*.test.tsx', 'src/**/index.ts', 'src/bin/**']

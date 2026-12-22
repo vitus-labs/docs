@@ -194,29 +194,33 @@ const Component = rocketstyle({
 
 ## Dimension Resolution Flow
 
-```
-1. Read dimension props from component usage
+1. Read the dimension props from how the component is used:
+
+   ```tsx
    <Button state="primary" size="lg" />
+   ```
 
-2. Match against defined dimension values
-   states.primary → { backgroundColor: 'blue', color: 'white' }
-   sizes.lg → { fontSize: '16px', padding: '12px 24px' }
+2. Match them against the defined dimension values:
 
-3. Merge base theme + dimension themes (in dimension order)
-   baseTheme: { fontFamily: 'sans-serif', borderRadius: '4px' }
-   + states.primary
-   + sizes.lg
+   ```ts
+   states.primary // { backgroundColor: 'blue', color: 'white' }
+   sizes.lg // { fontSize: '16px', padding: '12px 24px' }
+   ```
 
-4. Result → $rocketstyle
-   {
+3. Merge the base theme (here `{ fontFamily: 'sans-serif', borderRadius: '4px' }`) with the dimension themes, in dimension order: `states.primary`, then `sizes.lg`.
+
+4. The result is `$rocketstyle`:
+
+   ```ts
+   const $rocketstyle = {
      fontFamily: 'sans-serif',
      borderRadius: '4px',
      backgroundColor: 'blue',
      color: 'white',
      fontSize: '16px',
-     padding: '12px 24px'
+     padding: '12px 24px',
    }
-```
+   ```
 
 Later dimension values override earlier ones. Within multi-select dimensions, values are merged in array order.
 
