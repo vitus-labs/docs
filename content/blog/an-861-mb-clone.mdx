@@ -1,0 +1,83 @@
+---
+title: Our clone was 861 MB, and 99% of it was zip files
+accent: 99% of it was zip files
+description: CI jobs hung for 15 minutes before they did any work. The repository had swallowed a package cache. One line of YAML brought it down to 2.7 MB.
+date: 2026-12-23
+topic: story
+mark: tools-atlas
+figure: '861 MB'
+order: 64
+cta: { label: See our tools, href: /products }
+---
+
+In August 2026 our CI got stuck. One job had been running for 34 minutes. Another one needed 15 minutes for a task that takes seconds. They weren't doing anything wrong. They were still downloading the repository.
+
+The code in it is a few megabytes. The clone was 861 MB.
+
+## Who ate the disk?
+
+Git can tell you. This lists the largest files in the whole history, including those you deleted long ago:
+
+```bash
+git rev-list --objects --all |
+  git cat-file --batch-check='%(objecttype) %(objectsize:disk) %(rest)' |
+  sort -k2 -n -r | head -20
+```
+
+At the top of ours were zip files of 40 MB each, from a folder called `.yarn/cache`.
+
+Yarn can keep your dependencies as zip files inside the repository, so that a fresh checkout works without installing anything. It's a real feature with real fans. We used it from July 2023 until we moved to Bun in February 2026.
+
+What we hadn't thought about is the price of an update. A new version of a package is a new zip, and the old one stays in the history. After two and a half years there were 3,443 of them. We deleted the folder, the project looked clean, and every clone still carried all of it.
+
+## Don't download what you don't open
+
+Some jobs need the history: to compare a branch with main, or to write a changelog. Hardly any job needs the *contents* of old files. Git can leave those out and fetch one only when somebody opens it:
+
+```yaml
+- uses: actions/checkout@v7
+  with:
+    fetch-depth: 0
+    filter: blob:none
+```
+
+| Clone | Size | Time |
+| --- | --- | --- |
+| Everything | 861 MB | more than 15 minutes |
+| With `blob:none` | 2.7 MB | 5 seconds |
+
+If a job doesn't need the history at all, leave out both lines. You get one commit by default, and that is faster still.
+
+It works on your computer, too:
+
+```bash
+git clone --filter=blob:none https://github.com/vitus-labs/ui-system
+```
+
+The catch: `git blame` or a checkout of an old version now has to download what's missing, so you need a connection for those.
+
+## Give every job a limit
+
+The slow download was one half of the problem. The other half was that nothing stopped it. A job on GitHub may run for six hours unless you say otherwise.
+
+```yaml
+jobs:
+  test:
+    timeout-minutes: 20
+```
+
+We added this to all 13 jobs. A stuck job now fails after 20 minutes and says why, and somebody looks at it on the same day.
+
+## Why not clean the history?
+
+You can remove old files from Git for good. But every commit after the first removed file gets a new id. Links in changelogs stop working, forks no longer fit, and everybody has to clone again. For a public repository that is a lot of broken things to win back some space that nobody has to download anymore.
+
+So the zips are still there. We just stopped carrying them around.
+
+## Check yours
+
+```bash
+git count-objects -vH
+```
+
+If `size-pack` is much larger than your code, run the first command in this post. It takes less than a minute, and what it finds is usually a surprise: a video, a build folder, a database somebody committed in a hurry.

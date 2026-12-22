@@ -1,0 +1,72 @@
+---
+title: We replaced our CSS engine and kept our components
+accent: kept our components
+description: Our components ran on styled-components for six years. A small change from 2021 is why moving to our own engine changed only ten files around it.
+date: 2026-12-23
+topic: story
+mark: connectors
+figure: 'css → css'
+order: 60
+cta: { label: Choose an engine, href: /docs/connectors }
+---
+
+Every React UI library sits on something that turns styles into CSS. Ours sat on styled-components from the first commit in 2019. Usually a choice like that is permanent, because the import is in every file.
+
+In February 2026 we moved to an engine we wrote ourselves. In the packages that draw things, ten source files changed.
+
+## One door
+
+By early 2021, most of our components didn't import styled-components. They asked our own core package for it:
+
+```ts nocheck title="coolgrid/src/Row/styled.ts, 2021"
+export default config.styled(config.component)`
+  /* … */
+`
+```
+
+Only `core` knew which library was behind `config.styled`. It wasn't a grand plan. It meant one place to change when a version changed.
+
+## A handle on the door
+
+In April 2021 that one place got a function:
+
+```ts nocheck
+init({ styled, css, context, component: 'div', textComponent: 'span' })
+```
+
+You pass the engine in, and the components use whatever they were given. Four months later we made styled-components the default again, so an app could skip the call. And there the option sat for almost five years.
+
+## Walking through it
+
+Our engine, [Styler](/docs/styler), appeared on npm as an alpha on 10 February 2026. The pull request was merged six days later with 136 files: the engine, connectors for three engines, tests and examples.
+
+Now look only at the packages that use CSS: elements, coolgrid, unistyle and Rocketstyle. Without their tests, ten source files changed, with 57 new lines and 20 removed. In half of them, the whole change was one type annotation less.
+
+## What wasn't free
+
+The commit list of that pull request includes, in this order: "fix ssr", "fix ci", "fix tests", "fix tests", "fix". And it took 30 pre-releases, from February to the end of April, before we called it 2.0.
+
+One problem was built into the idea itself. Components are defined when a file loads. The engine is chosen when your app starts. What if the file loads first?
+
+So `config.styled` doesn't need an engine right away. When there isn't one yet, it returns a component that waits, and creates the real one the first time it renders. The core package grew more in that change than all the others together.
+
+## Should you write your own engine?
+
+Almost certainly not. For an app, take one that exists. We build a component library, we wanted [fewer kilobytes and faster pages](/blog/css-in-js-or-tailwind), and React 19 places style tags by itself, which took a lot of work off our hands.
+
+And because of that handle, it isn't your problem either way. The same components still run on [styled-components and Emotion](/blog/one-component-three-engines), with an example app for each in the repository.
+
+## Take the door, leave the engine
+
+This works for anything you might replace one day: dates, icons, analytics, requests.
+
+```ts title="src/lib/date.ts"
+// The only file that knows how we format dates.
+const long = new Intl.DateTimeFormat('en-GB', { dateStyle: 'long' })
+
+export const formatDate = (date: Date) => long.format(date)
+```
+
+One file imports the library. Everything else imports the file. It costs a minute on the day you add it, and you don't have to know why you will need it.
+
+To see how you're doing, search your project for the name of your biggest dependency. The number of results is roughly the price of changing your mind.

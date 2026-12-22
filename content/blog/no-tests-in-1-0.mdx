@@ -1,0 +1,63 @@
+---
+title: Our 1.0 had no tests. This is what we did about it
+accent: had no tests
+description: We released 1.0 without a single test file. Before we replaced the CSS engine we wrote 61 of them. Where we started, and what we tested first.
+date: 2026-12-23
+topic: story
+mark: tools-vitest
+figure: '0 → 3,300'
+order: 62
+cta: { label: Test your components, href: /docs/tools-vitest }
+---
+
+We tagged version 1.0 in October 2023. If you look at the repository on that day and count the test files, you get zero.
+
+There had been a few once. The first commit in 2019 had tests for the grid and for `Element`. On 1 July 2021 we set up CI on GitHub, and the same change removed them. The commit is called "Implement GitHub CI". We know how that sounds.
+
+## How do you ship like that?
+
+More easily than you would think. TypeScript catches the wrong prop. Storybook shows the component. You change something small, you look at it, it looks right, you release.
+
+It works for small changes, and that's the trap. You don't notice what you can no longer do, because you stop suggesting it. Nobody says "let's replace the engine" when the honest reply is "and how would we know what broke?"
+
+## 61 files in one change
+
+On 9 February 2026 the tests came, together with a new toolchain. The first alpha of our own CSS engine was on npm one day later, and it was merged within a week. We wouldn't want to do it in any other order.
+
+This is where the 61 files went:
+
+| Package | Test files |
+| --- | --- |
+| unistyle | 18 |
+| elements, rocketstyle | 10 each |
+| core | 7 |
+| rocketstories | 6 |
+| coolgrid | 5 |
+| attrs | 3 |
+| hooks | 2 |
+
+Most of them are for Unistyle, the package that turns props into CSS. It wasn't the most broken one. It was the best deal: plain functions, a value in and a string out, no browser needed. And it was the part a new engine would lean on the most.
+
+## Describe first, judge later
+
+When code has no tests, don't start with what it *should* do. Write down what it does.
+
+```ts nocheck
+import { expect, it } from 'vitest'
+import { stripUnit } from '../stripUnit'
+
+it('keeps what has no unit', () => {
+  expect(stripUnit('auto')).toBe('auto')
+})
+```
+
+Maybe the answer looks odd. Write it down anyway. Somebody's page depends on it, and today you're not fixing it, you're making sure that nobody changes it by accident. Fix it next week, in a change that says so.
+
+## If your project is at zero
+
+1. **Pick what you're afraid to change.** Not the easiest file, and not the whole project.
+2. **Test it from outside.** Props in, HTML out. Tests that know the inside break exactly when you need them.
+3. **Run them in CI in the same pull request.** Tests that run only on your laptop are a hobby.
+4. **Then make the change you were afraid of.** This is the reward, so don't put it off.
+
+Today it's more than 3,300 tests, and all of them run in around 15 seconds. The number matters less than the seconds. Tests get run when they're faster than your doubts.

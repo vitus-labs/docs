@@ -1,0 +1,96 @@
+---
+title: Comparing two objects that contain themselves
+accent: contain themselves
+description: A deep comparison walks down until it finds a difference. Give it an object that points back to itself and it never stops. Our fix took two tries.
+date: 2026-12-23
+topic: engineering
+mark: core
+figure: 'a.next = a'
+order: 56
+cta: { label: See what core does, href: /docs/core }
+---
+
+Almost everybody has written this function once. Two values are equal if they are the same, or if everything in them is equal:
+
+```ts title="first.ts"
+type Obj = Record<string, unknown>
+
+export const isEqual = (a: unknown, b: unknown): boolean => {
+  if (Object.is(a, b)) return true
+  if (typeof a !== 'object' || typeof b !== 'object' || !a || !b) return false
+  const keys = Object.keys(a)
+  if (keys.length !== Object.keys(b).length) return false
+  return keys.every((key) => isEqual((a as Obj)[key], (b as Obj)[key]))
+}
+```
+
+We had one like that. We use it to see whether the props of a component really changed, or only got a new object with the same content. It worked until somebody passed an object that contains itself.
+
+## Who does that?
+
+You do, probably. A tree where every node knows its `parent` is a circle: down to the child, up to the parent, down to the child. React's own objects have such links, too.
+
+The function above walks around that circle until the stack is full. The page doesn't slow down. It crashes, with `Maximum call stack size exceeded` and no hint which prop it was.
+
+## The first fix
+
+Remember what you're already comparing. If you meet the same pair again, you have come full circle without finding a difference, so call it equal.
+
+```ts nocheck
+const seen = new WeakMap() // a → the b we compared it with
+
+if (seen.get(a) === b) return true
+seen.set(a, b)
+```
+
+This looks finished. It handles an object that points to itself, compared with another one like it. We had tests for that, and they passed.
+
+Now take one circle of length one, and another of length two:
+
+```ts nocheck
+const a = {}
+a.next = a
+
+const b1 = {}, b2 = {}
+b1.next = b2
+b2.next = b1
+
+isEqual(a, b1)
+```
+
+The walk goes `a` with `b1`, then `a` with `b2`, then `a` with `b1` again. But the memory has one slot for `a`, and `b2` has just overwritten `b1`. So every step looks new, and we're back at a full stack.
+
+## The second fix
+
+Remember *all* the partners, not only the last one:
+
+```ts title="second.ts"
+type Seen = WeakMap<object, WeakSet<object>>
+
+export const isEqual = (a: unknown, b: unknown, seen: Seen = new WeakMap()): boolean => {
+  if (Object.is(a, b)) return true
+  if (typeof a !== 'object' || typeof b !== 'object' || !a || !b) return false
+
+  const partners = seen.get(a) ?? new WeakSet()
+  if (partners.has(b)) return true
+  seen.set(a, partners.add(b))
+
+  const keys = Object.keys(a)
+  if (keys.length !== Object.keys(b).length) return false
+  return keys.every((key) => isEqual((a as Record<string, unknown>)[key], (b as Record<string, unknown>)[key], seen))
+}
+```
+
+There's only a limited number of pairs, and no pair is visited twice. So it always ends.
+
+## Is the answer even right?
+
+It says that those two circles are equal, and one has two objects where the other has one. Is that a bug?
+
+Try to tell them apart from outside. Follow `next` as often as you like. You see the same thing in both, forever. For the question we ask, "would this component render something different?", equal is the right answer. If you need to know that the objects are linked in exactly the same way, you need a different function.
+
+## What we took from it
+
+The first fix came with a test for the bug we knew. The second came from asking what the fix itself can't do. When you write something that remembers, ask what happens when it has to remember two things.
+
+And the version you copy from here is for learning. Ours also has to deal with arrays, dates, maps and objects without a prototype. [It's one file](https://github.com/vitus-labs/ui-system/blob/main/packages/core/src/isEqual.ts), and this story is a comment in it.

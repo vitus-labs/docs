@@ -1,0 +1,65 @@
+---
+title: "React Native: what we did differently the second time"
+accent: the second time
+description: Our first commit had a React Native package. We deleted it six years later, and a month after that we had real support. One question made the difference.
+date: 2026-12-23
+topic: story
+mark: elements
+figure: '2 → 1'
+order: 61
+cta: { label: Set up React Native, href: /docs/connectors/native }
+---
+
+React Native was there from our first commit in November 2019, in a package called `native-primitives`. It had seven source files, with its own `Element` and its own `Text`.
+
+It was a nice little thing. In React Native, text outside of a `Text` component is an error. This `Element` knew that and wrapped your strings for you. Give it `onPress`, and it became touchable.
+
+## What happened to it
+
+Here is every change to its source code between 2019 and 2026:
+
+| Date | Change |
+| --- | --- |
+| November 2019 | Added, then a cleanup on the same day |
+| April 2020 | Converted to TypeScript |
+| February 2026 | Deleted |
+
+Between the second line and the third, its version number went up with all the others. The code inside stayed the same for almost six years.
+
+Nothing in the history says that anybody decided to stop. It was simply a second library. The web `Element` has slots, alignment and responsive values. Every one of those would have had to be written again for the native one, by someone who remembered that it exists.
+
+## The second time
+
+Four weeks after we deleted it, React Native was back. This time we didn't ask "what should a native `Element` look like?" We asked: **what does our `Element` need from the platform?**
+
+It turned out to be three things.
+
+1. **A box.** `div` on the web, `View` on a phone.
+2. **A text.** `span`, or `Text`.
+3. **Something that turns CSS into styles.** A style tag, or a style object.
+
+The first two were already settings, [since 2021](/blog/swapping-the-css-engine). The third is what we call a connector, and we had just built three of them. So React Native became the fourth:
+
+```tsx nocheck
+import { init } from '@vitus-labs/core'
+import * as connector from '@vitus-labs/connector-native'
+import { Text, View } from 'react-native'
+
+init({ ...connector, component: View, textComponent: Text })
+```
+
+There's one `Element` now. When it learns something, both platforms do.
+
+## Where the platforms really differ
+
+Some code can't be shared, and pretending otherwise makes it worse. For that we use a file next to the original, with `.native` in its name. The bundler picks the right one.
+
+Of about 270 source files, 21 are like that. Eleven of them are in Kinetic, because a phone has no CSS transitions. Three are in the grid, where a column has to measure its row because there is no `calc()`.
+
+And some things stay on the web. The [overlay](/docs/elements/overlay) and 15 of our 36 hooks need a browser, so the native version doesn't export them.
+
+## The lesson
+
+A port is a copy, and copies fall behind. It doesn't happen because people are careless. It happens because nothing breaks when they forget.
+
+A platform as a setting can't be forgotten in the same way. If you're about to copy a component to change what's underneath, first try to write down what it needs from below. If the list is short, pass it in.

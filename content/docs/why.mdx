@@ -69,7 +69,16 @@ One page of 1,000 elements from 40 styled components, rendered on the server:
 | styled-components | 1.69 ms | 48 KB |
 | Emotion (default setup) | 1.96 ms | 377 KB |
 
-In the browser it's a **tie** for ordinary mounts and updates, because React does nearly all of the work there. Don't expect a faster client from switching engines. The one exception is mounting many different styled components for the first time, where styler and Emotion are about 3× faster than styled-components.
+In the browser, the same page (Chromium, JavaScript time only):
+
+| Library | First mount | Update |
+|---|---|---|
+| React, no styles | 0.44 ms | 0.21 ms |
+| **@vitus-labs/styler** | **0.62 ms** | **0.29 ms** |
+| styled-components | 1.13 ms | 0.51 ms |
+| Emotion | 1.56 ms | 1.06 ms |
+
+That is fractions of a millisecond for 1,000 elements. It adds up on a server; a visitor won't notice it. If your app feels slow, the reason is somewhere else.
 
 <Callout type="info">
 The UI-system packages don't bundle an engine. With connector-emotion or connector-styled-components, you pay for the engine you already have plus a small adapter (roughly 0.2–0.7 KB min+gz).

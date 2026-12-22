@@ -6,6 +6,7 @@ import { Bars } from '@/components/Bars'
 import { CopyCode } from '@/components/examples/CopyCode'
 import { EXAMPLES } from '@/examples'
 import { benchmarks, stylerSizeKb } from '@/lib/facts'
+import history from '../../../content/history.json'
 import { Card } from '@/ui'
 
 /** A code block: file name (```tsx title="…"), copy button, build-time highlighting. */
@@ -89,6 +90,33 @@ function PageTime() {
   )
 }
 
+/** Milliseconds to update the same page in a browser. */
+function BrowserTime() {
+  const { browser } = benchmarks
+  return (
+    <Figure
+      caption={
+        <>
+          Milliseconds to update 1,000 elements, JavaScript only, less is better. {browser.engine},{' '}
+          {benchmarks.machine}, React {benchmarks.react}, production mode. Our own synthetic test:{' '}
+          <a href={BENCHMARKS_URL}>run it yourself</a>.
+        </>
+      }
+    >
+      <Bars
+        unit="ms"
+        digits={2}
+        rows={[
+          { name: 'React with no styles', value: browser.plainReact.update },
+          { name: 'Styler', value: browser.styler.update, self: true },
+          { name: 'styled-components', value: browser.styledComponents.update },
+          { name: 'Emotion', value: browser.emotion.update },
+        ]}
+      />
+    </Figure>
+  )
+}
+
 /** Download size of each library. */
 function BundleSize() {
   const { sizeKb } = benchmarks
@@ -103,6 +131,31 @@ function BundleSize() {
           { name: 'Emotion', value: sizeKb.emotion },
           { name: 'styled-components', value: sizeKb.styledComponents },
         ]}
+      />
+    </Figure>
+  )
+}
+
+/** Commits on main in each year of the ui-system repository. */
+function CommitsPerYear() {
+  const busiest = Math.max(...history.commits.map((y) => y.count))
+  return (
+    <Figure
+      caption={
+        <>
+          Commits on the main branch of{' '}
+          <a href="https://github.com/vitus-labs/ui-system/commits/main">ui-system</a>, counted on{' '}
+          {history.counted}.
+        </>
+      }
+    >
+      <Bars
+        unit="commits"
+        rows={history.commits.map((y) => ({
+          name: String(y.year),
+          value: y.count,
+          self: y.count === busiest,
+        }))}
       />
     </Figure>
   )
@@ -124,6 +177,8 @@ export const postComponents: MDXComponents = {
   ),
   Demo,
   PageTime,
+  BrowserTime,
   BundleSize,
+  CommitsPerYear,
   Note,
 }

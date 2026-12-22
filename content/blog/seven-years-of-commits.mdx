@@ -1,0 +1,99 @@
+---
+title: Seven years of a UI library, read from its commits
+accent: read from its commits
+description: Our first commit is from November 2019. What changed since then, what never did, and why a quiet repository isn't always a dead one.
+date: 2026-12-23
+topic: story
+mark: rocketstyle
+figure: '2019 → 26'
+order: 3
+cta: { label: Get started, href: /docs/getting-started }
+---
+
+Our whole library lives in one public repository, so its history is there for anyone to read. We went through all 810 commits and looked for two things: what changed, and what stayed.
+
+<CommitsPerYear />
+
+## The short version
+
+| When | What happened |
+| --- | --- |
+| November 2019 | The first commit. Five packages: core, elements, coolgrid, rocketstyle and a small one for React Native |
+| April 2020 | JavaScript becomes TypeScript |
+| May 2020 | Rocketstyle moves from a class component to hooks |
+| April 2021 | The CSS engine becomes [a setting](/blog/swapping-the-css-engine) |
+| February 2022 | Hooks get a package of their own |
+| October 2023 | 1.0 |
+| February 2026 | A new toolchain, [61 test files](/blog/no-tests-in-1-0) and our own CSS engine |
+| March 2026 | [React Native, again](/blog/react-native-second-time) |
+| April 2026 | 2.0 |
+| December 2026 | [2.10](/blog/ui-system-2-10) |
+
+It took almost four years to call something 1.0. On one day in February 2022 we tagged eleven versions. We don't recommend either.
+
+## What never changed
+
+This is from the Rocketstyle documentation in the first commit, in November 2019:
+
+```jsx
+export default rocketstyle({
+  name: 'Element.Name',
+  component: Element
+})
+  .theme(t => ({
+    fontFamily: t.fontFamily.base,
+    lineHeight: t.lineHeight,
+    color: t.color.gray900
+  }))
+```
+
+And this is how you write it today:
+
+```tsx nocheck
+import { Element } from '@vitus-labs/elements'
+import { rocketstyle } from '@vitus-labs/rocketstyle'
+
+export default rocketstyle()({
+  name: 'Element.Name',
+  component: Element,
+}).theme((t) => ({
+  fontFamily: t.fontFamily.base,
+  lineHeight: t.lineHeight,
+  color: t.color.gray900,
+}))
+```
+
+One extra pair of brackets, for the settings. The language, the bundler and the CSS engine underneath were all replaced. The same documentation lists the ways to describe a look: states, sizes, variants and multiple. You still get those four, plus modifiers.
+
+We think that is the best thing in those 810 commits. The parts you type into your own code are the parts we changed least.
+
+## The quiet years
+
+Look at 2024 and 2025 again: 14 commits and 12. The longest gap is 256 days. In 2024 we published nothing but alphas.
+
+From outside, that is what a dead project looks like. Often it is one. If you're choosing a library and see a gap like ours, the number of green squares won't tell you which it is. These will:
+
+- **Does it work with the React you have?** Install it and see if the package manager complains.
+- **What does it bring along?** A quiet library with [no dependencies](/blog/zero-dependencies) ages slowly. One with thirty doesn't.
+- **What do the last few releases say?** Fixes for real problems mean that somebody was listening.
+- **How would you leave?** If the answer is "file by file", a wrong choice is cheap.
+
+## The loud year
+
+Then came 228 commits in 2026, twice as many as in the three years before it together. The order they came in is the interesting part: tests first, then the new engine, then everything that needed both.
+
+## What we would tell ourselves in 2019
+
+1. Let only one file know about each big dependency. [It saved us years later.](/blog/swapping-the-css-engine)
+2. Write the tests while it's still boring. [We didn't.](/blog/no-tests-in-1-0)
+3. Don't copy a component for another platform. [We did.](/blog/react-native-second-time)
+
+If you want to check any of this, it's one command:
+
+```bash
+git clone --filter=blob:none https://github.com/vitus-labs/ui-system
+cd ui-system
+git log --reverse
+```
+
+The `--filter` part has [a story, too](/blog/an-861-mb-clone).
