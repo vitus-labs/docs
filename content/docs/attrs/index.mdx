@@ -221,10 +221,12 @@ attrsHoc (resolve priority/normal attrs, merge with explicit props)
     ↓
 User-Composed HOCs (last-declared outermost, first-declared innermost)
     ↓
-EnhancedComponent (memo — merges refs, filters props, adds data-attrs in dev)
+Inner component (memo — merges refs, filters props, adds data-attrs in dev)
     ↓
 Original Component
 ```
+
+Without `.compose()` there is no layer in between: `attrsHoc` does the last step itself and renders the original component (since 2.11).
 
 ### Ref Forwarding
 
@@ -247,7 +249,7 @@ Both are merged into a single callback ref that React re-invokes on every attach
 
 ### Memoization
 
-The innermost `EnhancedComponent` is wrapped in `memo()`, and `attrsHoc` stabilizes its output with `useStableValue` + `useMemo`. A parent re-render with content-equal props therefore bails at the memo boundary instead of re-rendering the wrapped component. Components with no `.attrs()` configured take a fast path that skips the merge entirely.
+`attrsHoc` compares the props with the previous ones by content (`isEqual`; functions by reference). When they are equal, it passes the previous object on, and React skips everything below. Components with no `.attrs()` configured skip the merge entirely.
 
 ### Debug Mode
 

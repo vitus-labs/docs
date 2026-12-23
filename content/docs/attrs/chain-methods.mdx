@@ -365,7 +365,7 @@ The system manages two ref sources:
 - **`$attrsRef`** — The consumer's ref (captured by `attrsHoc`)
 - **`ref`** — Intermediate HOC refs (from `compose` wrappers that pass their own `ref`)
 
-Both are merged into a single **callback ref** (`useCallback`) that assigns the node to each source. React re-invokes a callback ref on every attach/detach, so both refs always track the live node — including across host remounts such as a `tag` change from `div` to `button`. There's no `useImperativeHandle` snapshot that could leave a consumer holding a detached node. If a callback ref returns a cleanup function (React 19), it runs on detach (since 2.9.3).
+Both are merged into a single **callback ref** ([`mergeRefs`](/docs/core/utilities#mergerefs)) that assigns the node to each source. React re-invokes a callback ref on every attach/detach, so both refs always track the live node — including across host remounts such as a `tag` change from `div` to `button`. There's no `useImperativeHandle` snapshot that could leave a consumer holding a detached node. If a callback ref returns a cleanup function (React 19), it runs on detach (since 2.9.3).
 
 ## API Reference
 

@@ -292,48 +292,24 @@ Individual components can also be inversed via `.config({ inversed: true })`.
 
 ## Theme Caching
 
-Rocketstyle uses multi-tier `WeakMap` caching to prevent unnecessary theme recalculation:
+Rocketstyle calculates a theme once and shares it between all instances of a component:
 
 ```tree
-ThemeManager (per component definition — shared by all its instances)
-├── baseTheme:           WeakMap<themeObj, resolvedBase>
-├── dimensionsThemes:    WeakMap<themeObj, resolvedDimensions>
-├── dimensionsMap:       WeakMap<dimThemes, { keysMap, keywords, reservedKeys, omitKeysSet }>
-├── modeBaseTheme:
-│   ├── light:           WeakMap<baseTheme, modeResolved>
-│   └── dark:            WeakMap<baseTheme, modeResolved>
-└── modeDimensionTheme:
-    ├── light:           WeakMap<dimThemes, modeResolved>
-    └── dark:            WeakMap<dimThemes, modeResolved>
+Component (shared by all its instances)
+├── per theme:                  base and dimension themes, mode() still open
+├── per theme and mode:         the same with mode() resolved
+└── per combination of props:   the finished $rocketstyle
 ```
+
+A combination is what the styling props select, for example `state="primary" size="md"`. A thousand buttons in three variants need three finished themes. The other 997 look theirs up.
 
 ### Cache Behavior
 
-- **WeakMap keys** are the context theme object and intermediate computed objects — GC-friendly
-- **baseTheme cache**: Stores result of evaluating all `.theme()` callbacks against the context theme
-- **dimensionsThemes cache**: Stores result of evaluating all dimension callbacks against the context theme
-- **modeBaseTheme cache**: Stores the mode-resolved base theme (one per mode)
-- **modeDimensionTheme cache**: Stores mode-resolved dimension themes (one per mode)
-- **dimensionsMap cache**: Stores the dimension lookup maps, reserved prop-name list and the prebuilt omit `Set` — built once per dimension-themes object instead of on every mount (since 2.9)
-
-When the context theme reference changes (new object), all caches miss and recompute. When only the mode changes, only the mode-specific caches recompute.
-
-### Content-Based Memoization
-
-The final `$rocketstyle` computation is memoized on a **content-stable rocketstate**. A ref keeps the previous rocketstate object whenever the new one is shallow-equal to it (array values, from multi dimensions, are compared element by element):
-
-```tsx
-// render 1: stored in the ref
-rocketstate = { state: 'primary', size: 'lg' }
-
-// render 2: a new object with the same values, so the ref keeps the old one
-rocketstate = { state: 'primary', size: 'lg' }
-
-// the same object again, so this is a cache hit
-useMemo(getTheme, [stableRocketstate])
-```
-
-This avoids re-running `getTheme()` when dimension selections haven't changed, even though `rocketstate` is a fresh object each render.
+- **A new theme object** means that everything is calculated again. Create the theme outside your components, or memoize it
+- **A theme changed in place** isn't noticed. Create a new object instead
+- **Switching the mode** doesn't run your `.theme()` and dimension callbacks again. Only `mode()` values are resolved, once per mode
+- **Equal combinations share one `$rocketstyle` object**, so treat it as read-only in `.styles()`
+- **Memory:** themes are held in a `WeakMap` and go away with the theme object. The list of combinations starts over when it gets long, so values that come from your data can't fill the memory
 
 ## Theme Resolution Functions
 

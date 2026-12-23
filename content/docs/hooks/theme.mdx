@@ -70,6 +70,8 @@ function Layout() {
 
 **Hydration-safe (2.9)** — built on `useSyncExternalStore`. The server and the hydrating client render `false`, then React immediately re-renders with the real value, so there is no hydration mismatch. Client-only renders (no SSR) get the real value on the very first render. Returns `false` when `window.matchMedia` is unavailable.
 
+**One listener per query (2.11)** — components that ask for the same query share it, however many there are.
+
 Web only — not exported on React Native.
 
 ---

@@ -222,7 +222,7 @@
     { "claim": "mode(light, dark) callback type; theme callbacks receive (theme, mode, css)", "path": "npm:@vitus-labs/rocketstyle/lib/index.d.ts", "match": "ThemeModeCallback" },
     { "claim": "mode() values resolved per active mode (including those returned by transform callbacks)", "path": "ui-system:packages/rocketstyle/src/utils/theme.ts", "match": "getThemeByMode" },
     { "claim": "Provider mode prop, inversed flips mode for a subtree", "path": "ui-system:packages/rocketstyle/src/context/context.tsx", "match": "newMode = inversed ? THEME_MODES_INVERSED[mode] : mode" },
-    { "claim": "Computed themes cached in WeakMaps, per mode", "path": "ui-system:packages/rocketstyle/src/cache/LocalThemeManager.ts", "match": "modeBaseTheme = { light: new WeakMap(), dark: new WeakMap() }" },
+    { "claim": "Computed themes cached in WeakMaps, per mode", "path": "ui-system:packages/rocketstyle/src/cache/themeResolver.ts", "match": "light: new WeakMap<object, ThemeEntry>()," },
     { "claim": "Styles built with core's config.css / config.styled → engine via connector", "path": "ui-system:packages/rocketstyle/src/utils/styles.ts", "match": "return styles.map((item) => item(config.css))" },
     { "claim": "Connectors exist for styler, styled-components and Emotion", "path": "ui-system:packages/connector-emotion/package.json", "match": "Emotion connector" },
     { "claim": "Connector for styled-components", "path": "ui-system:packages/connector-styled-components/package.json", "match": "styled-components engine" },

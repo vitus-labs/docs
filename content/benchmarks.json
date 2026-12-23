@@ -1,27 +1,27 @@
 {
-  "measured": "2026-12-22",
+  "measured": "2026-12-23",
   "machine": "Apple M3 Max",
   "node": "26.1.0",
   "react": "19.3.1",
-  "versions": { "styler": "2.10.0", "styled-components": "6.7.0", "emotion": "11.14" },
+  "versions": { "styler": "2.11.0", "styled-components": "6.7.0", "emotion": "11.14" },
   "page": {
     "what": "One page of 1,000 elements from 40 styled components, rendered with renderToString in production mode. Median milliseconds.",
-    "plainReact": 0.34,
-    "styler": 0.49,
-    "styledComponents": 1.69,
+    "plainReact": 0.33,
+    "styler": 0.45,
+    "styledComponents": 1.67,
     "emotion": 1.96
   },
   "browser": {
-    "what": "The same page in a browser: JavaScript time without layout and paint. first: 40 new components with new CSS. again: known components. update: a prop changes on every element. Median milliseconds, average of four runs, styler 2.10.2.",
+    "what": "The same page in a browser: JavaScript time without layout and paint. first: 40 new components with new CSS. again: known components. update: a prop changes on every element. Median milliseconds, average of four runs.",
     "engine": "Chromium 159",
-    "plainReact": { "first": 0.45, "again": 0.44, "update": 0.21 },
-    "styler": { "first": 0.68, "again": 0.55, "update": 0.33 },
-    "styledComponents": { "first": 1.22, "again": 0.74, "update": 0.54 },
-    "emotion": { "first": 1.59, "again": 1.26, "update": 1.12 }
+    "plainReact": { "first": 0.44, "again": 0.44, "update": 0.21 },
+    "styler": { "first": 0.57, "again": 0.50, "update": 0.30 },
+    "styledComponents": { "first": 1.23, "again": 0.75, "update": 0.54 },
+    "emotion": { "first": 1.61, "again": 1.28, "update": 1.15 }
   },
   "sizeKb": {
     "what": "Everything each library exports, minified and gzipped, production build, React not included.",
-    "styler": 7.04,
+    "styler": 7.13,
     "goober": 1.29,
     "emotion": 11.67,
     "styledComponents": 13.45

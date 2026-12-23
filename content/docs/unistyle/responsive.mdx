@@ -241,7 +241,7 @@ When the theme has no breakpoints at all (no `__VITUS_LABS__` data), `makeItResp
 
 - **Optimized theme** — `WeakMap` keyed by the theme prop object; reused while the sorted breakpoints are unchanged, so normalize → transform → optimize runs once per theme object.
 - **Rendered output** — keyed by the theme prop object and the outer (Provider) theme object. When both are stable, the previous output is returned immediately.
-- **Content-keyed fallback** — a fresh plain-data theme object (e.g. an inline `$element={{ … }}` created every render) misses by identity, so it is also looked up by its JSON content. This is a bounded LRU of 128 entries per outer theme. Themes containing functions, CSS results or class instances skip this cache.
+- **Content-keyed fallback** — a fresh plain-data theme object (e.g. an inline `$element={{ … }}` created every render) misses by identity, so it is also looked up by its content. This is a bounded LRU of 128 entries per outer theme. Themes containing functions, CSS results or class instances skip this cache.
 
 ## Responsive Alignment
 

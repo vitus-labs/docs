@@ -132,6 +132,8 @@ const ProviderHOC = (WrappedComponent) =>
 
 The `useStableValue()` hook ensures the context value reference is stable (only changes when content changes), preventing unnecessary re-renders in consumers.
 
+Only components with a `consumer` read this context. When the pointer enters a provider, the other rocketstyle components inside it don't render again (since 2.11).
+
 ## Consumer Component
 
 Enable a component to read its parent's pseudo-states:
@@ -182,7 +184,7 @@ const useLocalContext = (consumer) => {
 }
 ```
 
-When no consumer is configured, returns `{ pseudo: {} }` — no parent state is read.
+A component without a `consumer` doesn't call this hook, so no parent state is read.
 
 ## Provider/Consumer Example
 

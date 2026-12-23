@@ -69,7 +69,7 @@ export function Numbers() {
       </div>
       <Lead size="md" className="vl-number-note">
         In the browser the lead is there, but too small to feel: updating those 1,000 elements takes{' '}
-        {browser.styler.update} ms, with styled-components {browser.styledComponents.update}. And goober is smaller,
+        {browser.styler.update.toFixed(2)} ms, with styled-components {browser.styledComponents.update.toFixed(2)}. And goober is smaller,
         at {sizeKb.goober} KB. Synthetic benchmarks, run by us;{' '}
         <Link href="/blog/run-our-benchmarks" style={{ textDecoration: 'underline', textUnderlineOffset: 3 }}>
           see how we measure

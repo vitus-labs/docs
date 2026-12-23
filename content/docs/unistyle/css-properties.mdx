@@ -203,6 +203,8 @@ Understanding when values are converted:
 
 Only the **convert**, **convert_fallback**, **edge** and **border_radius** descriptor types perform unit conversion. **simple** descriptors pass values through unchanged. `borderWidth*` edge keys convert to `px` instead of `rem`; `borderStyle*` and `borderColor*` are not converted.
 
+On React Native, `margin`, `padding` and `inset` follow this table since 2.11. Before, they came out in `rem`, which React Native can't read.
+
 ## Complete Property Reference
 
 Every property supported by unistyle, organized by category. The **Type** column indicates the descriptor type: **S** = simple (pass-through), **C** = convert (number→rem), **CF** = convert_fallback, **E** = edge shorthand, **BR** = border-radius shorthand, **SP** = special handler.

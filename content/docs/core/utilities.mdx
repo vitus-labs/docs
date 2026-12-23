@@ -20,6 +20,8 @@ description: Object manipulation, function composition, and React helpers export
 | `throttle` | No | — | No | Rate-limit function execution |
 | `render` | No | — | Yes | Flexible React element renderer |
 | `useStableValue` | No | — | Yes | Stabilize value via deep equality |
+| `createSharedValue` | No | Shallow | No | Create a hook whose results are shared between components |
+| `mergeRefs` | No | — | Yes | One ref for two |
 | `hoistNonReactStatics` | **Yes** (target) | Prototype chain | No | Copy statics between components |
 
 ## Object Utilities
@@ -500,6 +502,74 @@ return ref.current
 **Use case in core:** The `Provider` stabilizes its context value `{ theme, ...props }` to prevent unnecessary re-renders of consumers when the parent re-renders with a structurally identical theme object.
 
 **Performance note:** Deep comparison on every render. Best suited for small-to-medium objects (themes, configs). Avoid for large data structures.
+
+### createSharedValue
+
+Creates a hook like `useMemo`, except that components share the results. Every component that calls it with the same values gets the same object, on the server too.
+
+```tsx
+import { createSharedValue } from '@vitus-labs/core'
+
+const useStyles = createSharedValue(({ size, color }) => ({
+  padding: size * 2,
+  color,
+}))
+
+function Badge({ size, color }) {
+  const styles = useStyles({ size, color })
+  return <span style={styles} />
+}
+```
+
+Use it when many components calculate the same thing, or when something below compares objects by reference.
+
+**Signature:**
+```tsx
+createSharedValue<K extends Record<string, unknown>, V>(
+  create: (key: K) => V,
+  options?: { size?: number; canShare?: (key: K) => boolean }
+): (key: K) => V
+```
+
+**Parameters:**
+- `create` — Calculates the result. It must depend on nothing but the values it gets
+- `size` — How many recent results are kept for other components (default `16`). A component always keeps its own last result
+- `canShare` — Return `false` for values whose result must stay with one component
+
+**Rules:**
+- The result is shared, so don't change it
+- Always pass the same set of properties. They are compared one by one, by reference
+- The result is a hook, so the rules of hooks apply. Create it at module level
+
+Since 2.11.
+
+### mergeRefs
+
+One ref for two, for a component that needs the DOM node itself and also passes it to its parent.
+
+```tsx
+import { mergeRefs } from '@vitus-labs/core'
+
+function Input({ ref, ...props }) {
+  const localRef = useRef(null)
+  return <input {...props} ref={mergeRefs(ref, localRef)} />
+}
+```
+
+**Signature:**
+```tsx
+mergeRefs(
+  first: Ref<any> | undefined,
+  second: Ref<any> | undefined
+): Ref<any> | undefined
+```
+
+**Behavior:**
+- The same two refs always give the same callback, so React doesn't detach and attach it on every render. No `useCallback` is needed
+- With only one ref, it returns that ref. With none, `undefined`
+- If a callback ref returns a cleanup function (React 19), it runs on detach
+
+Since 2.11.
 
 ### hoistNonReactStatics
 
