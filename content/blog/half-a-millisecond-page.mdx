@@ -1,11 +1,11 @@
 ---
 title: 1,000 styled elements in half a millisecond
 accent: half a millisecond
-description: What it costs to render styles on the server, why Styler does it in a third of the time, and what it does so rarely that it feels free.
+description: What it costs to render styles on the server, why Styler does it in less than a third of the time, and what it does so rarely that it feels free.
 date: 2026-12-22
 topic: engineering
 mark: styler
-figure: '0.49 ms'
+figure: '0.45 ms'
 order: 50
 cta: { label: Learn Styler, href: /docs/styler }
 ---
@@ -14,7 +14,7 @@ cta: { label: Learn Styler, href: /docs/styler }
 
 <PageTime />
 
-React needs 0.34 ms for the same page without any styles. That's the floor nobody gets under. Styler adds about 0.15 ms, and the other two add between 1.3 and 1.7.
+React needs 0.33 ms for the same page without any styles. That's the floor nobody gets under. Styler adds about 0.12 ms, and the other two add between 1.3 and 1.6.
 
 ## Most of your CSS never changes
 
@@ -32,7 +32,7 @@ export const Card = styled.article`
 
 There's nothing in there that depends on a prop. The CSS is the same for the first card and for the ten thousandth. So Styler works it out once, when the file loads: it cleans up the text, makes a class name from it and remembers both. After that, rendering a `Card` means writing a class name.
 
-If there is a function in the template, the text has to be built on each render. But the result is usually one of a few. Three button sizes make three strings. The same string gets the same class, without parsing it again.
+If there is a function in the template, it has to run on each render. But the result is usually one of a few. Three button sizes make three results. When a result comes back, Styler takes the class it made last time and builds no text at all.
 
 ## React carries the styles
 
@@ -48,7 +48,7 @@ For one visitor, no. The network is a hundred times slower than any of these num
 
 It matters where renders add up. On a server that answers a thousand requests a second, one millisecond per page is a whole CPU core.
 
-And in the browser? The order is the same, and the gaps are even smaller. An update of those 1,000 elements takes 0.33 ms with Styler, 0.54 with styled-components and 1.12 with Emotion. You won't feel that. If your app feels slow after it has loaded, look somewhere else first.
+And in the browser? The order is the same, and the gaps are even smaller. An update of those 1,000 elements takes 0.30 ms with Styler, 0.54 with styled-components and 1.15 with Emotion. You won't feel that. If your app feels slow after it has loaded, look somewhere else first.
 
 ## Check it yourself
 

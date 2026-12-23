@@ -32,7 +32,7 @@ We make a CSS-in-JS engine, so take this with a grain of salt. We'll try to be u
 
 ## The cost, in numbers
 
-CSS-in-JS sends an engine to the browser. Ours is 7 KB. Tailwind and CSS Modules send none, only CSS. On the server, a page with 1,000 styled elements [takes about 0.15 ms more](/blog/half-a-millisecond-page) than one without styles. In the browser you're unlikely to notice a difference, unless you change styles many times a second. For that, use CSS variables, in any of them.
+CSS-in-JS sends an engine to the browser. Ours is 7 KB. Tailwind and CSS Modules send none, only CSS. On the server, a page with 1,000 styled elements [takes about 0.12 ms more](/blog/half-a-millisecond-page) than one without styles. In the browser you're unlikely to notice a difference, unless you change styles many times a second. For that, use CSS variables, in any of them.
 
 In the Next.js App Router there's another point: most CSS-in-JS, ours included, works in client components only. (styled-components has started to support server components.) Client components are rendered on the server like everything else, but their code is also sent to the browser. If most of your page is static content in server components, CSS Modules or Tailwind keep it lighter.
 

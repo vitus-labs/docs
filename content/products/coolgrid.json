@@ -162,7 +162,7 @@
     { "claim": "Container width can be a function of the theme widths", "path": "ui-system:packages/coolgrid/src/Container/component.tsx", "match": "typeof width === 'function' ? width(containerWidth) : width" },
     { "claim": "Row size and other config become defaults for Cols via context", "path": "ui-system:packages/coolgrid/src/Row/component.tsx", "match": "<RowContext.Provider value={context}>{children}</RowContext.Provider>" },
     { "claim": "Container reads only its props and the theme; Row reads the Container context", "path": "ui-system:packages/coolgrid/src/Row/component.tsx", "match": "const parentCtx = useContext(ContainerContext)" },
-    { "claim": "component / rowComponent / colComponent overrides", "path": "ui-system:packages/coolgrid/src/Col/component.tsx", "match": "as={component ?? colComponent}" },
+    { "claim": "component / rowComponent / colComponent overrides", "path": "ui-system:packages/coolgrid/src/Col/component.tsx", "match": "finalProps.as = component ?? colComponent" },
     { "claim": "contentAlignX type includes spaceEvenly", "path": "ui-system:packages/coolgrid/src/types.ts", "match": "| 'spaceEvenly'" },
     { "claim": "Alignment map covers spaceBetween, spaceAround and spaceEvenly (space-evenly)", "path": "ui-system:packages/unistyle/src/styles/alignContent.ts", "match": "spaceEvenly: 'space-evenly'," },
     { "claim": "Row maps contentAlignX through ALIGN_CONTENT_MAP_X", "path": "ui-system:packages/coolgrid/src/Row/styled.ts", "match": "justify-content: ${ALIGN_CONTENT_MAP_X[align]};" },

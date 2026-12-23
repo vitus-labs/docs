@@ -115,7 +115,7 @@ const CustomButton = Button.config({
 // 'disabled' and 'primary' will be forwarded to the wrapped component
 ```
 
-The listed props are picked from the merged props and forwarded in addition to `$rocketstyle` / `$rocketstate` — useful for boolean shorthand props (e.g. `primary`) that rocketstyle otherwise consumes. The type only accepts boolean-shorthand option names, and only when `useBooleans: true`.
+The listed props are picked from the merged props and forwarded in addition to `$rocketstyle` / `$rocketstate` — useful for boolean shorthand props (e.g. `primary`) that rocketstyle otherwise consumes. The type only accepts boolean-shorthand option names, and only when `useBooleans: true`. An empty list passes none of them (before 2.11, it passed all).
 
 #### styled
 

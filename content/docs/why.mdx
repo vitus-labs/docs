@@ -47,14 +47,14 @@ All UI-system packages are released together at the same version. If you use `@v
 
 ## Numbers
 
-Measured on 2026-12-22 in production mode with the scripts in the [styler package](https://github.com/vitus-labs/ui-system/tree/main/packages/styler/benchmarks). [How we measure](/blog/run-our-benchmarks) explains what we changed after our earlier numbers turned out to be too good.
+Measured on 2026-12-23 in production mode with the scripts in the [styler package](https://github.com/vitus-labs/ui-system/tree/main/packages/styler/benchmarks). [How we measure](/blog/run-our-benchmarks) explains what we changed after our earlier numbers turned out to be too good.
 
 Everything each library exports, React not included:
 
 | Library | Minified | Min + gzip |
 |---------|--------:|--------:|
 | goober | 2.38 KB | **1.29 KB** |
-| @vitus-labs/styler | 19.16 KB | **7.04 KB** |
+| @vitus-labs/styler | 19.21 KB | **7.13 KB** |
 | @emotion/react + @emotion/styled | 28.55 KB | **11.67 KB** |
 | styled-components | 34.65 KB | **13.45 KB** |
 
@@ -64,21 +64,23 @@ One page of 1,000 elements from 40 styled components, rendered on the server:
 
 | Library | Time per page | HTML |
 |----------|-------:|------------------:|
-| React, no styles | 0.34 ms | 26 KB |
-| @vitus-labs/styler | **0.49 ms** | 39 KB |
-| styled-components | 1.69 ms | 48 KB |
+| React, no styles | 0.33 ms | 26 KB |
+| @vitus-labs/styler | **0.45 ms** | 39 KB |
+| styled-components | 1.67 ms | 48 KB |
 | Emotion (default setup) | 1.96 ms | 377 KB |
 
 In the browser, the same page (Chromium, JavaScript time only):
 
 | Library | First mount | Update |
 |---|---|---|
-| React, no styles | 0.45 ms | 0.21 ms |
-| **@vitus-labs/styler** | **0.68 ms** | **0.33 ms** |
-| styled-components | 1.22 ms | 0.54 ms |
-| Emotion | 1.59 ms | 1.12 ms |
+| React, no styles | 0.44 ms | 0.21 ms |
+| **@vitus-labs/styler** | **0.57 ms** | **0.30 ms** |
+| styled-components | 1.23 ms | 0.54 ms |
+| Emotion | 1.61 ms | 1.15 ms |
 
 That is fractions of a millisecond for 1,000 elements. It adds up on a server; a visitor won't notice it. If your app feels slow, the reason is somewhere else.
+
+The components on top cost more than the engine, and 2.11 made them a lot cheaper. In Chromium, 300 rocketstyle buttons mount in 1.3 ms of JavaScript and update in 1.2 ms, about half of what 2.10 needed. A page of 100 cards, 802 elements in total, mounts in 2.2 ms and updates in 1.2 ms. The [component benchmark](https://github.com/vitus-labs/ui-system/tree/main/benchmarks) has the other components and browsers. A page that is mostly static doesn't load faster: React and the framework take nearly all of that time.
 
 <Callout type="info">
 The UI-system packages don't bundle an engine. With connector-emotion or connector-styled-components, you pay for the engine you already have plus a small adapter (roughly 0.2–0.7 KB min+gz).

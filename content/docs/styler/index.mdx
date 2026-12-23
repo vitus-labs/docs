@@ -423,18 +423,21 @@ const Box = styled.div`
 When **any interpolation is a function**:
 
 1. Theme accessed via `useTheme()` on every render (an empty `{}` without a `ThemeProvider`)
-2. CSS resolved with `{ ...componentProps, theme }` — the injected `theme` is never forwarded to the rendered element or wrapped component
-3. **useRef cache** — CSS string comparison avoids rehashing when content unchanged
-4. `useInsertionEffect` injects CSS synchronously before paint
-5. Dedup cache prevents duplicate style injection
+2. The functions run with `{ ...componentProps, theme }` — the injected `theme` is never forwarded to the rendered element or wrapped component
+3. **Same results, same class** — when they return the same values as in the last render, or as in another recent element of the same component, styler takes the finished class and builds no CSS (since 2.11)
+4. Otherwise it builds the CSS text and gets the class name from its hash
+5. `useInsertionEffect` injects CSS synchronously before paint
+6. Dedup cache prevents duplicate style injection
 
 ```tsx
-// Dynamic — resolved per render, cached by CSS string comparison
+// Dynamic — the functions run on every render, the CSS is built when they return something new
 const Box = styled.div`
   padding: ${(props) => props.$p}px;
   color: ${(props) => props.theme.colors.primary};
 `
 ```
+
+Results are compared by reference, so strings and numbers work best. A function that returns a new `css` result on every render has its CSS built again each time.
 
 ## keyframes()
 
@@ -603,7 +606,7 @@ Non-splittable at-rules (`@keyframes`, `@font-face`) are left in place.
 
 - Same CSS always produces the same FNV-1a hash → same class name
 - If two components generate identical CSS, the rule is injected **once** and both share the class name
-- Dynamic path uses a `useRef` cache per component instance — string comparison skips rehashing when CSS unchanged between renders
+- A dynamic component remembers the last result of each instance and the 8 most recent ones of all its instances. The same values skip building and hashing the CSS, on the server too
 - The cssText lookup caches (`insertCache`, `prepareCache`) are bounded by `maxCacheSize` (default 10,000) and the `normalizeCSS` cache by 2,000 entries; each evicts its oldest 10% on overflow
 - The set of rules already in the DOM is **never evicted** — evicting it would re-insert live rules (duplicates + cascade reorder)
 
@@ -628,12 +631,12 @@ if (import.meta.hot) {
 
 ### Bundle size
 
-Everything each library exports, bundled for production, React not included. Measured on 2026-12-22 with `bun run bench:size`:
+Everything each library exports, bundled for production, React not included. Measured on 2026-12-23 with `bun run bench:size`:
 
 | Library | Minified | Min + gzip |
 |---------|--------:|--------:|
 | goober | 2.38 KB | **1.29 KB** |
-| @vitus-labs/styler | 19.16 KB | **7.04 KB** |
+| @vitus-labs/styler | 19.21 KB | **7.13 KB** |
 | @emotion/react + @emotion/styled | 28.55 KB | **11.67 KB** |
 | styled-components | 34.65 KB | **13.45 KB** |
 
@@ -644,7 +647,7 @@ If you need the smallest possible bundle and don't need SSR or full HTML-prop fi
 | Module | What it ships |
 |---|---|
 | `sheet.ts` | `StyleSheet` class, SSR hydration, `@media`/`@supports`/`@container` rule splitting, `@layer` wrapping, bounded cache + eviction, `prepare()` cache for `<style precedence>`, `onClear` broadcast hooks |
-| `styled.ts` | static/dynamic split, `styled(StyledComp)` folding, component-selector metadata, hot + WeakMap component cache, LRU-2 cssText cache per dynamic render, polymorphic `as` prop, SSR vs client branches |
+| `styled.ts` | static/dynamic split, `styled(StyledComp)` folding, component-selector metadata, hot + WeakMap component cache, reuse of recent results in dynamic templates, polymorphic `as` prop, SSR vs client branches |
 | `forward.ts` | HTML attribute allowlist, transient (`$`-prefix) prop filter, `shouldForwardProp` option |
 | `resolve.ts` | tagged-template resolver, `normalizeCSS` single-pass scanner, `_isDynamic` / `_staticResolved` per-instance caches |
 | `globalStyle.ts` | `createGlobalStyle` (static + dynamic paths, mount-scoped ref-counting, SSR precedence) |
@@ -652,17 +655,26 @@ If you need the smallest possible bundle and don't need SSR or full HTML-prop fi
 
 ### Rendering
 
-One page of 1,000 elements from 40 styled components, a quarter of them with values from a prop or the theme. Rendered with `renderToString` in production mode, each library in its own process (`bun run bench:page`, Node 26.1, React 19.3.1, Apple M3 Max, 2026-12-22):
+One page of 1,000 elements from 40 styled components, a quarter of them with values from a prop or the theme. Rendered with `renderToString` in production mode, each library in its own process (`bun run bench:page`, Node 26.1, React 19.3.1, Apple M3 Max, 2026-12-23):
 
 | Library | Time per page | HTML |
 |----------|-------:|------------------:|
-| React, no styles | 0.34 ms | 26 KB |
-| @vitus-labs/styler | **0.49 ms** | 39 KB |
-| styled-components | 1.69 ms | 48 KB |
+| React, no styles | 0.33 ms | 26 KB |
+| @vitus-labs/styler | **0.45 ms** | 39 KB |
+| styled-components | 1.67 ms | 48 KB |
 | Emotion (default setup) | 1.96 ms | 377 KB |
 
 Styler needs less because a template without functions is resolved once, and because React 19's `<style precedence>` carries the CSS, so nothing has to be collected. Emotion's default setup writes a `<style>` tag for each element. Its other way of rendering on the server avoids that and takes extra setup.
 
-In the browser, mounting and updating take the same time with all three libraries, and with no styling library at all: React does nearly all of the work. Mounting 50 *different* styled components for the first time is about 3× faster with styler and Emotion than with styled-components.
+The same page in the browser (`bun run bench:browser`, Chromium, JavaScript time only). "First mount" creates 40 new components with CSS the page hasn't seen, "update" changes a prop on all 1,000 elements:
+
+| Library | First mount | Mount again | Update |
+|---|---:|---:|---:|
+| React, no styles | 0.44 ms | 0.44 ms | 0.21 ms |
+| @vitus-labs/styler | **0.57 ms** | **0.50 ms** | **0.30 ms** |
+| styled-components | 1.23 ms | 0.75 ms | 0.54 ms |
+| Emotion | 1.61 ms | 1.28 ms | 1.15 ms |
+
+These are fractions of a millisecond for 1,000 elements. A visitor won't notice the difference.
 
 The scripts and all results are in [`packages/styler/benchmarks`](https://github.com/vitus-labs/ui-system/tree/main/packages/styler/benchmarks). Pull requests run them against `main` on the same machine, and a regression of more than 10% in any styler row fails the [check](https://github.com/vitus-labs/ui-system/blob/main/.github/workflows/bench.yml).

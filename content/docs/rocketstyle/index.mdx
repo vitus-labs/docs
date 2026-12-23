@@ -5,6 +5,13 @@ description: Dimension-based component styling system with theming, pseudo-state
 
 Rocketstyle is a dimension-based styling system for React. It wraps any component and adds named styling dimensions (states, sizes, variants), theme integration with light/dark mode, pseudo-state tracking, provider/consumer patterns, and a chainable configuration API.
 
+<Callout title="What's new in 2.11">
+- Components are faster: in Chromium, a button takes about half the JavaScript time of 2.10, both to mount and to update ([measurements](https://github.com/vitus-labs/ui-system/tree/main/benchmarks)). A theme is calculated once per combination of dimensions and mode, and all instances use it. See [Theme Caching](/docs/rocketstyle/themes-styles#theme-caching).
+- When a `provider` is hovered or focused, only components with a `consumer` render again. Before, every rocketstyle component inside it did.
+- **Behaviour change:** `.config({ passProps: [] })` passes no styling props. Before, an empty list passed all of them.
+- A component without a single chained call renders. Before, it threw an error.
+</Callout>
+
 <Callout title="What's new in 2.9">
 - `mode(light, dark)` values returned by **transform-dimension** callbacks (e.g. a `modifiers` "outlined" callback) are now resolved for the active mode instead of leaking the raw function into `$rocketstyle` / emitted CSS. See [Transform Dimensions](/docs/rocketstyle/dimensions#transform-dimensions).
 - `getDefaultAttrs()` now includes `.attrs(..., { priority: true })` values, in the same order as the HOC (priority attrs, then attrs).
@@ -235,21 +242,16 @@ These names cannot be used as dimension keys:
 
 When a rocketstyle component renders, it follows this sequence:
 
-1. **Ref handling:** merge the forwarded ref with the internal `$rocketstyleRef`
-2. **Local context:** read the parent provider's state with `useLocalContext()`
-3. **Theme resolution:** get the theme and mode from context, apply the `inversed` flag
-4. **Base theme cache:** look it up in a WeakMap, or call `getThemeFromChain()`
-5. **Dimension themes:** look them up in a WeakMap, or call `getDimensionThemes()`
-6. **Mode resolution:** resolve mode callbacks in the base and dimension themes
-7. **Dimension map:** build `keysMap` and keywords for boolean resolution
-8. **Props merge:** `{ ...localCtx, ...props }`, explicit props win
-9. **Pseudo-state merge:** combine the context's pseudo state with explicit pseudo props
-10. **Styling attrs:** resolve the active dimension values from props
-11. **`$rocketstyle`:** merge the base theme with the active dimension themes, then apply transform dimensions (mode callbacks they return are resolved)
-12. **Final props:** strip reserved props, add `$rocketstyle` and `$rocketstate`
-13. **Render:** `<StyledComponent {...finalProps} />`
+1. **Attrs:** resolve the `.attrs()` chain and merge it with the props. When the result has the same content as before, the previous object is passed on and nothing below renders
+2. **Refs:** merge the consumer's ref with one from a composed HOC
+3. **Parent state:** a component with a `consumer` reads the state of the nearest provider. The others don't subscribe to it
+4. **Theme and mode:** read them from context, apply the `inversed` flag
+5. **Themes of this component:** look up its base theme, dimension themes and prop names for this theme and mode
+6. **One pass over the props:** first the parent's state, then the component's own props, which win. Styling props select the dimension values, pseudo props go into the pseudo state, everything else is passed on
+7. **`$rocketstyle`:** look up the finished theme for these dimension values
+8. **Render:** `<StyledComponent {...finalProps} />` with `$rocketstyle` and `$rocketstate`
 
-Steps 4-7 use WeakMap caching — the expensive theme computation and the dimension map run only once per unique theme reference and are shared by every instance of the component. The innermost component is wrapped in `memo()`, so content-equal parent re-renders bail early.
+The lookups in steps 5 and 7 are shared by all instances. The first component that needs a theme or a combination calculates it: the base theme, merged with the themes of the active dimensions, then the transform dimensions. Every other instance gets the same object. See [Theme Caching](/docs/rocketstyle/themes-styles#theme-caching).
 
 ## Boolean Shorthand
 

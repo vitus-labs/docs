@@ -402,9 +402,9 @@
       "match": "Built on `useSyncExternalStore`, so it is hydration-safe"
     },
     {
-      "claim": "useMediaQuery keeps one MediaQueryList per query; snapshot is a property read",
+      "claim": "useMediaQuery keeps one MediaQueryList per query, shared by all components; snapshot is a property read",
       "path": "ui-system:packages/hooks/src/useMediaQuery.ts",
-      "match": "One MediaQueryList per query per instance"
+      "match": "The queries in use. Every component asking for the same query shares one"
     },
     {
       "claim": "useLocalStorage built on useSyncExternalStore; server/hydration render initialValue",
